@@ -169,7 +169,7 @@ test("your turn: hints weaken the evidence, a wrong answer explains itself, and 
     expect.objectContaining({ correct: false, misconception: "lookup-scans" }),
   ]);
   await page.goto("map");
-  await page.getByRole("button", { name: /^Instant lookup: Needs work/ }).click();
+  await page.getByRole("button", { name: /^Instant lookup \(Needs work\)/ }).click();
   await expect(page.locator(".concept")).toContainText("You seemed to think looking something up in a hash map means scanning every key.");
   await page.goto("./");
   await expect(page.locator(".home-next .next-row")).toContainText("Fix");

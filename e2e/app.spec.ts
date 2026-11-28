@@ -115,7 +115,7 @@ test("the map changes because of what you answered, never because you watched", 
   await finishRun(page);
   await page.goto("map");
   await expect(page.locator(".cl-group h2").filter({ hasText: /Needs work|Learning/ }).first()).toBeVisible();
-  await page.getByRole("button", { name: /^Arrays: / }).click();
+  await page.getByRole("button", { name: /^Arrays \(/ }).click();
   const panel = page.locator(".concept");
   await expect(panel).toContainText("Arrays");
   await expect(panel.locator(".evidence li").first()).toBeVisible();

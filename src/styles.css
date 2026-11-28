@@ -895,3 +895,9 @@ svg .solid { fill: currentColor; stroke: none; }
 .iv-row.miss .iv-level { color: var(--del); }
 .iv-name { font-size: 17px; font-weight: 600; }
 .iv-why { font-size: 15px; color: var(--muted); line-height: 1.45; }
+
+/* Crash screen */
+.crash-actions { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; margin-top: 18px; }
+.crash-actions .btn-filled { display: inline-flex; align-items: center; text-decoration: none; }
+.crash-detail { margin-top: 18px; color: var(--muted); font-size: 14px; }
+.crash-detail pre { white-space: pre-wrap; font-family: var(--mono); text-align: left; }

@@ -11,7 +11,7 @@
    with no console errors and no horizontal scroll.
 6. Read the test summary with terminal control codes stripped (`sed 's/\x1b\[[0-9;]*[A-Za-z]//g'`):
    a coloured "1 failed" line is easy to miss, and was, once (fixed in b270fd1).
-6. Docs say what changed: `IMPLEMENTATION_PLAN.md` gets the status and the
+7. Docs say what changed: `IMPLEMENTATION_PLAN.md` gets the status and the
    evidence, and an ADR covers any decision.
 
 Never report a test as passing without running it.

@@ -5,12 +5,13 @@
 // difficulty, and each list's section and topic. Nothing is invented: no problem numbers
 // (LeetCode's API can't be queried from here, so numbers stay unverified) and no company tags.
 import { execFileSync } from "node:child_process";
-import { readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 
 const LISTS = ["blind-75", "neetcode-150", "grind-169"] as const;
-const repo = process.argv[2] ?? join(homedir(), "Software/Projects/pillow-references/faang");
+// The reference checkout: an explicit path, else inside this project, else beside it.
+const repo = process.argv[2] ?? [join("pillow-references", "faang"), join(homedir(), "Software/Projects/pillow-references/faang")].find((p) => existsSync(p))!;
 
 const ROW = /^\|\s*([^|]+?)\s*\|\s*(Easy|Medium|Hard)\s*\|\s*https:\/\/leetcode\.com\/problems\/([a-z0-9-]+)\/\s*\|\s*([^|]+?)\s*\|/;
 

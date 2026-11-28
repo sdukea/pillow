@@ -1,7 +1,8 @@
 # Reference repositories
 
-Cloned for research into `~/Software/Projects/pillow-references/` (shallow
-clones, outside this repository). Nothing in them is run or copied into
+Cloned for research into `pillow-references/` inside the project folder
+(shallow clones). They're excluded from the repository in
+`.git/info/exclude`, never committed. Nothing in them is run or copied into
 Pillow without checking its license first.
 
 | Repository | License | What it's useful for |

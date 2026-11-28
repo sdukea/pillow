@@ -20,3 +20,19 @@ for (const [i, junk] of GARBAGE.entries()) {
     expect(errors).toEqual([]);
   });
 }
+
+test("the Content Security Policy is in place and blocks nothing Pillow needs, including Python", async ({ page }) => {
+  const violations: string[] = [];
+  page.on("console", (m) => { if (/Content Security Policy|Refused to/i.test(m.text())) violations.push(m.text()); });
+  page.on("pageerror", (e) => violations.push(e.message));
+  await page.goto("p/two-sum/lesson?chapter=hash-map");
+  expect(await page.locator('meta[http-equiv="Content-Security-Policy"]').getAttribute("content")).toContain("script-src 'self' 'wasm-unsafe-eval'");
+  await page.getByRole("button", { name: "Try your own input" }).click();
+  await page.getByLabel("nums").fill("[4, 9, 1, 6, 5]");
+  await page.getByLabel("target").fill("11");
+  await page.getByRole("button", { name: "Run", exact: true }).click();
+  await expect(page.getByText(/^Starting with nums = \[4, 9, 1, 6, 5\]/)).toBeVisible({ timeout: 45_000 });
+  await page.keyboard.press("End");
+  await expect(page.locator(".story")).toContainText("Returned [3, 4]");
+  expect(violations).toEqual([]);
+});

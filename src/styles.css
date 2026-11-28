@@ -8,7 +8,7 @@
   --surface: #ffffff;
   --surface-2: #ebebf0;
   --text: #1d1d1f;
-  --muted: #6e6e73;
+  --muted: #636366;
   --faint: #a1a1a6;
   --glass: rgba(255, 255, 255, 0.62);
   --glass-rim: rgba(255, 255, 255, 0.6);
@@ -16,8 +16,8 @@
   --accent: #0071e3;
   --accent-soft: rgba(0, 113, 227, 0.1);
   --accent-ink: #0060c0;
-  --add: #1e8e4e;
-  --add-soft: rgba(30, 142, 78, 0.12);
+  --add: #1a7f45;
+  --add-soft: rgba(26, 127, 69, 0.12);
   --chg: #b05e00;
   --chg-soft: rgba(230, 140, 0, 0.16);
   --del: #c4372d;

@@ -1,14 +1,16 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import { PROBLEMS, type Problem } from "./content/problems";
-import { Explain } from "./explain/Explain";
-import { Learn } from "./learn/Learn";
-import { KnowledgeMap } from "./map/KnowledgeMap";
-import { Playground } from "./play/Playground";
 import { Home } from "./home/Home";
 import { loadRemote } from "./lib/remote";
 import { isProblemDataLoaded, loadProblemData } from "./lib/data";
 import { href, useRoute } from "./lib/router";
-import { Workspace } from "./workspace/Workspace";
+
+// Home loads with the app; every other screen loads when it's first opened.
+const Learn = lazy(() => import("./learn/Learn").then((m) => ({ default: m.Learn })));
+const KnowledgeMap = lazy(() => import("./map/KnowledgeMap").then((m) => ({ default: m.KnowledgeMap })));
+const Playground = lazy(() => import("./play/Playground").then((m) => ({ default: m.Playground })));
+const Workspace = lazy(() => import("./workspace/Workspace").then((m) => ({ default: m.Workspace })));
+const Explain = lazy(() => import("./explain/Explain").then((m) => ({ default: m.Explain })));
 
 // The roadmap carries the 205-problem curriculum: load it only when it's opened.
 const Roadmap = lazy(() => import("./roadmap/Roadmap").then((m) => ({ default: m.Roadmap })));
@@ -30,6 +32,14 @@ const Placement = lazy(() => import("./diagnostic/Placement").then((m) => ({ def
 //   /review                today's reviews, scheduled by FSRS, and past reviews
 //   /interview             a mock interview on an unseen problem, and past reports
 export function App() {
+  return (
+    <Suspense fallback={<main className="home" aria-busy="true" />}>
+      <Screens />
+    </Suspense>
+  );
+}
+
+function Screens() {
   const [route, go] = useRoute();
   const m = route.path.match(/^\/p\/([\w-]+)(\/lesson|\/play)?\/?$/);
   const home = () => go("/");

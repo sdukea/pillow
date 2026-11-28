@@ -263,7 +263,7 @@ svg .solid { fill: currentColor; stroke: none; }
 .ctl { height: 34px; min-width: 34px; border: 0; background: none; border-radius: 8px; display: grid; place-items: center; color: var(--text); }
 .ctl:hover:not(:disabled) { background: var(--surface-2); }
 .ctl:disabled { color: var(--faint); cursor: default; }
-.ctl.play { background: var(--accent); color: #fff; width: 40px; border-radius: 999px; }
+.ctl.play { background: var(--accent-fill); color: #fff; width: 40px; border-radius: 999px; }
 .ctl.play:hover { background: var(--accent); filter: brightness(1.08); }
 .ctl.play svg path { fill: currentColor; stroke-width: 1.4; }
 .ctl.text { padding: 0 10px; font-size: 13px; font-weight: 500; color: var(--accent-ink); }

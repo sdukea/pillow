@@ -122,9 +122,9 @@ function ConceptList({ states, selected, onPick }: { states: Map<ConceptId, Conc
               const s = states.get(id)!;
               return (
                 <li key={id}>
-                  <button type="button" className={`cl-row ${selected === id ? "on" : ""}`} onClick={() => onPick(id)} aria-label={`${c.name}: ${STATE_LABEL[s.state]}`}>
+                  <button type="button" className={`cl-row ${selected === id ? "on" : ""}`} onClick={() => onPick(id)}>
                     <i className={`dot ${s.state}`} aria-hidden="true" />
-                    <span className="cl-name">{c.name}</span>
+                    <span className="cl-name">{c.name}<span className="sr-only">: {STATE_LABEL[s.state]}.</span></span>
                     <span className="cl-means">{c.means}</span>
                   </button>
                 </li>

@@ -23,6 +23,28 @@
 - **Dependencies:** pinned in `package-lock.json`. Pyodide is pinned to an
   exact version.
 
+## Hardening (P9, built)
+
+- **Content Security Policy:** added to every built page as a `<meta>`
+  tag, since GitHub Pages can't send headers. Only Pillow's own origin
+  may provide scripts, workers, data and connections. WebAssembly may
+  compile, because Python runs as Pyodide. Plugins, foreign base URLs
+  and foreign form targets are blocked. A test runs Python and fails on
+  any violation.
+- **Client review (2026-11-29):**
+  - no `innerHTML`, `dangerouslySetInnerHTML`, `eval` or `new Function`;
+  - every new-tab link sets `rel`;
+  - the only network calls go to Pillow's own `/api`.
+- **Dependencies:** `npm audit` reports 0 known vulnerabilities, for
+  production and development. New dependencies are pinned to exact
+  versions at least two weeks old.
+- **Corrupted storage:** every screen opens with garbage in every storage
+  key (tested), and an error boundary turns any crash into a recoverable
+  screen without sending anything.
+- **Local research copies** (`pillow-references/`, `skills-staging/`)
+  are excluded in `.git/info/exclude`, so third-party and CC BY-SA
+  material can't be committed by accident.
+
 ## With accounts (P8, designed)
 
 | Risk | Control |

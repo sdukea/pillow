@@ -77,6 +77,13 @@ for (const problem of PROBLEMS) {
     continue;
   }
   const problems = validateLesson(problem, measured);
+  // Edge cases must be possible under the problem's own guarantees (PILLOW_BRIEF 4.3).
+  if (problem.precondition) {
+    for (const args of problem.lesson.edgeCases) {
+      const t = runTracer(problem.precondition, "valid", args, { countOnly: true });
+      if (!(t.ok && t.result === true)) problems.push(`edge case ${JSON.stringify(args.map((a) => (a.kind === "value" ? a.value : a.values)))} breaks the problem's guarantee (precondition)`);
+    }
+  }
   if (problems.length) {
     console.error(`✗ ${problem.slug} lesson\n${problems.map((p) => `    ${p}`).join("\n")}`);
     failures++;

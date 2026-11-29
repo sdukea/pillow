@@ -107,7 +107,6 @@ export const twoSum: Lesson = {
         3: { what: "Picks the second number, at index `j`, from the indices after `i`.", why: "Starting at `i + 1` skips pairing a number with itself, and avoids checking the same pair twice (2 + 7 and later 7 + 2).", affects: "`j`", ifRemoved: "Starting `j` at 0 instead would pair a number with itself (wrong when x + x equals the target) and double the work." },
         4: { what: "Adds the two numbers and compares the sum with the target.", why: "This is the test the problem asks for. Everything else is choosing which pair to test.", ifRemoved: "The function would return the very first pair it tried, right or not." },
         5: { what: "Returns the indices of the pair.", why: "The problem asks for positions, not values, and returning ends the search as soon as the answer is found.", ifRemoved: "The loops would keep going past the answer, and nothing would be reported." },
-        6: { what: "Returns an empty list if no pair worked.", why: "LeetCode guarantees an answer, so this only runs on inputs without one. It makes the function’s behaviour clear for every input.", ifRemoved: "Python would return `None` for inputs with no answer, which a caller might not expect." },
       },
       predict: {
         line: 2, when: "i == 0",
@@ -160,7 +159,6 @@ export const twoSum: Lesson = {
         5: { what: "Asks the map whether the partner appeared earlier.", why: "Looking a key up in a map takes about the same time however big the map is. Scanning a list doesn’t.", ifRemoved: "Writing `if need in nums` instead would scan the whole list every time, bringing back the n² cost, and could pair `x` with itself." },
         6: { what: "Returns where the partner was and where we are now.", why: "The partner came first, so its index is the smaller one.", ifRemoved: "The loop would carry on past the answer and never report it." },
         7: { what: "Remembers `x` and its index, for numbers that come later.", why: "Storing **after** the check means `x` can’t pair with itself, which matters for something like `[3, 2, 4]` with target 6.", affects: "`seen`", ifRemoved: "Without it the map stays empty and nothing is ever found. Storing before the check would let a number pair with itself." },
-        8: { what: "Returns an empty list if no pair was found.", why: "Same as brute force: LeetCode guarantees an answer, so this only runs on inputs without one.", ifRemoved: "Python would return `None` for inputs with no answer." },
       },
       correctness: {
         invariant: "Before index i is checked, seen holds every number at indices 0 to i − 1, mapped to its index.",
@@ -226,7 +224,6 @@ export const twoSum: Lesson = {
     { ask: "What if you had to return every pair, not just one?", answer: "Map each value to a list of its indices, and report a pair for every earlier index of the complement. The output alone can be O(n²) pairs.", concepts: ["hash-map"] },
   ],
   edgeCases: [
-    [{ kind: "value", value: [1, 2, 4] }, { kind: "value", value: 99 }], // no pair: reaches the final return
     [{ kind: "value", value: [3, 3] }, { kind: "value", value: 6 }],     // equal values at different indices
     [{ kind: "value", value: [3, 2, 4] }, { kind: "value", value: 6 }],  // a number that's half the target mustn't pair with itself
   ],

@@ -71,3 +71,25 @@ describe("slow-run explanations don't answer the growth question that follows", 
     }
   });
 });
+
+describe("edge cases respect the problem's own guarantees", () => {
+  it("every edge case satisfies the problem's precondition and input rules (PILLOW_BRIEF 4.3)", async () => {
+    const { PROBLEMS } = await import("./problems");
+    const { RULES } = await import("./inputs");
+    const { traceCPython } = await import("../../engine/testing/trace");
+    for (const p of PROBLEMS.filter((x) => x.lesson)) {
+      for (const args of p.lesson!.edgeCases) {
+        const shown = JSON.stringify(args.map((a) => (a.kind === "value" ? a.value : a.values)));
+        if (p.precondition) {
+          const t = traceCPython({ source: p.precondition, entry: "valid", args, countOnly: true });
+          expect(t.result, `${p.slug} ${shown} breaks the precondition`).toBe(true);
+        }
+        p.inputs.forEach((f, i) => {
+          if (!f.rule) return;
+          const a = args[i];
+          expect(RULES[f.rule](a.kind === "value" ? a.value : a.values), `${p.slug} ${shown}: ${f.name}`).toBeNull();
+        });
+      }
+    }
+  });
+});

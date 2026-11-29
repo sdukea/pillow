@@ -1,3 +1,4 @@
+import { toSlide } from "./helpers";
 import { expect, type Page, test } from "@playwright/test";
 import { DIAGNOSTIC } from "../src/diagnostic/questions";
 
@@ -39,7 +40,7 @@ test("a beginner starts at week 1 with Two Sum, and their first answers come bac
   await expect(page).toHaveURL(/\/p\/two-sum$/);
   await expect(page.getByRole("list", { name: "Slide 1 of 8" })).toBeVisible();
   // On the aha slide, find the trick: a right answer is evidence. A week later it's due for review.
-  await page.getByRole("button", { name: /^Slide 4:/ }).click();
+  await toSlide(page, 4);
   await page.getByRole("button", { name: "Remember every number you pass in a hash map, and look the partner up." }).click();
   await expect(page.locator(".ss-reply")).toContainText("Yes.");
   await page.evaluate(() => {

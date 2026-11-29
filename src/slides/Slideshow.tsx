@@ -29,7 +29,14 @@ export function Slideshow({ problem, onHome, onOpen }: Props) {
   const [at, setAt] = useState(0);
   const [asked, setAsked] = useState<Ask | null>(null);
   const slide = slides[at];
-  const go = useCallback((to: number) => { setAsked(null); setAt(Math.max(0, Math.min(slides.length - 1, to))); }, [slides.length]);
+  // Slides with a question can't be skipped (ADR 0021): forward movement stops at the first one
+  // not yet answered. Going back is always allowed.
+  const gated = useMemo(() => new Set(slides.flatMap((s, i) => (hasQuestion(problem, s.kind) ? [i] : []))), [slides, problem]);
+  const [answered, setAnswered] = useState<Set<number>>(() => new Set());
+  const pending = [...gated].sort((a, b) => a - b).find((i) => !answered.has(i));
+  const furthest = pending ?? slides.length - 1;
+  const go = useCallback((to: number) => { setAsked(null); setAt(Math.max(0, Math.min(slides.length - 1, furthest, to))); }, [slides.length, furthest]);
+  const markAnswered = useCallback(() => setAnswered((a) => new Set(a).add(at)), [at]);
 
   useEffect(() => { document.title = `${problem.title} · Pillow`; }, [problem]);
   useEffect(() => { if (slide.kind === "keep") saveNote(problem); }, [slide.kind, problem]);
@@ -38,7 +45,7 @@ export function Slideshow({ problem, onHome, onOpen }: Props) {
     const key = (e: KeyboardEvent) => {
       const typing = (e.target as HTMLElement)?.closest?.("textarea, input");
       if (typing) return;
-      if (e.key === "ArrowRight") go(at + 1);
+      if (e.key === "ArrowRight") go(at + 1); // stops at an unanswered question, like Next
       else if (e.key === "ArrowLeft") go(at - 1);
     };
     window.addEventListener("keydown", key);
@@ -54,7 +61,7 @@ export function Slideshow({ problem, onHome, onOpen }: Props) {
         </button>
         <ol className="ss-dots" aria-label={`Slide ${at + 1} of ${slides.length}`}>
           {slides.map((s, i) => (
-            <li key={s.kind}><button type="button" className={i === at ? "on" : i < at ? "seen" : ""} aria-label={`Slide ${i + 1}: ${s.eyebrow}`} aria-current={i === at ? "step" : undefined} onClick={() => go(i)} /></li>
+            <li key={s.kind}><button type="button" className={i === at ? "on" : i < at ? "seen" : ""} aria-label={`Slide ${i + 1}: ${s.eyebrow}`} aria-current={i === at ? "step" : undefined} disabled={i > furthest} onClick={() => go(i)} /></li>
           ))}
         </ol>
       </header>
@@ -62,7 +69,7 @@ export function Slideshow({ problem, onHome, onOpen }: Props) {
       <main className="ss-slide" key={slide.kind} aria-label={slide.eyebrow}>
         <p className="ss-eyebrow">{slide.eyebrow}</p>
         <h1 className="ss-title">{slide.title}</h1>
-        <div className="ss-body"><SlideBody slide={slide} problem={problem} onOpen={onOpen} /></div>
+        <div className="ss-body"><SlideBody slide={slide} problem={problem} onOpen={onOpen} onAnswered={markAnswered} /></div>
       </main>
 
       <section className="ss-asks" aria-label="Ask about this slide">
@@ -83,13 +90,22 @@ export function Slideshow({ problem, onHome, onOpen }: Props) {
       <footer className="ss-nav">
         <button type="button" className="btn-gray" onClick={() => go(at - 1)} disabled={at === 0}>Back</button>
         <span className="ss-count">{at + 1} / {slides.length}</span>
-        <button type="button" className="btn-filled" onClick={() => (last ? onHome() : go(at + 1))}>{last ? "Done" : "Next"}</button>
+        <button type="button" className="btn-filled" disabled={at >= furthest && !last} onClick={() => (last ? onHome() : go(at + 1))}>{last ? "Done" : at >= furthest ? "Answer to Continue" : "Next"}</button>
       </footer>
     </div>
   );
 }
 
-function SlideBody({ slide, problem, onOpen }: { slide: Slide; problem: Problem; onOpen?: (slug: string) => void }) {
+/** Whether a slide asks a question that must be answered before moving on. */
+function hasQuestion(problem: Problem, kind: Slide["kind"]): boolean {
+  const lesson = problem.lesson!;
+  if (kind === "slow") return !!lesson.approaches[problem.approaches[0].id].predict;
+  if (kind === "fast") return !!lesson.approaches[problem.approaches.at(-1)!.id].predict;
+  if (kind === "waste") return !!complexityFor(problem, problem.approaches[0].id);
+  return kind === "aha";
+}
+
+function SlideBody({ slide, problem, onOpen, onAnswered }: { slide: Slide; problem: Problem; onOpen?: (slug: string) => void; onAnswered: () => void }) {
   const lesson = problem.lesson!;
   const slowA = problem.approaches[0], fastA = problem.approaches.at(-1)!;
   const exposure = (approachId: string) => () => {
@@ -116,12 +132,12 @@ function SlideBody({ slide, problem, onOpen }: { slide: Slide; problem: Problem;
           // The slow way's cost is the answer to the next slide's question: it's shown there, after the answer.
           cost={slide.kind === "fast" ? costOf(al.complexity) : undefined} predict={al.predict} seed={`${problem.slug}:${a.id}`} compress={al.compress}
           onDone={exposure(a.id)}
-          onAnswer={(correct, ms) => record({ task: "predict", problem: problem.slug, approach: a.id, concepts: al.predict!.concepts, correct, ms, detail: al.predict!.ask.replace(/[.?]$/, "") })}
+          onAnswer={(correct, ms) => { onAnswered(); record({ task: "predict", problem: problem.slug, approach: a.id, concepts: al.predict!.concepts, correct, ms, detail: al.predict!.ask.replace(/[.?]$/, "") }); }}
         />
       );
     }
-    case "waste": return <Waste problem={problem} />;
-    case "aha": return <Aha problem={problem} />;
+    case "waste": return <Waste problem={problem} onAnswered={onAnswered} />;
+    case "aha": return <Aha problem={problem} onAnswered={onAnswered} />;
     case "compare": return <Compare problem={problem} />;
     case "try": return <Try problem={problem} />;
     case "keep": return <Keep problem={problem} onOpen={onOpen} />;
@@ -157,7 +173,7 @@ export function costOf(c: { time: string; space: string; timeLabel?: string; spa
 }
 
 /** How the slow way grows: asked first, then shown as measured bars, with the reason and the Big-O. */
-function Waste({ problem }: { problem: Problem }) {
+function Waste({ problem, onAnswered }: { problem: Problem; onAnswered: () => void }) {
   const growth = growthOf(problem);
   const slow = problem.approaches[0];
   const al = problem.lesson!.approaches[slow.id];
@@ -173,6 +189,7 @@ function Waste({ problem }: { problem: Problem }) {
   const truth = q?.choices.find((c) => c.correct)?.label;
   const pick = (i: number) => {
     setPicked(i);
+    onAnswered();
     record({ task: "complexity", problem: problem.slug, approach: slow.id, concepts: ["complexity"], correct: !!q!.choices[i].correct, ms: Date.now() - shown.current, detail: q!.detail });
   };
   if (!answered && q) {
@@ -205,7 +222,7 @@ function Waste({ problem }: { problem: Problem }) {
 }
 
 /** One question before the trick: the student finds it, then sees it. */
-function Aha({ problem }: { problem: Problem }) {
+function Aha({ problem, onAnswered }: { problem: Problem; onAnswered: () => void }) {
   const lesson = problem.lesson!;
   const step = lesson.reasoning.at(-1)!;
   const order = useMemo(() => shuffledIndices(step.choices.length, `${problem.slug}:aha`), [problem.slug, step.choices.length]);
@@ -215,6 +232,7 @@ function Aha({ problem }: { problem: Problem }) {
   const pick = (i: number) => {
     if (picked !== null) return;
     setPicked(i);
+    onAnswered();
     const c = step.choices[i];
     if (!recorded.current) {
       recorded.current = true;

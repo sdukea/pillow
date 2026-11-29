@@ -1,3 +1,4 @@
+import { toSlide } from "./helpers";
 import { expect, type Page, test } from "@playwright/test";
 import { chaptersOf } from "../src/workspace/chapters";
 import { PROBLEMS } from "../src/content/problems";
@@ -26,7 +27,7 @@ async function menu(page: Page, item: string) {
 
 test("stepping through a run shows each step's explanation, one at a time", async ({ page }) => {
   await page.goto("p/two-sum");
-  await page.getByRole("button", { name: /^Slide 2:/ }).click();
+  await toSlide(page, 2);
   // The run opens on its question; answer it, continue, then step.
   await page.locator(".run-ask .choice").first().click({ timeout: 30_000 });
   await page.getByRole("button", { name: "Continue" }).click();

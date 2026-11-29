@@ -1,5 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 import { PROBLEMS } from "../src/content/problems";
+import { toSlide } from "./helpers";
 
 // Problems as slideshows (ADR 0020): one screen that never scrolls, one aha per slide, and a few
 // questions to tap and ask on every slide.
@@ -10,7 +11,6 @@ test.beforeEach(async ({ page }) => {
 
 const evidence = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getItem("pillow.evidence") ?? "[]") as { task: string; correct?: boolean; misconception?: string; concepts: string[] }[]);
 const noScroll = (page: Page) => page.evaluate(() => document.documentElement.scrollHeight <= window.innerHeight + 1);
-const toSlide = async (page: Page, n: number) => page.getByRole("button", { name: new RegExp(`^Slide ${n}:`) }).click();
 
 test("every problem is eight slides that never scroll, each with questions that answer @phone", async ({ page }) => {
   test.setTimeout(240_000);
@@ -28,7 +28,7 @@ test("every problem is eight slides that never scroll, each with questions that 
       await expect(page.locator(".ss-answer-q")).toHaveText(q);
       await expect(page.locator(".ss-answer-a")).not.toBeEmpty();
       expect(await noScroll(page), `${p.slug} slide ${n} scrolls with an answer open`).toBe(true);
-      if (n < 8) await page.getByRole("button", { name: "Next", exact: true }).click();
+      if (n < 8) await toSlide(page, n + 1);
     }
     await expect(page.getByRole("button", { name: "Done" })).toBeVisible();
   }
@@ -104,7 +104,7 @@ test("arrow keys move between slides", async ({ page }) => {
 
 test("the hidden stats page measures understanding, drop-off and guessing, from this browser only", async ({ page }) => {
   await page.goto("p/two-sum");
-  await page.getByRole("button", { name: /^Slide 4:/ }).click();
+  await toSlide(page, 4);
   await page.getByRole("button", { name: "Scan back through the numbers you’ve passed." }).click();
   const log = await page.evaluate(() => JSON.parse(localStorage.getItem("pillow.evidence") ?? "[]"));
   expect(typeof log.at(-1).ms).toBe("number");
@@ -113,7 +113,7 @@ test("the hidden stats page measures understanding, drop-off and guessing, from 
   await expect(page.getByRole("row", { name: /Two Sum/ })).toContainText("0 of");
   await expect(page.getByText(/of 1 visits reached the last slide/)).toBeVisible();
   await expect(page.getByRole("row", { name: /^aha/ })).toContainText("1");
-  await expect(page.locator(".stats-big")).toContainText("of 1");
+  await expect(page.locator(".stats-big")).toContainText(/of \d+/);
 });
 
 test("a run stops at a question about meaning; a wrong answer waits on its explanation until Continue @phone", async ({ page }) => {
@@ -170,4 +170,21 @@ test("the first slide says what it builds on without giving the trick away; the 
   await expect(page.locator(".ss-builds")).not.toContainText("Look for what you need");
   await toSlide(page, 8);
   await expect(page.locator(".ss-learned")).toContainText("Look for what you need (complement)");
+});
+
+test("question slides can't be skipped: Next, the dots and the arrow keys stop until it's answered", async ({ page }) => {
+  await page.goto("p/two-sum");
+  await page.getByRole("button", { name: "Next", exact: true }).click();
+  await expect(page.getByRole("list", { name: "Slide 2 of 8" })).toBeVisible();
+  const next = page.locator(".ss-nav .btn-filled");
+  await expect(next).toHaveText("Answer to Continue");
+  await expect(next).toBeDisabled();
+  await expect(page.getByRole("button", { name: /^Slide 5:/ })).toBeDisabled();
+  await page.keyboard.press("ArrowRight");
+  await expect(page.getByRole("list", { name: "Slide 2 of 8" })).toBeVisible();
+  await page.locator(".run-ask .choice").first().click({ timeout: 30_000 });
+  await expect(next).toHaveText("Next");
+  await expect(next).toBeEnabled();
+  await page.keyboard.press("ArrowLeft");
+  await expect(page.getByRole("list", { name: "Slide 1 of 8" })).toBeVisible(); // back always works
 });

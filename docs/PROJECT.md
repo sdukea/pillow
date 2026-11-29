@@ -171,7 +171,8 @@ model never depends on an AI judgement alone.
 | P6 | **Retention:** FSRS-6 (ported from fsrs4anki, MIT, parity-tested) replayed from evidence; `/review` with when-to-use, trick, rebuild-the-line and growth questions; refresher on a miss; history | Done (2026-11-22) |
 | P3 | **Lesson engine:** grid (DP table), heap, graph and union-find views from real traces; correctness and follow-ups required in every lesson; related problems from the curriculum; traces loaded per problem; a development-only view lab | Done (2026-11-23) |
 | P7 | **Interview mode:** five-stage mock interviews on unseen problems (clarify, approach, write it with hidden tests, own-code cost, follow-up); honest growth checks with lower bounds; reports that become evidence; readiness | Done (2026-11-23) |
-| P8–P9 | Accounts and notifications, quality and scale | Planned: see `docs/IMPLEMENTATION_PLAN.md` (it supersedes M11–M13) |
+| P9 | **Quality and scale:** WCAG 2.1 AA audit in both themes (all pass), error boundary, corrupted-storage tests, Content Security Policy, dependency and client review, route splitting (503 KB to 302 KB), learner journeys | Done (2026-11-29) |
+| P8 | Accounts and notifications | Planned: see `docs/IMPLEMENTATION_PLAN.md` (it supersedes M11–M13) |
 
 ## Key decisions (see `docs/adr/`)
 - 0001–0007: engine, specs, lessons, honest first approaches, live input, the AI pipeline.

@@ -307,3 +307,22 @@ criteria, tests, risks, and its completion evidence when done.
 ### P9 — Quality and scale
 - **Scope:** e2e journeys for each learner level, an accessibility audit,
   a security audit, performance, monitoring.
+- **Status:** done 2026-11-29, except external monitoring (it needs a
+  provider, so it waits on the P8 decision). Completion evidence:
+  - **Accessibility:** an axe audit of ten screens in both themes against
+    WCAG 2.1 A and AA; all 20 scans pass after fixes. The fixes: text
+    contrast (green, grey, white on blue), underlined in-text links, map
+    row names, and placeholder text.
+  - **Robustness:** an error boundary with a recoverable screen; every
+    screen opens with six kinds of corrupted storage.
+  - **Security:**
+    - a build-time Content Security Policy, tested with live Python;
+    - the client review is clean;
+    - `npm audit` reports 0 vulnerabilities;
+    - research copies are excluded from git.
+  - **Performance:** every screen is lazy-loaded; the main bundle fell from
+    503 KB to 302 KB (155 to 97 KB gzipped).
+  - **Journeys:** beginner, intermediate and advanced, from a fresh start.
+  - **Process fix:** a coloured "1 failed" line was misread as a pass
+    (corrected in b270fd1); test summaries are now read with control
+    codes stripped.

@@ -16,7 +16,8 @@ import { Canvas } from "../views/Canvas";
 import { recordSlide } from "../stats/activity";
 import { FitBox } from "./FitBox";
 import { RunPlayer } from "./RunPlayer";
-import { type Ask, buildSlides, type Slide } from "./slides";
+import { type Ask, buildSlides, buildsOn, type Slide, taughtBy } from "./slides";
+import { displayName } from "../knowledge/concepts";
 
 // A problem as a slideshow (ADR 0020): one screen that never scrolls, one aha per slide, and on
 // every slide a few questions the student can tap to ask.
@@ -97,7 +98,13 @@ function SlideBody({ slide, problem, onOpen }: { slide: Slide; problem: Problem;
   switch (slide.kind) {
     case "problem": {
       const picture = prepare(preparedFor(problem, slowA).trace, inputPicture(problem)).view(0).views;
-      return <FitBox className="ss-visual"><Canvas views={picture} /></FitBox>;
+      const first = buildsOn(problem);
+      return (
+        <>
+          <FitBox className="ss-visual"><Canvas views={picture} /></FitBox>
+          {first.length > 0 && <p className="ss-builds">Builds on: {first.map(displayName).join(", ")}</p>}
+        </>
+      );
     }
     case "slow":
     case "fast": {
@@ -324,6 +331,7 @@ function Keep({ problem, onOpen }: { problem: Problem; onOpen?: (slug: string) =
   return (
     <div className="ss-keep">
       <p className="ss-spot"><span>Spot it when</span> {lesson.card.recognize}</p>
+      <p className="ss-learned"><span>You just learned</span> {taughtBy(problem).filter((c) => !["arrays", "loops"].includes(c)).map(displayName).join(" · ")}</p>
       {related.length > 0 && (
         <p className="ss-next">
           <span>Practise next</span>

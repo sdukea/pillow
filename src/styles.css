@@ -1021,3 +1021,6 @@ svg .solid { fill: currentColor; stroke: none; }
 .hf-buckets { display: flex; gap: 3px; }
 .hf-buckets span { width: 20px; height: 22px; display: grid; place-items: center; border-radius: 5px; font-family: var(--mono); font-size: 11px; background: var(--surface); color: var(--muted); }
 .hf-buckets span.on { background: var(--accent-fill); color: #fff; font-weight: 700; }
+.ss-builds { flex: none; font-size: 14px; color: var(--muted); text-align: center; }
+.ss-learned { font-size: 15px; line-height: 1.5; }
+.ss-learned span { display: block; font-size: 13px; font-weight: 700; color: var(--muted); margin-bottom: 4px; }

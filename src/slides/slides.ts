@@ -2,7 +2,7 @@
 // decides what each slide says and which questions a student can ask on it. Everything comes from
 // the lesson's reviewed content, so the answers are as trustworthy as the lesson, and work offline.
 import type { Problem } from "../content/problems";
-import { displayName, type ConceptId } from "../knowledge/concepts";
+import { conceptById, displayName, type ConceptId } from "../knowledge/concepts";
 
 export type SlideKind = "problem" | "slow" | "waste" | "aha" | "fast" | "compare" | "try" | "keep";
 
@@ -33,6 +33,17 @@ function hashKey(problem: Problem): number | string {
     if (typeof v === "number") return v;
   }
   return 7;
+}
+
+/** Every concept the lesson teaches, across both approaches. */
+export function taughtBy(problem: Problem): ConceptId[] {
+  return [...new Set(problem.approaches.flatMap((a) => problem.lesson!.approaches[a.id].concepts))] as ConceptId[];
+}
+
+/** What to know first: prerequisites of what it teaches, never the taught concepts themselves (which would spoil the trick). */
+export function buildsOn(problem: Problem): ConceptId[] {
+  const taught = new Set<string>(taughtBy(problem));
+  return [...new Set(taughtBy(problem).flatMap((c) => conceptById.get(c)?.requires ?? []))].filter((c) => !taught.has(c)) as ConceptId[];
 }
 
 export function buildSlides(problem: Problem): Slide[] {

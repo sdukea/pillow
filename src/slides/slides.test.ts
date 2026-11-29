@@ -23,3 +23,13 @@ describe("problem slideshows", () => {
     });
   }
 });
+
+describe("what a problem builds on, and what it teaches", () => {
+  it("names prerequisites on the first slide without naming anything the lesson teaches", async () => {
+    const { buildsOn, taughtBy } = await import("./slides");
+    for (const p of PROBLEMS.filter((x) => x.lesson)) {
+      const taught = new Set(taughtBy(p));
+      for (const c of buildsOn(p)) expect(taught.has(c), `${p.slug}: ${c} would spoil the trick`).toBe(false);
+    }
+  });
+});

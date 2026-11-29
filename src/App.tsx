@@ -15,6 +15,7 @@ const Explain = lazy(() => import("./explain/Explain").then((m) => ({ default: m
 // The roadmap carries the 205-problem curriculum: load it only when it's opened.
 const Roadmap = lazy(() => import("./roadmap/Roadmap").then((m) => ({ default: m.Roadmap })));
 const Interview = lazy(() => import("./interview/Interview").then((m) => ({ default: m.Interview })));
+const Drill = lazy(() => import("./drill/Drill").then((m) => ({ default: m.Drill })));
 const Stats = lazy(() => import("./stats/Stats").then((m) => ({ default: m.Stats })));
 const Review = lazy(() => import("./review/Review").then((m) => ({ default: m.Review })));
 // Development only: compiled out of production builds.
@@ -30,6 +31,7 @@ const Placement = lazy(() => import("./diagnostic/Placement").then((m) => ({ def
 //   /map                   your knowledge map, from the evidence of what you've answered
 //   /roadmap               the 16-week plan, and where you are in it
 //   /placement             a few questions to find your starting week
+//   /drill                 "Which trick?": name the technique from a problem's statement
 //   /stats                 hidden: understanding rate, drop-off and guess rate, from this browser
 //   /review                today's reviews, scheduled by FSRS, and past reviews
 //   /interview             a mock interview on an unseen problem, and past reports
@@ -82,6 +84,9 @@ function Screens() {
   if (route.path === "/interview") {
     return <Suspense fallback={<main className="interview" aria-busy="true" />}><Interview onHome={home} onConcept={(id) => go(`/map?c=${id}`)} /></Suspense>;
   }
+  if (route.path === "/drill") {
+    return <Drill onHome={home} />;
+  }
   if (route.path === "/stats") {
     return <Stats onHome={home} />;
   }
@@ -100,7 +105,7 @@ function Screens() {
     );
   }
   if (route.path !== "/") return <NotFound onHome={home} message="There’s nothing at this address." />;
-  return <Home onOpen={(slug) => go(`/p/${slug}`)} onExplain={(q) => go(`/explain?q=${encodeURIComponent(q)}`)} onMap={() => go("/map")} onRoadmap={() => go("/roadmap")} onReview={() => go("/review")} onInterview={() => go("/interview")} />;
+  return <Home onOpen={(slug) => go(`/p/${slug}`)} onExplain={(q) => go(`/explain?q=${encodeURIComponent(q)}`)} onMap={() => go("/map")} onRoadmap={() => go("/roadmap")} onReview={() => go("/review")} onInterview={() => go("/interview")} onDrill={() => go("/drill")} />;
 }
 
 /** Renders a problem's screens once its traces and growth have loaded (they're fetched per problem). */

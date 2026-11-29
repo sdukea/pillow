@@ -207,3 +207,21 @@ test("after the aha, the student writes the key line: equivalent forms pass, mis
   const log = await evidence(page);
   expect(log.at(-1)).toMatchObject({ task: "reconstruct", correct: true, concepts: ["complement"] });
 });
+
+test("Which trick?: name the technique from the statement alone, see why, and it counts as evidence @phone", async ({ page }) => {
+  await page.goto("./");
+  await page.getByRole("button", { name: "Menu" }).click();
+  await page.getByRole("menuitem", { name: "Which trick?" }).click();
+  await expect(page.getByRole("heading", { name: "Which Trick?" })).toBeVisible();
+  for (let k = 1; k <= 5; k++) {
+    await expect(page.locator(".map-sub")).toHaveText(`${k} of 5`);
+    await expect(page.getByRole("button", { name: k === 5 ? "Finish" : "Next" })).toHaveCount(0); // answer first
+    await page.locator(".ss-options .choice").first().click();
+    await expect(page.locator(".pl-explain")).toContainText("Reach for it when:");
+    await page.getByRole("button", { name: k === 5 ? "Finish" : "Next" }).click();
+  }
+  await expect(page.getByRole("heading", { name: /of 5 spotted/ })).toBeVisible();
+  const drills = await evidence(page).then((log) => log.filter((e) => e.task === "drill"));
+  expect(drills).toHaveLength(5);
+  expect(new Set(drills.map((e) => (e as { problem?: string }).problem)).size).toBe(5);
+});

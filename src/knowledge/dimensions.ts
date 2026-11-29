@@ -38,7 +38,7 @@ export const DIMENSIONS: { id: Dimension; name: string; question: string }[] = [
 ];
 
 const TASKS: Partial<Record<Dimension, Task[]>> = {
-  recognition: ["recall"],
+  recognition: ["recall", "drill"],
   explanation: ["predict", "complexity", "reason", "reconstruct"],
   implementation: ["implement"],
 };

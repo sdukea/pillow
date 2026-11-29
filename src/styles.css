@@ -1042,3 +1042,6 @@ svg .solid { fill: currentColor; stroke: none; }
 .ss-aha { width: 100%; }
 .ss-aha, .ss-options, .ss-keyline, .ss-keep { grid-template-columns: minmax(0, 1fr); }
 .ss-keyline-input { width: 100%; flex: 1 1 0; }
+/* Which trick? drill */
+.drill-ask { font-size: 15px; font-weight: 700; color: var(--muted); }
+.drill-links { font-size: 15px; }

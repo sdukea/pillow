@@ -14,7 +14,8 @@ export type Task =
   | "implement"   // wrote a solution that passes every case (correct = as fast as the trick)
   | "diagnostic"  // answered a placement-check question right (only right answers are recorded)
   | "reconstruct" // picked the next line of a solution in a review
-  | "interview";  // a stage of a mock interview, on a problem never seen before
+  | "interview"   // a stage of a mock interview, on a problem never seen before
+  | "drill";      // "Which trick?": named the technique for a problem from its statement alone
 
 export interface Evidence {
   at: number;

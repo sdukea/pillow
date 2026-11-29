@@ -15,9 +15,10 @@ interface Props {
   onRoadmap: () => void;
   onReview: () => void;
   onInterview: () => void;
+  onDrill: () => void;
 }
 
-export function Home({ onOpen, onExplain, onMap, onRoadmap, onReview, onInterview }: Props) {
+export function Home({ onOpen, onExplain, onMap, onRoadmap, onReview, onInterview, onDrill }: Props) {
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
   const [canExplain, setCanExplain] = useState(false);
@@ -51,7 +52,7 @@ export function Home({ onOpen, onExplain, onMap, onRoadmap, onReview, onIntervie
 
   return (
     <main className="home home-search">
-      <Menu onRoadmap={onRoadmap} onReview={onReview} onInterview={onInterview} onMap={onMap} />
+      <Menu onRoadmap={onRoadmap} onReview={onReview} onInterview={onInterview} onMap={onMap} onDrill={onDrill} />
       <h1 className="wordmark">Pillow</h1>
       <form className="ask" role="search" onSubmit={(e) => { e.preventDefault(); choose(active); }}>
         <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" /><path d="m13 13 4 4" /></svg>
@@ -101,7 +102,7 @@ export function Home({ onOpen, onExplain, onMap, onRoadmap, onReview, onIntervie
 }
 
 /** One quiet button in the corner: the rest of Pillow, out of the way until wanted. */
-function Menu({ onRoadmap, onReview, onInterview, onMap }: { onRoadmap: () => void; onReview: () => void; onInterview: () => void; onMap: () => void }) {
+function Menu({ onRoadmap, onReview, onInterview, onMap, onDrill }: { onRoadmap: () => void; onReview: () => void; onInterview: () => void; onMap: () => void; onDrill: () => void }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const due = summarize(assess(useEvidence())).due;
@@ -117,6 +118,7 @@ function Menu({ onRoadmap, onReview, onInterview, onMap }: { onRoadmap: () => vo
   const items: [string, () => void, string?][] = [
     ["Roadmap", onRoadmap],
     ["Review", onReview, due ? String(due) : undefined],
+    ["Which trick?", onDrill],
     ["Mock interview", onInterview],
     ["Your map", onMap],
   ];

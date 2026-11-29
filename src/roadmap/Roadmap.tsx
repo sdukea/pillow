@@ -109,14 +109,14 @@ function Row({ p, progress, onOpen }: { p: CurriculumProblem; progress: Progress
         <span>{TIER_LABEL[p.tier]}</span>
         <span>{displayName(p.primary)}</span>
       </span>
-      <span className={`rm-status ${progress}`}>{p.lesson === "built" ? PROGRESS_LABEL[progress] || "Lesson" : "On LeetCode ↗"}</span>
+      <span className={`rm-status ${progress}`}>{p.lesson === "built" ? PROGRESS_LABEL[progress] || "Lesson" : "Lesson coming"}</span>
     </>
   );
   return (
     <li>
       {p.lesson === "built"
         ? <button type="button" className="rm-row" onClick={() => onOpen(p.slug)}>{body}</button>
-        : <a className="rm-row planned" href={p.url} target="_blank" rel="noreferrer" title="Lesson coming: practise it on LeetCode for now">{body}</a>}
+        : <button type="button" className="rm-row planned" onClick={() => onOpen(p.slug)} title="Lesson coming: see its trick and the closest lesson">{body}</button>}
     </li>
   );
 }

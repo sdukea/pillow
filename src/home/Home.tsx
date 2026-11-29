@@ -22,6 +22,12 @@ export function Home({ onOpen, onExplain, onMap, onRoadmap, onReview, onIntervie
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
   const [canExplain, setCanExplain] = useState(false);
+  // The 205 roadmap problems, loaded on the first keystroke so the first page stays small.
+  const [roadmap, setRoadmap] = useState<{ slug: string; title: string; difficulty: string }[] | null>(null);
+  useEffect(() => {
+    if (!query.trim() || roadmap) return;
+    import("../curriculum/curriculum").then((m) => setRoadmap(m.CURRICULUM.filter((p) => p.lesson === "planned").map((p) => ({ slug: p.slug, title: p.title, difficulty: p.difficulty }))));
+  }, [query, roadmap]);
   const input = useRef<HTMLInputElement>(null);
   const listId = useId();
 
@@ -39,14 +45,18 @@ export function Home({ onOpen, onExplain, onMap, onRoadmap, onReview, onIntervie
 
   const typed = query.trim();
   const matches = matchProblems(query);
-  const options: ({ kind: "open"; p: Problem } | { kind: "explain" })[] = [
+  const words = typed.toLowerCase().split(/[^a-z0-9]+/).filter((w) => w.length > 1);
+  const planned = typed && roadmap ? roadmap.filter((r) => words.length && words.every((w) => r.title.toLowerCase().includes(w))).slice(0, 6) : [];
+  const options: ({ kind: "open"; p: Problem } | { kind: "planned"; slug: string; title: string; difficulty: string } | { kind: "explain" })[] = [
     ...matches.map((p) => ({ kind: "open" as const, p })),
+    ...planned.map((r) => ({ kind: "planned" as const, ...r })),
     ...(typed && canExplain ? [{ kind: "explain" as const }] : []),
   ];
   const choose = (i: number) => {
     const o = options[i];
     if (!o) return;
     if (o.kind === "open") onOpen(o.p.slug);
+    else if (o.kind === "planned") onOpen(o.slug);
     else onExplain(typed);
   };
 
@@ -78,7 +88,7 @@ export function Home({ onOpen, onExplain, onMap, onRoadmap, onReview, onIntervie
           <ul className="suggestions" id={listId} role="listbox" aria-label="Problems">
             {options.map((o, i) => (
               <li
-                key={o.kind === "open" ? o.p.slug : "explain"}
+                key={o.kind === "open" ? o.p.slug : o.kind === "planned" ? o.slug : "explain"}
                 id={`${listId}-${i}`}
                 role="option"
                 aria-selected={i === active}
@@ -87,7 +97,9 @@ export function Home({ onOpen, onExplain, onMap, onRoadmap, onReview, onIntervie
                 onMouseDown={(e) => { e.preventDefault(); choose(i); }}
               >
                 {o.kind === "open" ? (
-                  <><span className="sg-num">{o.p.leetcode.number}</span><span className="sg-title">{o.p.title}</span></>
+                  <><span className="sg-num">{o.p.leetcode.number}</span><span className="sg-title">{o.p.title}</span><span className="sg-meta">Lesson</span></>
+                ) : o.kind === "planned" ? (
+                  <><span className="sg-num">·</span><span className="sg-title">{o.title}</span><span className="sg-meta">{o.difficulty} · trick and closest lesson</span></>
                 ) : (
                   <><span className="sg-num">+</span><span className="sg-title">Explain “{typed.length > 60 ? `${typed.slice(0, 60)}…` : typed}”</span></>
                 )}

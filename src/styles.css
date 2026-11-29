@@ -1064,3 +1064,8 @@ svg .solid { fill: currentColor; stroke: none; }
 .parsons-line:hover { box-shadow: inset 0 0 0 2px var(--accent-soft); }
 .ss-switch { align-self: flex-start; }
 .ss-try-row { flex-wrap: wrap; }
+/* A roadmap problem without a lesson yet */
+.planned-reveal { display: grid; gap: 4px; margin-top: 8px; padding: 14px 16px; border-radius: 14px; background: var(--surface-2); }
+.planned-label { font-size: 13px; font-weight: 700; color: var(--add); }
+.planned-trick { font-size: 22px; font-weight: 700; }
+.planned-spot { font-size: 16px; line-height: 1.45; }

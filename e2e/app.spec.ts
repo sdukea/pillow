@@ -228,8 +228,11 @@ test("the roadmap starts at week 1, opens built lessons, and links planned probl
   await expect(page.getByText(/Week 1 of 16 · 205 problems/)).toBeVisible();
   const week1 = page.locator(".rm-week.now");
   await expect(week1.getByText("Arrays and hashing")).toBeVisible();
-  const planned = week1.getByRole("link", { name: /Contains Duplicate/ });
-  await expect(planned).toHaveAttribute("href", "https://leetcode.com/problems/contains-duplicate/");
+  // A problem without a lesson opens its own page in Pillow (never a dead end), with the LeetCode link there.
+  await week1.getByRole("button", { name: /Contains Duplicate/ }).click();
+  await expect(page).toHaveURL(/\/p\/contains-duplicate$/);
+  await expect(page.getByRole("link", { name: /on LeetCode/ })).toHaveAttribute("href", "https://leetcode.com/problems/contains-duplicate/");
+  await page.goBack();
   await page.getByRole("tab", { name: "All tiers" }).click();
   await expect(page.locator(".rm-row")).not.toHaveCount(75);
   await week1.getByRole("button", { name: "Hash maps", exact: true }).click();

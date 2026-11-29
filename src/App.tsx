@@ -15,6 +15,7 @@ const Explain = lazy(() => import("./explain/Explain").then((m) => ({ default: m
 // The roadmap carries the 205-problem curriculum: load it only when it's opened.
 const Roadmap = lazy(() => import("./roadmap/Roadmap").then((m) => ({ default: m.Roadmap })));
 const Interview = lazy(() => import("./interview/Interview").then((m) => ({ default: m.Interview })));
+const Planned = lazy(() => import("./planned/Planned").then((m) => ({ default: m.Planned })));
 const Drill = lazy(() => import("./drill/Drill").then((m) => ({ default: m.Drill })));
 const Stats = lazy(() => import("./stats/Stats").then((m) => ({ default: m.Stats })));
 const Review = lazy(() => import("./review/Review").then((m) => ({ default: m.Review })));
@@ -66,7 +67,9 @@ function Screens() {
       <Slideshow key={problem.slug} problem={problem} onHome={home} onOpen={(slug) => go(`/p/${slug}`)} />
     );
     const builtIn = PROBLEMS.find((p) => p.slug === m[1]);
-    return builtIn ? <WithData key={builtIn.slug} problem={builtIn}>{show(builtIn)}</WithData> : <Remote key={m[1]} slug={m[1]} onHome={home} render={show} />;
+    if (builtIn) return <WithData key={builtIn.slug} problem={builtIn}>{show(builtIn)}</WithData>;
+    // A roadmap problem without a lesson gets its own page; anything else may be explained by the server.
+    return <Planned key={m[1]} slug={m[1]} onOpen={(slug) => go(`/p/${slug}`)} onHome={home} notFound={() => <Remote key={m[1]} slug={m[1]} onHome={home} render={show} />} />;
   }
   if (route.path === "/map") {
     return <KnowledgeMap key={route.search.get("c") ?? ""} initial={route.search.get("c")} onOpen={(slug) => go(`/p/${slug}`)} onHome={() => (history.length > 1 ? history.back() : home())} />;

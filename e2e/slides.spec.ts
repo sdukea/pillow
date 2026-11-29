@@ -275,3 +275,22 @@ test("a failing solution names the likely bug", async ({ page }) => {
   await page.getByRole("button", { name: "Run", exact: true }).click();
   await expect(page.locator(".ss-diagnosis")).toContainText("so it found itself", { timeout: 60_000 });
 });
+
+test("a problem without a lesson is never a dead end: search finds it, it asks which trick, then shows the closest lesson @phone", async ({ page }) => {
+  await page.goto("./");
+  await page.getByRole("combobox").fill("group anagrams");
+  await page.getByRole("option", { name: /Group Anagrams/ }).click();
+  await expect(page).toHaveURL(/\/p\/group-anagrams$/);
+  await expect(page.locator(".planned-reveal")).toHaveCount(0); // the trick waits for an answer
+  await page.getByRole("button", { name: "Hash maps", exact: true }).click();
+  await expect(page.locator(".planned-reveal")).toContainText("Spot it when:");
+  await page.getByRole("button", { name: /Learn it Two Sum/ }).click();
+  await expect(page).toHaveURL(/\/p\/two-sum$/);
+});
+
+test("a roadmap problem with no statement yet still shows its trick, how to spot it, and LeetCode", async ({ page }) => {
+  await page.goto("p/palindrome-number");
+  await expect(page.getByRole("heading", { name: "Palindrome Number" })).toBeVisible();
+  await expect(page.locator(".planned-reveal")).toContainText("Spot it when:");
+  await expect(page.getByRole("link", { name: /on LeetCode/ })).toHaveAttribute("href", "https://leetcode.com/problems/palindrome-number/");
+});

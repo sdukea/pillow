@@ -9,8 +9,7 @@ test.beforeEach(async ({ page }) => {
 
 /** Answer the placement check: right for weeks before `stopAt`, then wrong twice (or all right if stopAt > 15). */
 async function placement(page: Page, stopAt: number) {
-  await page.goto("./");
-  await page.getByRole("button", { name: /Already know some of this/ }).click();
+  await page.goto("placement");
   for (let week = 1; week <= 15; week++) {
     const q = DIAGNOSTIC.find((d) => d.week === week && d.facet === "recognition")!;
     if (week < stopAt) {
@@ -29,7 +28,9 @@ async function placement(page: Page, stopAt: number) {
 
 test("a beginner starts at week 1 with Two Sum, and their first answers come back for review @phone", async ({ page }) => {
   await page.goto("./");
-  await page.getByRole("button", { name: /Already know some of this/ }).click();
+  await page.getByRole("button", { name: "Menu" }).click();
+  await page.getByRole("menuitem", { name: "Roadmap" }).click();
+  await page.getByRole("button", { name: "Find your starting week" }).click();
   await page.getByRole("button", { name: "I haven’t learned this yet" }).click();
   await expect(page.getByRole("heading", { name: "Week 1: Arrays and hashing" })).toBeVisible();
   await page.getByRole("button", { name: "Open Your Roadmap" }).click();
@@ -60,7 +61,8 @@ test("a beginner starts at week 1 with Two Sum, and their first answers come bac
     localStorage.setItem("pillow.evidence", JSON.stringify(log));
   });
   await page.goto("./");
-  await expect(page.getByRole("button", { name: /to keep/ })).toBeVisible();
+  await page.getByRole("button", { name: "Menu" }).click();
+  await expect(page.getByRole("menuitem", { name: /^Review.*due/ })).toBeVisible();
 });
 
 test("an intermediate student who knows weeks 1–3 starts at week 4, on Valid Parentheses", async ({ page }) => {
@@ -69,8 +71,7 @@ test("an intermediate student who knows weeks 1–3 starts at week 4, on Valid P
   await page.getByRole("button", { name: "Open Your Roadmap" }).click();
   await expect(page.getByText(/Week 4 of 16/)).toBeVisible();
   await expect(page.locator(".rm-next")).toContainText("Valid Parentheses");
-  await page.goto("./");
-  await expect(page.locator(".home-next .next-row").first()).toContainText("Valid Parentheses");
+
 });
 
 test("an advanced student who passes every week lands on review and mock interviews, and can start one", async ({ page }) => {

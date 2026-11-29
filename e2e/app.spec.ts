@@ -15,6 +15,12 @@ function watchErrors(page: Page) {
   return errors;
 }
 
+/** Open Home's menu and pick an item (Home itself is only a search box). */
+async function menu(page: Page, item: string) {
+  await page.getByRole("button", { name: "Menu" }).click();
+  await page.getByRole("menuitem", { name: new RegExp(`^${item}`) }).click();
+}
+
 /** Answer whatever question is on screen with its first choice; returns the question text. */
 async function answerFirst(page: Page) {
   const card = page.locator(".ask-card");
@@ -171,9 +177,10 @@ test("your turn: hints weaken the evidence, a wrong answer explains itself, and 
   await page.goto("map");
   await page.getByRole("button", { name: /^Instant lookup \(O\(1\) lookup\) \(Needs work\)/ }).click();
   await expect(page.locator(".concept")).toContainText("You seemed to think looking something up in a hash map means scanning every key.");
-  await page.goto("./");
-  await expect(page.locator(".home-next .next-row")).toContainText("Fix");
-  await expect(page.locator(".home-next .next-row")).toContainText("You seemed to think");
+  // The map leads with what to fix: the misconception, by name.
+  await page.goto("map");
+  await expect(page.locator(".next-row")).toContainText("Fix");
+  await expect(page.locator(".next-row")).toContainText("You seemed to think");
 });
 
 /** Walk a problem up to "Write it yourself". */
@@ -261,16 +268,21 @@ test("stepping through a run shows each step's explanation, one at a time", asyn
   await expect(count).toHaveText(before);
 });
 
-test("a new student is told where to start, and the next step moves on as they learn", async ({ page }) => {
+test("Home is only a search box; the menu leads to everything else, and the roadmap says where to start", async ({ page }) => {
   await page.goto("./");
-  const next = page.locator(".home-next .next-row");
-  await expect(next).toContainText("Start here");
-  await next.click();
+  await expect(page.getByRole("combobox")).toBeFocused();
+  await expect(page.getByRole("main").getByRole("button")).toHaveCount(1); // just the menu
+  await page.getByRole("button", { name: "Menu" }).click();
+  await expect(page.getByRole("menuitem")).toHaveText(["Roadmap", "Review", "Mock interview", "Your map"]);
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("menuitem")).toHaveCount(0);
+  await menu(page, "Roadmap");
+  await expect(page.locator(".rm-next")).toContainText("Two Sum");
+  await page.locator(".rm-next").click();
   await page.locator(".learn-next .next").click();
   await finishRun(page);
-  await page.goto("./");
-  await expect(page.locator(".home-next .next-row")).not.toContainText("Start here");
-  await expect(page.getByRole("button", { name: /^Your map/ })).toContainText("learning");
+  await page.goto("map");
+  await expect(page.locator(".cl-group h2").filter({ hasText: /Learning|Needs work/ }).first()).toBeVisible();
 });
 
 test("changing the input re-runs both approaches in real Python @phone", async ({ page }) => {
@@ -436,7 +448,7 @@ test("an unknown address says so and links home", async ({ page }) => {
 
 test("the roadmap starts at week 1, opens built lessons, and links planned problems to LeetCode @phone", async ({ page }) => {
   await page.goto("./");
-  await page.getByRole("button", { name: /Your 16-week roadmap/ }).click();
+  await menu(page, "Roadmap");
   await expect(page.getByRole("heading", { name: "Roadmap" })).toBeVisible();
   await expect(page.getByText(/Week 1 of 16 · 205 problems/)).toBeVisible();
   const week1 = page.locator(".rm-week.now");
@@ -475,7 +487,8 @@ test("a concept's card shows what you've shown, one dimension at a time @phone",
 test("the placement check finds a starting week from right answers only, and the roadmap starts there @phone", async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto("./");
-  await page.getByRole("button", { name: /Already know some of this/ }).click();
+  await menu(page, "Roadmap");
+  await page.getByRole("button", { name: "Find your starting week" }).click();
   await expect(page.getByRole("heading", { name: "Find your starting week" })).toBeVisible();
   const answer = async (text: string, verdict: string) => {
     await page.getByRole("button", { name: text }).click();
@@ -493,10 +506,7 @@ test("the placement check finds a starting week from right answers only, and the
   await page.getByRole("button", { name: "Open Your Roadmap" }).click();
   await expect(page.getByText(/Week 3 of 16/)).toBeVisible();
   await expect(page.locator(".rm-next")).toContainText("Longest Substring Without Repeating Characters");
-  // Home no longer offers the check, and follows the roadmap.
-  await page.goto("./");
-  await expect(page.getByRole("button", { name: /Already know some of this/ })).toHaveCount(0);
-  await expect(page.locator(".home-next .next-row")).toContainText("Longest Substring");
+
   expect(errors).toEqual([]);
 });
 
@@ -507,7 +517,7 @@ test("a beginner can stop the placement check at once, and starts at week 1", as
   expect(await page.evaluate(() => localStorage.getItem("pillow.evidence"))).toBeNull();
 });
 
-test("reviews: Home offers what's due, a miss shows the refresher, and answers become history @phone", async ({ page }) => {
+test("reviews: the menu shows what's due, a miss shows the refresher, and answers become history @phone", async ({ page }) => {
   const errors = watchErrors(page);
   await page.addInitScript(() => {
     if (sessionStorage.getItem("seeded")) return;
@@ -517,7 +527,8 @@ test("reviews: Home offers what's due, a miss shows the refresher, and answers b
     localStorage.setItem("pillow.evidence", JSON.stringify([{ at: now - 20 * D, task: "recall", problem: "review", concepts: ["graphs"], correct: true, detail: "seed" }]));
   });
   await page.goto("./");
-  await page.getByRole("button", { name: /1 concept to keep/ }).click();
+  await page.getByRole("button", { name: "Menu" }).click();
+  await page.getByRole("menuitem", { name: /^Review.*1 due/ }).click();
   await expect(page.getByText("Graphs · When to use it")).toBeVisible();
   await page.locator(".choice").filter({ hasNotText: /^Graphs$/ }).first().click(); // any wrong one
   await expect(page.getByText("Not this time. Here’s the refresher:")).toBeVisible();
@@ -528,9 +539,10 @@ test("reviews: Home offers what's due, a miss shows the refresher, and answers b
   const recorded = await page.evaluate(() => JSON.parse(localStorage.getItem("pillow.evidence")!).filter((e: { review?: boolean }) => e.review));
   expect(recorded).toHaveLength(1);
   expect(recorded[0]).toMatchObject({ task: "recall", problem: "review", concepts: ["graphs"], correct: false });
-  // Missed, so it's "Needs work" now, not due for review.
+  // Missed, so it's "Needs work" now, not due for review: the menu shows nothing due.
   await page.goto("./");
-  await expect(page.getByRole("button", { name: /to keep/ })).toHaveCount(0);
+  await page.getByRole("button", { name: "Menu" }).click();
+  await expect(page.getByRole("menuitem", { name: "Review", exact: true })).toBeVisible();
   expect(errors).toEqual([]);
 });
 
@@ -573,7 +585,7 @@ test("a mock interview on an unseen problem: five stages, hidden tests, then a r
   test.setTimeout(120_000);
   const errors = watchErrors(page);
   await page.goto("./");
-  await page.getByRole("button", { name: /Mock interview/ }).click();
+  await menu(page, "Mock interview");
   await page.getByRole("button", { name: "Start the Interview" }).click();
   await expect(page.getByText("Given a list of integers")).toBeVisible();
   // Clarify: the three that matter.

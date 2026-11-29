@@ -95,7 +95,7 @@ function Screens() {
     );
   }
   if (route.path !== "/") return <NotFound onHome={home} message="There’s nothing at this address." />;
-  return <Home onOpen={(slug) => go(`/p/${slug}`)} onExplain={(q) => go(`/explain?q=${encodeURIComponent(q)}`)} onMap={() => go("/map")} onRoadmap={() => go("/roadmap")} onPlacement={() => go("/placement")} onReview={() => go("/review")} onInterview={() => go("/interview")} />;
+  return <Home onOpen={(slug) => go(`/p/${slug}`)} onExplain={(q) => go(`/explain?q=${encodeURIComponent(q)}`)} onMap={() => go("/map")} onRoadmap={() => go("/roadmap")} onReview={() => go("/review")} onInterview={() => go("/interview")} />;
 }
 
 /** Renders a problem's screens once its traces and growth have loaded (they're fetched per problem). */

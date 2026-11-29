@@ -50,7 +50,7 @@ export function Roadmap({ onOpen, onConcept, onHome, onPlacement }: Props) {
           <span>Your week 1 starts</span>
           <input type="date" value={start} onChange={(e) => { if (e.target.value) { setStart(e.target.value); setPlanStart(e.target.value); } }} />
         </label>
-        <button type="button" className="text-btn" onClick={onPlacement}>Retake the placement check</button>
+        <button type="button" className="text-btn" onClick={onPlacement}>Find your starting week</button>
       </div>
 
       <div className="map-modes" role="tablist" aria-label="Problems shown">

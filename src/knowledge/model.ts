@@ -5,7 +5,8 @@
 //   unseen      nothing yet
 //   seen        watched it, never answered anything about it
 //   learning    has answered, but not consistently right yet
-//   shaky       the most recent answer was wrong
+//   shaky       needs work: the latest answer showed a named misconception, or two of the last
+//               three answers were wrong (one slip alone keeps it at learning)
 //   understood  at least two right answers without hints, from different tasks or problems, the
 //               most recent one right, AND either retention (right in two sessions at least 8 hours
 //               apart) or transfer (right in two different problems). Answering correctly seconds
@@ -62,8 +63,14 @@ function judge(id: ConceptId, events: Evidence[], now: number): ConceptState {
 
   const latest = graded[0];
   if (!latest.correct) {
+    // One slip isn't a pattern (PILLOW_BRIEF 3.2): a concept needs work only after a named
+    // misconception, or two wrong answers among the last three.
     const m = latest.misconception && misconceptionById.get(latest.misconception);
-    return { ...base, state: "shaky", due: true, why: m ? `You seemed to think ${m.belief}.` : `Missed most recently: ${latest.detail}.` };
+    const recentMisses = graded.slice(0, 3).filter((e) => !e.correct).length;
+    if (m) return { ...base, state: "shaky", due: true, why: `You seemed to think ${m.belief}.` };
+    if (recentMisses >= 2) return { ...base, state: "shaky", due: true, why: `Missed twice recently, most recently: ${latest.detail}.` };
+    const reviewAt = memory && dueAt(memory);
+    return { ...base, state: "learning", reviewAt, due: !!reviewAt && now >= reviewAt, why: `One slip: ${latest.detail}. Get the next one right and it’s back on track.` };
   }
   const clean = graded.filter((e) => e.correct && !e.hinted);
   const sources = new Set(clean.map((e) => `${e.task}|${e.problem}`));

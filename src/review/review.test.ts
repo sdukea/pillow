@@ -62,7 +62,7 @@ describe("the review queue", () => {
     const log = [
       ev({ at: 0, concepts: ["hash-map"] }),
       ev({ at: 0, concepts: ["stack"] }), ev({ at: 5 * DAY, concepts: ["stack"], task: "recall" }),
-      ev({ at: 0, concepts: ["queue"], correct: false }),
+      ev({ at: 0, concepts: ["queue"], correct: false }), ev({ at: 1, concepts: ["queue"], correct: false }),
     ];
     const due = dueForReview(assess(log, 60 * DAY));
     expect(due.map((s) => s.id)).toEqual(["hash-map", "stack"]);

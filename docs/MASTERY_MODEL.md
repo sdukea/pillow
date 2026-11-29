@@ -10,7 +10,7 @@ log. It's a pure function, and no hidden score is stored.
 | Not met yet | No evidence |
 | Seen | Watched only (`exposure`) |
 | Learning | Has answered, but isn't consistently right yet |
-| Needs work | The most recent answer was wrong, or showed a misconception |
+| Needs work | The latest answer showed a named misconception, or two of the last three answers were wrong. One slip alone keeps a concept at Learning (Brief 3.2) |
 | Understood | Meets all three conditions below |
 
 For **Understood**, all of these must hold:

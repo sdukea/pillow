@@ -52,10 +52,23 @@ describe("the student model", () => {
     // Transfer: right in a different problem.
     expect(state([...sameSitting, ev({ problem: "valid-parentheses", correct: true, at: 120_000 })], 120_000).state).toBe("understood");
   });
-  it("is shaky when the latest answer was wrong, and explains why", () => {
+  it("one slip keeps a concept at learning, and says so kindly", () => {
     const s = state([ev({ correct: true, at: 1 }), ev({ task: "complexity", correct: true, at: 9 * HOUR }), ev({ task: "recall", correct: false, at: 10 * HOUR, detail: "picked the wrong trick" })]);
+    expect(s.state).toBe("learning");
+    expect(s.why).toContain("One slip: picked the wrong trick");
+  });
+  it("needs work after two misses among the last three, and explains why", () => {
+    const s = state([ev({ correct: true, at: 1 }), ev({ task: "complexity", correct: false, at: 2, detail: "said it was linear" }), ev({ task: "recall", correct: false, at: 3, detail: "picked the wrong trick" })]);
     expect(s.state).toBe("shaky");
+    expect(s.why).toContain("Missed twice recently");
     expect(s.why).toContain("picked the wrong trick");
+    // An older miss outside the last three doesn't count.
+    const old = state([ev({ correct: false, at: 1 }), ev({ correct: true, at: 2 }), ev({ task: "complexity", correct: true, at: 3 }), ev({ task: "recall", correct: false, at: 4 })]);
+    expect(old.state).toBe("learning");
+  });
+  it("needs work at once when a wrong answer shows a named misconception", () => {
+    const s = state([ev({ correct: true, at: 1 }), ev({ task: "reason", correct: false, misconception: "lookup-scans", at: 2 })]);
+    expect(s.state).toBe("shaky");
   });
   it("schedules reviews with FSRS: due when recall falls to 90%, further out after each success", () => {
     const log = [ev({ correct: true, at: 0 }), ev({ task: "complexity", correct: true, at: 9 * HOUR })];
@@ -154,7 +167,7 @@ describe("recommendations", () => {
     expect(recs.length).toBeGreaterThan(0);
   });
   it("puts a missed concept first, with the problem that tested it", () => {
-    const log = [ev({ problem: "valid-parentheses", concepts: ["stack"], correct: false, detail: "predicted the wrong top" })];
+    const log = [ev({ problem: "valid-parentheses", concepts: ["stack"], correct: false, at: 1, detail: "predicted the wrong top" }), ev({ problem: "valid-parentheses", concepts: ["stack"], correct: false, at: 2, detail: "predicted the wrong top" })];
     const recs = recommend(PROBLEMS, assess(log));
     expect(recs[0]).toMatchObject({ kind: "fix", concept: "stack" });
     expect(recs[0].problem.slug).toBe("valid-parentheses");

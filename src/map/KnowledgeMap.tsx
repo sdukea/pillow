@@ -7,6 +7,7 @@ import { useEvidence } from "../knowledge/evidence";
 import { assess, type ConceptState, type State, summarize } from "../knowledge/model";
 import { recommend } from "../knowledge/recommend";
 import { currentWeek } from "../curriculum/progress";
+import { readiness } from "../curriculum/readiness";
 
 // The student's knowledge map: every concept, laid out by what it builds on, coloured by what the
 // evidence shows. Tap a concept to see why it's in that state and what to practise.
@@ -29,6 +30,7 @@ export function KnowledgeMap({ onOpen, onHome, initial }: Props) {
   useEffect(() => { if (selected) document.querySelector(".concept")?.scrollIntoView({ block: "nearest" }); }, [selected]);
   const recs = useMemo(() => recommend(PROBLEMS, states, currentWeek(states, log)), [states, log]);
   useEffect(() => { document.title = "Your Map · Pillow"; }, []);
+  const ready = useMemo(() => readiness(states, log), [states, log]);
 
   return (
     <main className="kmap">
@@ -41,6 +43,22 @@ export function KnowledgeMap({ onOpen, onHome, initial }: Props) {
           <p className="map-sub">{counts.understood} understood · {counts.learning} learning · {counts.shaky} shaky{counts.due ? ` · ${counts.due} to review` : ""}</p>
         </div>
       </header>
+
+      <section className="ready" aria-labelledby="ready-title">
+        <h2 id="ready-title" className="ready-head">You can solve {ready.canSolve} of {ready.patterns.length} core patterns</h2>
+        <p className="ready-sub">Week {ready.week} of 16 · {ready.solved} of {ready.total} problems solved</p>
+        <ul className="ready-grid">
+          {ready.patterns.map((pt) => (
+            <li key={pt.concept}>
+              <button type="button" className="ready-chip" onClick={() => setSelected(pt.concept)}>
+                <i className={`dot ${pt.state}`} aria-hidden="true" />
+                <span className="ready-name">{displayName(pt.concept)}</span>
+                <span className="ready-meta">{STATE_LABEL[pt.state]} · unlocks {pt.problems.length} problem{pt.problems.length === 1 ? "" : "s"}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </section>
 
       <div className="map-modes" role="tablist" aria-label="View">
         <button type="button" role="tab" aria-selected={mode === "list"} className={mode === "list" ? "on" : ""} onClick={() => setMode("list")}>List</button>

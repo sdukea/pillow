@@ -108,6 +108,13 @@ export const binarySearch: Lesson = {
         4: { what: "Returns the index where the target was found.", why: "The problem asks for the position.", ifRemoved: "The loop would keep going past the target and return `-1`." },
         5: { what: "Returns `-1` after checking every number.", why: "Only after looking everywhere can we be sure the target is missing.", ifRemoved: "Python would return `None` for a missing target." },
       },
+      predict: {
+        line: 2, when: "i == 0",
+        ask: "How many numbers will it check before it finds 19?",
+        choices: [{ text: "10: it walks 1, 3, 5, … up to 19", correct: true }, { text: "1: it knows where 19 is" }, { text: "4: it halves the list each time" }],
+        why: "It checks 1, 3, 5, … in order, and 19 is the 10th number. It never uses the fact that the list is sorted, so it can’t skip anything.",
+        concepts: ["sorted-order"],
+      },
       complexity: {
         time: "n",
         space: "1",
@@ -159,6 +166,13 @@ export const binarySearch: Lesson = {
         invariant: "If the target is in the list, it’s between lo and hi, inclusive.",
         whyCorrect: "The list is sorted, so comparing with nums[mid] rules out the half that can’t hold the target, and the invariant still holds. When lo passes hi the range is empty, so the target isn’t there.",
         ends: "mid is excluded every time, so the range at least halves: about log₂ n + 1 checks.",
+      },
+      predict: {
+        line: 4,
+        ask: "The middle is 11, and we want 19. Which part can it throw away?",
+        choices: [{ text: "11 and everything before it", correct: true }, { text: "Everything after 11" }, { text: "Nothing yet: it checks 11’s neighbours" }],
+        why: "The list is sorted, so everything before 11 is smaller still. 19 can only be after it: lo jumps to mid + 1, and half the list is gone after one check.",
+        concepts: ["binary-search", "sorted-order"],
       },
       complexity: {
         time: "log n",

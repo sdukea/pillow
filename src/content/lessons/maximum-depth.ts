@@ -115,6 +115,13 @@ export const maximumDepth: Lesson = {
         13: { what: "Queues the right child for the next level.", why: "Same as the left side.", affects: "`queue`", ifRemoved: "Right subtrees would never be visited." },
         14: { what: "Returns the number of levels counted.", why: "The queue emptied after the deepest level.", ifRemoved: "Python would return `None`." },
       },
+      predict: {
+        line: 7,
+        ask: "How many times will depth go up for this tree?",
+        choices: [{ text: "3: once per level", correct: true }, { text: "5: once per node" }, { text: "2: once per branch" }],
+        why: "Each pass of the while loop handles one whole level: [3], then [9, 20], then [15, 7]. Three levels, so depth ends at 3.",
+        concepts: ["bfs"],
+      },
       complexity: {
         time: "n",
         space: "n",
@@ -162,6 +169,13 @@ export const maximumDepth: Lesson = {
         invariant: "Every call returns the depth of the subtree it was given, and 0 for an empty tree.",
         whyCorrect: "The longest path down from a node goes through whichever child’s subtree is deeper, plus the node itself: 1 + max(left, right). Trusting each child’s answer, that’s exactly the depth.",
         ends: "Each call is on a smaller subtree, ending at empty ones, and every node gets exactly one call: n calls.",
+      },
+      predict: {
+        line: 5, when: "root.val == 3",
+        ask: "9’s side answered 1. What will 20’s side answer?",
+        choices: [{ text: "2: node 20, then 15 or 7 below it", correct: true }, { text: "1: it’s a single node" }, { text: "3: it has three nodes" }],
+        why: "Each call answers the depth of its own subtree. 20 has children 15 and 7, so its depth is 1 + max(1, 1) = 2. Then 3 answers 1 + max(1, 2) = 3.",
+        concepts: ["tree-recursion"],
       },
       complexity: {
         time: "n",

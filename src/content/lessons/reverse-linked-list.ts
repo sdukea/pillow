@@ -113,6 +113,13 @@ export const reverseLinkedList: Lesson = {
         9: { what: "Creates a new node for `v`, pointing at the current front of the new list.", why: "Adding to the front is the step that reverses the order.", affects: "`new_head`, plus one new node", ifRemoved: "No nodes would be created, and the result would be empty." },
         10: { what: "Returns the first node of the new list.", why: "The last value we placed is now at the front.", ifRemoved: "Returning `head` would hand back the original list, which still runs in the old order." },
       },
+      predict: {
+        line: 7,
+        ask: "How much extra memory has it used so far?",
+        choices: [{ text: "A new list holding all 4 values", correct: true }, { text: "None: it works in place" }, { text: "Just one node" }],
+        why: "It copied every value into a new list before building a new chain. That’s O(n) extra memory. Flipping the links in place needs only a few variables.",
+        concepts: ["space-complexity"],
+      },
       complexity: {
         time: "n",
         space: "n",
@@ -163,6 +170,13 @@ export const reverseLinkedList: Lesson = {
         invariant: "prev is the head of the part already reversed; cur is the head of the part not yet reversed.",
         whyCorrect: "Each step moves one node from the front of the unreversed part to the front of the reversed part. When cur is None nothing is left, so prev heads the whole reversed list.",
         ends: "cur moves forward one node each step: n steps for n nodes.",
+      },
+      predict: {
+        line: 5,
+        ask: "Why save cur.next before changing it?",
+        choices: [{ text: "Rewiring cur.next would lose the rest of the list", correct: true }, { text: "So the loop knows when to stop" }, { text: "To count the nodes as it goes" }],
+        why: "Pointing cur.next back at prev cuts the only link to node 2 and beyond. Saving it in nxt first keeps the rest of the list reachable.",
+        concepts: ["pointer-rewiring"],
       },
       complexity: {
         time: "n",

@@ -109,6 +109,13 @@ export const twoSum: Lesson = {
         5: { what: "Returns the indices of the pair.", why: "The problem asks for positions, not values, and returning ends the search as soon as the answer is found.", ifRemoved: "The loops would keep going past the answer, and nothing would be reported." },
         6: { what: "Returns an empty list if no pair worked.", why: "LeetCode guarantees an answer, so this only runs on inputs without one. It makes the function’s behaviour clear for every input.", ifRemoved: "Python would return `None` for inputs with no answer, which a caller might not expect." },
       },
+      predict: {
+        line: 2, when: "i == 0",
+        ask: "How many pairs will it check for these 6 numbers?",
+        choices: [{ text: "15: every pair once", correct: true }, { text: "36: every number with every number" }, { text: "6: one per number" }],
+        why: "Each pair once: 11 tries 5 partners, 15 tries 4, then 3, 2, 1. That's 5 + 4 + 3 + 2 + 1 = 15, which is n(n − 1)/2 for n numbers: O(n²).",
+        concepts: ["nested-loops"],
+      },
       complexity: {
         time: "n²",
         space: "1",
@@ -158,6 +165,13 @@ export const twoSum: Lesson = {
         invariant: "Before index i is checked, seen holds every number at indices 0 to i − 1, mapped to its index.",
         whyCorrect: "If numbers at j < i add up to target, then when the loop reaches i, nums[j] is already in seen, so the lookup finds it. A number can’t pair with itself: it’s added only after its own lookup.",
         ends: "Each index is visited once, so it stops within n steps.",
+      },
+      predict: {
+        line: 3, when: "x == 8",
+        ask: "8 is next. What does it look up, and is it there?",
+        choices: [{ text: "It looks up 1. No: none of 11, 15, 3 is 1", correct: true }, { text: "It looks up 8. No: 8 hasn’t been seen" }, { text: "It looks up 1. Yes: 1 is in the map" }],
+        why: "8 needs a partner of 9 − 8 = 1. The map holds what’s been passed: 11, 15 and 3. No 1, so 8 goes into the map and the loop moves on.",
+        concepts: ["complement", "hash-lookup"],
       },
       complexity: {
         time: "n",

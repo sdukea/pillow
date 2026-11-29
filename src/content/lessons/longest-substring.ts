@@ -110,6 +110,13 @@ export const longestSubstring: Lesson = {
         9: { what: "Records the length if it beats the best so far.", why: "`end − start + 1` is the length of the current substring.", affects: "`best`", ifRemoved: "The answer would never be recorded." },
         10: { what: "Returns the best length found.", why: "Every starting point has been tried.", ifRemoved: "Python would return `None`." },
       },
+      predict: {
+        line: 4, when: "start == 1",
+        ask: "It starts again from b. What has it thrown away?",
+        choices: [{ text: "All it learned about b and c last time", correct: true }, { text: "Nothing: it keeps the old set" }, { text: "Only the letter a" }],
+        why: "Each new start empties the set and re-reads letters it already checked, so b and c get looked at again and again. That repeated reading makes it O(n²).",
+        concepts: ["nested-loops"],
+      },
       complexity: {
         time: "n²",
         space: "n",
@@ -161,6 +168,13 @@ export const longestSubstring: Lesson = {
         invariant: "After each step, s[left..right] has no repeated character, and best is the longest such window so far.",
         whyCorrect: "If ch was last seen inside the window, moving left just past it removes the repeat and nothing more, so the window is the longest one ending at right. Every substring ends somewhere, so the best window over all right is the answer.",
         ends: "right moves forward once per character and left never moves back: n steps.",
+      },
+      predict: {
+        line: 5, when: "right == 3",
+        ask: "a appears again. Where must the window’s left edge go?",
+        choices: [{ text: "Just past the first a, to index 1", correct: true }, { text: "Back to the start, index 0" }, { text: "Onto the new a, index 3" }],
+        why: "The window can’t hold two a’s. Moving left to just past the old a removes the repeat and nothing more, so the window stays as long as it can.",
+        concepts: ["sliding-window"],
       },
       complexity: {
         time: "n",

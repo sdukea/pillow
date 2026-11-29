@@ -13,6 +13,9 @@ export interface Measured {
   approaches: Record<string, { steps: number[]; space: number[]; lines: number[] }>;
 }
 
+/** Prompts that only ask about pointer mechanics: the answer is on screen, and it teaches nothing. */
+export const POINTER_ONLY = /\bwhere (does|will|do)\b.*\b(point|go|move|land|end up)\b|\bwhich (index|cell|node) (does|will)\b.*\b(point|move)/i;
+
 export function validateLesson(problem: Problem, measured: Measured): string[] {
   const lesson = problem.lesson;
   if (!lesson) return [];
@@ -35,6 +38,19 @@ export function validateLesson(problem: Problem, measured: Measured): string[] {
       if (c.misconception && !misconceptionById.has(c.misconception)) out.push(`${where}: unknown misconception "${c.misconception}"`);
       if (c.correct && c.misconception) out.push(`${where}: the correct choice can't reveal a misconception`);
     }
+  }
+
+  // Every run asks one question about meaning, explains its answer, and names what it tests.
+  for (const [id, a] of Object.entries(lesson.approaches)) {
+    const q = a.predict;
+    const where = `approach "${id}" prediction`;
+    if (!q) { out.push(`${where}: every approach needs a question asked during its run`); continue; }
+    if (q.choices.filter((c) => c.correct).length !== 1) out.push(`${where}: exactly one choice must be correct`);
+    if (q.choices.length < 3) out.push(`${where}: give at least 3 choices`);
+    if (!q.why.trim()) out.push(`${where}: explain the answer (why)`);
+    if (!q.concepts.length) out.push(`${where}: name the concepts it tests`);
+    for (const k of q.concepts) if (!conceptById.has(k)) out.push(`${where}: unknown concept "${k}"`);
+    if (POINTER_ONLY.test(q.ask)) out.push(`${where}: ask what it means, not where a pointer moves ("${q.ask}")`);
   }
 
   // Why it's right, and what comes next in an interview.

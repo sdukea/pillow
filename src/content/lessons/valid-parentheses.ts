@@ -115,6 +115,13 @@ export const validParentheses: Lesson = {
         11: { what: "Abandons this pass and starts again from the beginning.", why: "The list just changed, so the rest of this scan is out of date.", ifRemoved: "The scan would carry on over shifted positions and could skip a pair." },
         12: { what: "Returns `True` if nothing is left.", why: "Every bracket found its partner exactly when the list is empty.", ifRemoved: "Returning `True` unconditionally would accept strings like `\"((\"`." },
       },
+      predict: {
+        line: 5,
+        ask: "How many times will it scan the string from the start?",
+        choices: [{ text: "5: four that delete a pair, one that finds none", correct: true }, { text: "1: it deletes every pair in one pass" }, { text: "4: one per pair" }],
+        why: "Each scan deletes one pair and starts over: (), then [], then {}, then (). A fifth scan finds nothing left to delete. Starting over every time is the waste: O(n²).",
+        concepts: ["matching"],
+      },
       complexity: {
         time: "n²",
         space: "n",
@@ -166,6 +173,13 @@ export const validParentheses: Lesson = {
         invariant: "The stack holds exactly the opening brackets still open, the most recent on top.",
         whyCorrect: "A closer is valid only if it matches the most recent opener still open, which is the top. The string is valid exactly when every closer matched and nothing is left open: an empty stack at the end.",
         ends: "One push or pop per character: at most n steps.",
+      },
+      predict: {
+        line: 4, when: "ch == ')'",
+        ask: "A ) arrives. What must be on top of the stack for it to be valid?",
+        choices: [{ text: "A (: the newest opener still open", correct: true }, { text: "Any opening bracket at all" }, { text: "The first opener in the string, {" }],
+        why: "Brackets nest, so a closer must match the newest opener that’s still open, and that’s the top of the stack. Here the top is (, so they match and both go.",
+        concepts: ["matching", "stack"],
       },
       complexity: {
         time: "n",

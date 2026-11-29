@@ -68,6 +68,8 @@ export interface ApproachLesson {
   whyNotEnough?: string;
   /** Required on the last (optimal) approach. */
   correctness?: Correctness;
+  /** The question asked during this approach's run. Required on every approach. */
+  predict?: Prediction;
   check?: Check;
 }
 
@@ -84,6 +86,22 @@ export interface Correctness {
   whyCorrect: string;
   /** Why it finishes, and in how many steps. */
   ends: string;
+}
+
+/**
+ * A question asked while an approach runs: about what it means, never just where a pointer goes.
+ * The run pauses at the first moment `line` has just run (and `when`, if given, holds).
+ */
+export interface Prediction {
+  line: number;
+  when?: string;
+  ask: string;
+  /** Exactly one is correct. */
+  choices: { text: string; correct?: boolean }[];
+  /** Why the right answer is right: shown after any answer, and the run waits after a wrong one. */
+  why: string;
+  /** The concepts this question tests (not every concept of the approach). */
+  concepts: ConceptId[];
 }
 
 /** What an interviewer asks next, and what changes in the answer. */

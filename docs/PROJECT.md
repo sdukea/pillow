@@ -172,6 +172,9 @@ model never depends on an AI judgement alone.
 | P3 | **Lesson engine:** grid (DP table), heap, graph and union-find views from real traces; correctness and follow-ups required in every lesson; related problems from the curriculum; traces loaded per problem; a development-only view lab | Done (2026-11-23) |
 | P7 | **Interview mode:** five-stage mock interviews on unseen problems (clarify, approach, write it with hidden tests, own-code cost, follow-up); honest growth checks with lower bounds; reports that become evidence; readiness | Done (2026-11-23) |
 | P9 | **Quality and scale:** WCAG 2.1 AA audit in both themes (all pass), error boundary, corrupted-storage tests, Content Security Policy, dependency and client review, route splitting (503 KB to 302 KB), learner journeys | Done (2026-11-29) |
+| Simplify | **ADR 0020:** search-only Home with one menu; friendly name, then the DSA term; problems as an eight-slide show that never scrolls, with questions to tap on every slide | Done (2026-11-29) |
+| Brief: measure | **ADR 0021:** hidden `/stats` page: understanding rate, drop-off by slide, guess rate (answer timing recorded) | Done (2026-11-29) |
+| Brief: Phase 1 | **Stop giving away the answer; explain every mistake:** one question about meaning per run (pauses; a wrong answer waits on its explanation until Continue; checks reject pointer-only prompts; evidence tagged with the question's own concepts); growth asked before it's shown, answered in Big-O; Big-O cost on run slides (held back where it would answer a question); long slow runs sum up repeated passes; hashing shown in three frames; "Builds on" first, "You just learned" last | Done (2026-11-29) |
 | P8 | Accounts and notifications | Planned: see `docs/IMPLEMENTATION_PLAN.md` (it supersedes M11–M13) |
 
 ## Key decisions (see `docs/adr/`)

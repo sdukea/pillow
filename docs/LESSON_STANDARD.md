@@ -15,7 +15,7 @@ the schema (`src/content/lesson.ts`) and validator
 | 5 | Prerequisites | Concepts to know first, linked to their cards | Yes (overview, curriculum) |
 | 6 | Brute force | The obvious correct idea, traced live | Yes |
 | 7 | Why it's slow | Measured growth, and where the waste is (`card.waste`) | Yes |
-| 8 | Prediction | A question generated from the trace, before the change | Yes |
+| 8 | Prediction | One hand-written question per run, about meaning (`predict`): anchored to a moment, three choices, a `why`, the concepts it tests. Pointer-only prompts are rejected | Yes (required by the validator; tested to find its moment) |
 | 9 | Reasoning to the trick | Socratic steps with misconception-tagged choices and a hint ladder | Yes |
 | 10 | The trick | One line (`card.trick`) | Yes |
 | 11 | Optimal solution | Traced live, with a legend for every marker | Yes |
@@ -43,6 +43,13 @@ linked list, tree, call stack, and, since P3:
 
 Each new view is exercised by a reference fixture in the development-only
 lab at `/lab`.
+
+## Long runs
+
+A slow approach can set `compress` (the line that starts each pass, plus a
+summary). The first pass, the pass with the question, and the last pass
+play in full; the passes between are summed up in one line, with "Show
+every step".
 
 ## Rules
 

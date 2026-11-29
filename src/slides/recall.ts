@@ -6,7 +6,7 @@ import type { Value } from "../../engine/tracer/types";
 import type { Recall } from "../content/lesson";
 
 /** Plain JSON values to the tracer's representation: lists and dicts live in a heap. */
-function toScope(vars: Record<string, unknown>): { locals: Record<string, Value>; heap: Heap } {
+export function toScope(vars: Record<string, unknown>): { locals: Record<string, Value>; heap: Heap } {
   const heap: Record<string, unknown> = {};
   let next = 1;
   const put = (v: unknown): Value => {

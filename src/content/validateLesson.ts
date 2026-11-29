@@ -4,6 +4,7 @@
 
 import { classify, type GrowthClass } from "../../engine/analysis/growth";
 import { gradeRecall } from "../slides/recall";
+import { parse } from "../../engine/interpreter/expr";
 import { conceptById } from "../knowledge/concepts";
 import { misconceptionById } from "../knowledge/misconceptions";
 import type { Problem } from "./problems";
@@ -71,6 +72,12 @@ export function validateLesson(problem: Problem, measured: Measured): string[] {
     if (!rc.hint.trim() || !rc.why.trim()) out.push("recall: needs a hint and a why");
     for (const k of rc.concepts) if (!conceptById.has(k)) out.push(`recall: unknown concept "${k}"`);
     if (!gradeRecall(rc, rc.answer).ok) out.push(`recall: its own answer "${rc.answer}" doesn't evaluate on every case`);
+  }
+
+  // Bug diagnoses must at least parse.
+  for (const [i, d] of (lesson.diagnoses ?? []).entries()) {
+    try { parse(d.when); } catch (e) { out.push(`diagnosis ${i + 1}: ${(e as Error).message}`); }
+    if (!d.say.trim()) out.push(`diagnosis ${i + 1}: say what causes it`);
   }
 
   // Why it's right, and what comes next in an interview.

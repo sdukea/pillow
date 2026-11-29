@@ -150,6 +150,10 @@ export const DraftSchema = z.object({
     hint: text, why: text,
     concepts: z.array(z.enum(CONCEPTS.map((c) => c.id) as [ConceptId, ...ConceptId[]])),
   }).optional().describe("Required: the key line to write after the aha."),
+  diagnoses: z.array(z.object({
+    when: text.describe("A symptom, as an expression over got, expected and the inputs, e.g. \"len(got) == 2 and got[0] == got[1]\"."),
+    say: text.describe("The likely cause, and how to fix it."),
+  })).optional().describe("Common bugs, matched by symptom."),
 });
 
 const Field = z.object({

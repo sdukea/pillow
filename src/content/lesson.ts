@@ -208,4 +208,9 @@ export interface Lesson {
   followUps?: FollowUp[];
   /** The key line to write after the aha. Required. */
   recall?: Recall;
+  /**
+   * Common bugs, matched by their symptom (PILLOW_BRIEF 4.2): `when` is an expression over `got`,
+   * `expected` and the inputs, e.g. "len(got) == 2 and got[0] == got[1]"; `say` explains the cause.
+   */
+  diagnoses?: { when: string; say: string }[];
 }

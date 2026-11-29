@@ -16,6 +16,7 @@ import { Canvas } from "../views/Canvas";
 import { recordSlide } from "../stats/activity";
 import { FitBox } from "./FitBox";
 import { gradeRecall } from "./recall";
+import { diagnose } from "./diagnose";
 import { RunPlayer } from "./RunPlayer";
 import { type Ask, buildSlides, buildsOn, type Slide, taughtBy } from "./slides";
 import { displayName } from "../knowledge/concepts";
@@ -333,7 +334,7 @@ function Try({ problem }: { problem: Problem }) {
   const fast = problem.approaches.at(-1)!;
   const key = `pillow.code.${problem.slug}`;
   const [code, setCode] = useState(() => { try { return localStorage.getItem(key) ?? starter(checkable); } catch { return starter(checkable); } });
-  const [verdict, setVerdict] = useState<{ text: string; good?: boolean } | null>(null);
+  const [verdict, setVerdict] = useState<{ text: string; good?: boolean; why?: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const [peeked, setPeeked] = useState(false);
   const recorded = useRef(false);
@@ -348,7 +349,8 @@ function Try({ problem }: { problem: Problem }) {
       const failing = results.filter((r) => !r.pass);
       if (failing.length) {
         const f = failing[0];
-        setVerdict({ text: f.error ? `${f.error.line ? `Line ${f.error.line}: ` : ""}${f.error.type}: ${f.error.message}` : `${results.length - failing.length} of ${results.length} pass. On ${f.label}, expected ${JSON.stringify(f.expected)}, got ${JSON.stringify(f.got)}.`, good: false });
+        const why = f.error ? null : diagnose(problem.lesson!.diagnoses, checkable.params, f.args, f.got, f.expected);
+        setVerdict({ text: f.error ? `${f.error.line ? `Line ${f.error.line}: ` : ""}${f.error.type}: ${f.error.message}` : `${results.length - failing.length} of ${results.length} pass. On ${f.label}, expected ${JSON.stringify(f.expected)}, got ${JSON.stringify(f.got)}.`, good: false, why: why ?? undefined });
       } else {
         const growth = await measureGrowth(checkable, code, run);
         const efficient = !!growth && asGoodAs(growth.cls, growth.target);
@@ -373,6 +375,7 @@ function Try({ problem }: { problem: Problem }) {
         <button type="button" className="btn-filled" onClick={check} disabled={busy}>{busy ? "Running…" : "Run"}</button>
         <button type="button" className="link" onClick={() => { setPeeked(true); setCode(sourceOf(fast)); }}>Show a solution</button>
       </div>
+      {verdict?.why && <p className="ss-diagnosis" role="status"><strong>Likely bug:</strong> {verdict.why}</p>}
       {verdict && <p className={`ss-verdict ${verdict.good === true ? "right" : verdict.good === false ? "wrong" : ""}`} role="status">{verdict.text}</p>}
     </div>
   );

@@ -225,6 +225,10 @@ export const maximumDepth: Lesson = {
     why: "The longest path down goes through the deeper child, plus this node: 1 + max(left, right).",
     concepts: ["tree-recursion"],
   },
+  diagnoses: [
+    { when: "got == expected + 1", say: "One too deep: the empty tree should give 0, not 1." },
+    { when: "got < expected", say: "Too shallow: count this node too: 1 + max(left, right)." },
+  ],
   followUps: [
     { ask: "What about the minimum depth?", answer: "That’s the nearest leaf. Careful: a node with one child isn’t a leaf, so use the other side. Level by level, you can stop at the first leaf you meet.", concepts: ["tree-recursion", "bfs"] },
     { ask: "Is the tree balanced (no node’s subtrees differ in height by more than 1)?", answer: "Return each subtree’s height, or −1 as soon as one is unbalanced. One pass: O(n).", concepts: ["tree-recursion"] },

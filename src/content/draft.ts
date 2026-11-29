@@ -89,6 +89,7 @@ export interface Draft {
   edgeCases: string[];
   followUps?: Lesson["followUps"];
   recall?: Lesson["recall"];
+  diagnoses?: Lesson["diagnoses"];
 }
 
 export interface LibraryEntry {
@@ -171,6 +172,7 @@ export function toProblem(brief: Brief, draft: Draft, growthInputs: Record<strin
     edgeCases: draft.edgeCases.map((json) => parseValues(brief.inputs, json)),
     followUps: draft.followUps,
     recall: draft.recall,
+    diagnoses: draft.diagnoses,
   };
   return {
     slug: brief.slug,

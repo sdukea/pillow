@@ -229,6 +229,10 @@ export const validParentheses: Lesson = {
     why: "The newest open bracket must be ch’s own opener, and pairs[ch] gives exactly that.",
     concepts: ["matching"],
   },
+  diagnoses: [
+    { when: "got == True and expected == False", say: "It said valid when the brackets don’t nest, like ([)]. Counting each kind isn’t enough: each closer must match the most recent opener still open." },
+    { when: "got == False and expected == True", say: "It rejected a string that’s fine. Check you pop when a closer matches the top, and that the stack only has to be empty at the very end." },
+  ],
   followUps: [
     { ask: "What if there’s only one kind of bracket?", answer: "A counter replaces the stack: +1 for “(”, −1 for “)”. It must never go below 0, and must end at 0. O(1) memory.", concepts: ["matching"] },
     { ask: "What’s the fewest brackets to remove to make it valid?", answer: "Run the same stack, but count what can’t match: closers that arrive with an empty stack, plus openers left at the end.", concepts: ["stack", "matching"] },

@@ -1055,3 +1055,4 @@ svg .solid { fill: currentColor; stroke: none; }
 .ready-chip:hover { box-shadow: inset 0 0 0 2px var(--accent-soft); }
 .ready-name { font-size: 15px; font-weight: 600; }
 .ready-meta { font-size: 13px; color: var(--muted); }
+.ss-diagnosis { flex: none; font-size: 15px; line-height: 1.4; padding: 10px 12px; border-radius: 12px; background: var(--chg-soft); }

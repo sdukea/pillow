@@ -224,6 +224,10 @@ export const longestSubstring: Lesson = {
     why: "Starting just past the old copy removes the repeat and nothing more: left = last_seen[ch] + 1.",
     concepts: ["sliding-window"],
   },
+  diagnoses: [
+    { when: "got > expected", say: "Too long: the window kept a repeated letter. When ch was seen inside the window, move left to just past it: left = last_seen[ch] + 1." },
+    { when: "got < expected", say: "Too short: the left edge moved back or too far. Only move left forward, and only when the earlier copy is inside the window." },
+  ],
   followUps: [
     { ask: "What if up to k distinct characters were allowed?", answer: "Count characters in the window, and shrink it from the left while more than k are distinct. Still O(n).", concepts: ["sliding-window", "counting"] },
     { ask: "What if you had to return the substring itself?", answer: "Record left and right whenever best grows, then slice s once at the end.", concepts: ["sliding-window"] },

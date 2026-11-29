@@ -219,6 +219,9 @@ export const twoSum: Lesson = {
     why: "x + need has to equal target, so need = target − x. That’s the one value worth looking up.",
     concepts: ["complement"],
   },
+  diagnoses: [
+    { when: "len(got) == 2 and got[0] == got[1]", say: "You returned the same index twice. x went into seen before its partner was looked up, so it found itself. Look up first, then store." },
+  ],
   followUps: [
     { ask: "What if the array were sorted?", answer: "Use two pointers from both ends: too small a sum moves the left one right, too big moves the right one left. O(n) time and O(1) memory.", concepts: ["two-pointers", "sorted-order"] },
     { ask: "What if you had to return every pair, not just one?", answer: "Map each value to a list of its indices, and report a pair for every earlier index of the complement. The output alone can be O(n²) pairs.", concepts: ["hash-map"] },

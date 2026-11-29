@@ -222,6 +222,9 @@ export const binarySearch: Lesson = {
     why: "nums[mid] and everything before it are too small, so the next candidate is just after mid: lo = mid + 1.",
     concepts: ["binary-search", "invariant"],
   },
+  diagnoses: [
+    { when: "got == -1 and expected != -1", say: "It missed a target that’s there. Check the loop runs while lo <= hi (not <), and that lo and hi always move past mid." },
+  ],
   followUps: [
     { ask: "What if the target can appear more than once, and you need the first one?", answer: "When nums[mid] equals the target, remember mid and keep searching to the left (hi = mid − 1). Still O(log n).", concepts: ["binary-search", "invariant"] },
     { ask: "What if the sorted list had been rotated, like [4, 5, 6, 1, 2, 3]?", answer: "One side of mid is always in order. Check whether the target lies in that side; if not, it’s in the other. Still O(log n).", concepts: ["binary-search", "sorted-order"] },

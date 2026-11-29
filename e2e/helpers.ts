@@ -11,12 +11,14 @@ export async function toSlide(page: Page, n: number) {
     if (await next.isVisible() && await next.isEnabled()) { await next.click(); continue; }
     const runAsk = page.locator(".run-ask .choice").first();
     const choice = page.locator(".ss-options .choice").first();
-    const cont = page.getByRole("button", { name: "Continue", exact: true }); // not the disabled "Answer to Continue"
+    const cont = page.getByRole("button", { name: "Continue", exact: true }); // not the disabled "Answer First"
     const recallShow = page.getByRole("button", { name: "Show the answer" });
+    const keyline = page.locator(".ss-keyline-input");
+    if (await recallShow.isVisible()) { await recallShow.click(); continue; }
+    if (await keyline.isVisible()) { await keyline.fill("0"); await page.getByRole("button", { name: "Check" }).click(); continue; }
     if (await cont.isVisible()) await cont.click();
     else if (await runAsk.isVisible()) await runAsk.click();
     else if (await choice.isVisible()) await choice.click();
-    else if (await recallShow.isVisible()) await recallShow.click();
     else await page.waitForTimeout(100); // a run still playing towards its question
   }
   await expect(page.locator(".ss-dots")).toHaveAttribute("aria-label", new RegExp(`^Slide ${n} of`));

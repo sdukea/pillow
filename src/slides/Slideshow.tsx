@@ -15,6 +15,7 @@ import { Editor } from "../solve/Solve";
 import { Canvas } from "../views/Canvas";
 import { recordSlide } from "../stats/activity";
 import { FitBox } from "./FitBox";
+import { gradeRecall } from "./recall";
 import { RunPlayer } from "./RunPlayer";
 import { type Ask, buildSlides, buildsOn, type Slide, taughtBy } from "./slides";
 import { displayName } from "../knowledge/concepts";
@@ -90,7 +91,7 @@ export function Slideshow({ problem, onHome, onOpen }: Props) {
       <footer className="ss-nav">
         <button type="button" className="btn-gray" onClick={() => go(at - 1)} disabled={at === 0}>Back</button>
         <span className="ss-count">{at + 1} / {slides.length}</span>
-        <button type="button" className="btn-filled" disabled={at >= furthest && !last} onClick={() => (last ? onHome() : go(at + 1))}>{last ? "Done" : at >= furthest ? "Answer to Continue" : "Next"}</button>
+        <button type="button" className="btn-filled" disabled={at >= furthest && !last} onClick={() => (last ? onHome() : go(at + 1))}>{last ? "Done" : at >= furthest ? "Answer First" : "Next"}</button>
       </footer>
     </div>
   );
@@ -221,7 +222,7 @@ function Waste({ problem, onAnswered }: { problem: Problem; onAnswered: () => vo
   );
 }
 
-/** One question before the trick: the student finds it, then sees it. */
+/** One question before the trick: the student finds it, sees it, then writes its key line. */
 function Aha({ problem, onAnswered }: { problem: Problem; onAnswered: () => void }) {
   const lesson = problem.lesson!;
   const step = lesson.reasoning.at(-1)!;
@@ -232,7 +233,8 @@ function Aha({ problem, onAnswered }: { problem: Problem; onAnswered: () => void
   const pick = (i: number) => {
     if (picked !== null) return;
     setPicked(i);
-    onAnswered();
+    // A lesson without a key line to write is answered once the idea is chosen.
+    if (!lesson.recall) onAnswered();
     const c = step.choices[i];
     if (!recorded.current) {
       recorded.current = true;
@@ -249,14 +251,55 @@ function Aha({ problem, onAnswered }: { problem: Problem; onAnswered: () => void
         </div>
       ) : (
         <>
-          <p className={`ss-reply ${chosen.correct ? "right" : "wrong"}`}>{chosen.correct ? "Yes. " : "Not quite. "}{chosen.reply}</p>
+          <p className={`ss-reply ${chosen.correct ? "right" : "wrong"}`}><strong>{chosen.correct ? "Yes." : "Not quite."}</strong> {chosen.reply.replace(/^(Yes|Right|Exactly|Not quite)[.!,:]?\s*/i, "")}</p>
           <div className="ss-trick" aria-label="The trick">
             <p className="ss-trick-label">The trick</p>
             <p className="ss-trick-text">{lesson.card.trick}</p>
           </div>
+          {lesson.recall && <KeyLine problem={problem} onDone={onAnswered} />}
         </>
       )}
     </div>
+  );
+}
+
+/** Recall, not recognition: write the trick's key line. Two tries, a hint, then the answer if needed. */
+function KeyLine({ problem, onDone }: { problem: Problem; onDone: () => void }) {
+  const rc = problem.lesson!.recall!;
+  const [typed, setTyped] = useState("");
+  const [misses, setMisses] = useState(0);
+  const [feedback, setFeedback] = useState<string | null>(null);
+  const [result, setResult] = useState<"right" | "shown" | null>(null);
+  const shown = useRef(Date.now());
+  const finish = (how: "right" | "shown") => {
+    setResult(how);
+    onDone();
+    record({ task: "reconstruct", problem: problem.slug, concepts: rc.concepts, correct: how === "right", hinted: how === "shown" || misses > 0, ms: Date.now() - shown.current, detail: `wrote the key line: ${rc.prefix} ${rc.answer}` });
+  };
+  const check = () => {
+    const g = gradeRecall(rc, typed);
+    if (g.ok) { finish("right"); return; }
+    if (g.reason !== "wrong") { setFeedback(g.reason === "unknown" ? `${g.message}. Use the names in the code.` : "That isn’t a complete expression yet."); return; }
+    setMisses((m) => m + 1);
+    setFeedback(`Not yet. ${rc.hint}`);
+  };
+  if (result) {
+    return (
+      <div className={`ss-keyline done ${result}`} role="status">
+        <p><code>{rc.prefix} {result === "right" ? typed.trim() : rc.answer}</code> {result === "right" ? "Right." : ""} {rc.why}</p>
+      </div>
+    );
+  }
+  return (
+    <form className="ss-keyline" onSubmit={(e) => { e.preventDefault(); check(); }}>
+      <label className="ss-keyline-ask" htmlFor="keyline">{rc.ask}</label>
+      <div className="ss-keyline-row">
+        <code className="ss-keyline-prefix">{rc.prefix}</code>
+        <input id="keyline" className="ss-keyline-input" value={typed} onChange={(e) => setTyped(e.target.value)} autoComplete="off" autoCapitalize="off" spellCheck={false} aria-describedby={feedback ? "keyline-fb" : undefined} />
+        <button type="submit" className="btn-filled">Check</button>
+      </div>
+      {feedback && <p id="keyline-fb" className="ss-keyline-fb">{feedback}{misses >= 2 && <> <button type="button" className="link" onClick={() => finish("shown")}>Show the answer</button></>}</p>}
+    </form>
   );
 }
 

@@ -177,7 +177,7 @@ test("question slides can't be skipped: Next, the dots and the arrow keys stop u
   await page.getByRole("button", { name: "Next", exact: true }).click();
   await expect(page.getByRole("list", { name: "Slide 2 of 8" })).toBeVisible();
   const next = page.locator(".ss-nav .btn-filled");
-  await expect(next).toHaveText("Answer to Continue");
+  await expect(next).toHaveText("Answer First");
   await expect(next).toBeDisabled();
   await expect(page.getByRole("button", { name: /^Slide 5:/ })).toBeDisabled();
   await page.keyboard.press("ArrowRight");
@@ -187,4 +187,23 @@ test("question slides can't be skipped: Next, the dots and the arrow keys stop u
   await expect(next).toBeEnabled();
   await page.keyboard.press("ArrowLeft");
   await expect(page.getByRole("list", { name: "Slide 1 of 8" })).toBeVisible(); // back always works
+});
+
+test("after the aha, the student writes the key line: equivalent forms pass, misses get a hint, then the answer @phone", async ({ page }) => {
+  await page.goto("p/two-sum");
+  await toSlide(page, 4);
+  await page.getByRole("button", { name: "Remember every number you pass in a hash map, and look the partner up." }).click();
+  await expect(page.locator(".ss-nav .btn-filled")).toBeDisabled(); // the key line is still to write
+  const input = page.getByLabel("Now write it: the partner that x needs.");
+  await input.fill("x - target");
+  await page.getByRole("button", { name: "Check" }).click();
+  await expect(page.locator(".ss-keyline-fb")).toHaveText("Not yet. x and its partner must add up to target.");
+  await input.fill("-x + target");
+  await page.getByRole("button", { name: "Check" }).click();
+  await expect(page.locator(".ss-keyline.done")).toContainText("Right.");
+  await expect(page.locator(".ss-nav .btn-filled")).toHaveText("Next");
+  expect(await noScroll(page)).toBe(true);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  const log = await evidence(page);
+  expect(log.at(-1)).toMatchObject({ task: "reconstruct", correct: true, concepts: ["complement"] });
 });

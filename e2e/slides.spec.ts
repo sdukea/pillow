@@ -139,7 +139,8 @@ test("growth is asked before it's shown, and the answer comes in Big-O", async (
   await page.getByRole("button", { name: /four times as many/i }).click();
   await expect(page.locator(".ss-reply")).toContainText("→ O(n²) time");
   await expect(page.locator(".ss-bar")).toHaveCount(5);
-  await toSlide(page, 2);
+  await page.getByRole("button", { name: "Back", exact: true }).click(); // back to the slow run
+  await expect(page.getByRole("list", { name: "Slide 2 of 8" })).toBeVisible();
   await expect(page.locator(".run-cost")).toHaveCount(0); // the slow run doesn't give the growth answer away
 });
 

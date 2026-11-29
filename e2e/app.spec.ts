@@ -47,7 +47,7 @@ test("Home is only a search box; the menu leads to everything else, and the road
   await expect(page.getByRole("combobox")).toBeFocused();
   await expect(page.getByRole("main").getByRole("button")).toHaveCount(1); // just the menu
   await page.getByRole("button", { name: "Menu" }).click();
-  await expect(page.getByRole("menuitem")).toHaveText(["Roadmap", "Review", "Mock interview", "Your map"]);
+  await expect(page.getByRole("menuitem")).toHaveText(["Roadmap", "Review", "Which trick?", "Mock interview", "Your map"]);
   await page.keyboard.press("Escape");
   await expect(page.getByRole("menuitem")).toHaveCount(0);
   await menu(page, "Roadmap");

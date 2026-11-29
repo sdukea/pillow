@@ -21,12 +21,12 @@ export const twoSum: Lesson = {
         },
         {
           "text": "Any number smaller than the target.",
-          "reply": "Smaller isn’t enough: 2 needs exactly 7. Any other number makes the wrong sum."
+          "reply": "Smaller isn’t enough: plenty of smaller numbers make the wrong sum. What makes a number the right partner?"
         },
         {
           "text": "Every other number, one at a time, to be thorough.",
           "misconception": "more-loops-is-thorough",
-          "reply": "Trying everything is what the slow way does. But only one value can ever work for each number."
+          "reply": "Trying everything is what the slow way does. Ask instead: for one number, how many values could possibly complete the sum?"
         }
       ],
       "hints": [

@@ -47,14 +47,14 @@ export const reverseLinkedList: Lesson = {
           "reply": "Exactly. Flip first and the rest of the list is lost. That’s why there are three pointers: prev, cur and next."
         },
         {
-          "text": "Nothing: just flip the arrow.",
+          "text": "Nothing: just flip the arrow, then move to the next node.",
           "misconception": "lose-the-rest",
           "reply": "Then node 3 is unreachable: its only link was node 2’s arrow."
         },
         {
-          "text": "Copy the rest of the list somewhere safe.",
+          "text": "Copy the rest of the list into a new list, to be safe.",
           "misconception": "need-a-copy",
-          "reply": "Saving one pointer is enough. There’s no need to copy anything."
+          "reply": "Copying isn’t needed, and it costs memory. What single thing would you lose by flipping the arrow?"
         }
       ],
       "hints": [
@@ -116,7 +116,7 @@ export const reverseLinkedList: Lesson = {
       predict: {
         line: 7,
         ask: "How much extra memory has it used so far?",
-        choices: [{ text: "A new list holding all 4 values", correct: true }, { text: "None: it works in place" }, { text: "Just one node" }],
+        choices: [{ text: "A new list holding all 4 values", correct: true }, { text: "None: it rewires the nodes in place" }, { text: "Just one node, reused each time" }],
         why: "It copied every value into a new list before building a new chain, so its extra memory grows with the list. Flipping the links in place needs only a few variables.",
         concepts: ["space-complexity"],
       },
@@ -174,7 +174,7 @@ export const reverseLinkedList: Lesson = {
       predict: {
         line: 5,
         ask: "Why save cur.next before changing it?",
-        choices: [{ text: "Rewiring cur.next would lose the rest of the list", correct: true }, { text: "So the loop knows when to stop" }, { text: "To count the nodes as it goes" }],
+        choices: [{ text: "Rewiring cur.next would lose the rest of the list", correct: true }, { text: "So the while loop knows when it has reached the end" }, { text: "To count how many nodes it has passed so far" }],
         why: "Pointing cur.next back at prev cuts the only link to node 2 and beyond. Saving it in nxt first keeps the rest of the list reachable.",
         concepts: ["pointer-rewiring"],
       },

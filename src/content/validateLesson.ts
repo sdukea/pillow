@@ -40,6 +40,15 @@ export function validateLesson(problem: Problem, measured: Measured): string[] {
     }
   }
 
+  // The right answer mustn't stand out by being the longest, most specific option (PILLOW_BRIEF 2.1).
+  const balanced = (where: string, opts: { text: string; correct?: boolean }[]) => {
+    const right = opts.find((o) => o.correct);
+    const wrong = opts.filter((o) => !o.correct).map((o) => o.text.length);
+    if (right && wrong.length && right.text.length > 1.3 * Math.max(...wrong)) out.push(`${where}: the right answer is over 30% longer than every wrong one; make the options alike`);
+  };
+  lesson.reasoning.forEach((st, i) => balanced(`reasoning step ${i + 1}`, st.choices));
+  for (const [id, a] of Object.entries(lesson.approaches)) if (a.predict) balanced(`approach "${id}" prediction`, a.predict.choices);
+
   // Every run asks one question about meaning, explains its answer, and names what it tests.
   for (const [id, a] of Object.entries(lesson.approaches)) {
     const q = a.predict;

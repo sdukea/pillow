@@ -20,13 +20,13 @@ export const binarySearch: Lesson = {
           "reply": "Exactly. Because the list is sorted, one comparison rules out half of it."
         },
         {
-          "text": "Only that this one number isn’t the target.",
+          "text": "Only that this one number isn’t the target, nothing about the rest.",
           "misconception": "sorted-doesnt-help",
-          "reply": "In a sorted list it tells you much more: every number before it is smaller still."
+          "reply": "In a sorted list it tells you much more than that. What do you know about the numbers before it?"
         },
         {
-          "text": "The target must be right next to it.",
-          "reply": "Not necessarily. It could be anywhere on the right side."
+          "text": "The target must be right next to it, one step to the left or right.",
+          "reply": "Not necessarily: nothing says it’s nearby. Think about what sorted order tells you about a whole side."
         }
       ],
       "hints": [
@@ -54,7 +54,7 @@ export const binarySearch: Lesson = {
         {
           "text": "Back at the start, skipping the numbers already checked.",
           "misconception": "binary-search-is-linear",
-          "reply": "Keep only the half that can still hold the target. Throwing the other half away is what makes it fast."
+          "reply": "Going back re-checks numbers you could already rule out. Which numbers can still hold the target?"
         }
       ],
       "hints": [

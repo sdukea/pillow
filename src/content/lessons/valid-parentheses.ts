@@ -22,7 +22,7 @@ export const validParentheses: Lesson = {
         {
           "text": "The first one that was opened.",
           "misconception": "stack-is-a-queue",
-          "reply": "In {[()]}, the first opened is {, but ) has to close (, the most recent."
+          "reply": "In {[()]}, the first opened is {, but the ) can’t close it. Look at which bracket it does close."
         },
         {
           "text": "Any open bracket of the same kind, in any order.",
@@ -118,7 +118,7 @@ export const validParentheses: Lesson = {
       predict: {
         line: 5,
         ask: "How many times will it scan the string from the start?",
-        choices: [{ text: "5: four that delete a pair, one that finds none", correct: true }, { text: "1: it deletes every pair in one pass" }, { text: "4: one per pair" }],
+        choices: [{ text: "5: four that delete a pair, one that finds none", correct: true }, { text: "1: it deletes every pair in a single pass" }, { text: "4: one scan for each pair it deletes" }],
         why: "Each scan deletes one pair and starts over: (), then [], then {}, then (). A fifth scan finds nothing left to delete. Starting over every time is the waste.",
         concepts: ["matching"],
       },

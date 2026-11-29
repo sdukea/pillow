@@ -21,13 +21,13 @@ export const maximumDepth: Lesson = {
           "reply": "Right. The longest path goes through the root and down the deeper side."
         },
         {
-          "text": "4: the root plus both sides.",
+          "text": "4: one for the root, plus both sides added.",
           "misconception": "depth-is-node-count",
           "reply": "Depth follows one path down, not both sides. Adding them counts nodes on two different paths."
         },
         {
-          "text": "2: just the deeper side.",
-          "reply": "Don’t forget the root itself: it’s on every path."
+          "text": "2: just the deeper side, without the root.",
+          "reply": "Check the path itself: which nodes does the longest path from the root actually include?"
         }
       ],
       "hints": [
@@ -173,7 +173,7 @@ export const maximumDepth: Lesson = {
       predict: {
         line: 5, when: "root.val == 3",
         ask: "9’s side answered 1. What will 20’s side answer?",
-        choices: [{ text: "2: node 20, then 15 or 7 below it", correct: true }, { text: "1: it’s a single node" }, { text: "3: it has three nodes" }],
+        choices: [{ text: "2: node 20, then 15 or 7 below it", correct: true }, { text: "1: just node 20, counted on its own" }, { text: "3: node 20 and both of its children" }],
         why: "Each call answers the depth of its own subtree. 20 has children 15 and 7, so its depth is 1 + max(1, 1) = 2. Then 3 answers 1 + max(1, 2) = 3.",
         concepts: ["tree-recursion"],
       },

@@ -113,7 +113,7 @@ export const longestSubstring: Lesson = {
       predict: {
         line: 4, when: "start == 1",
         ask: "It starts again from b. What has it thrown away?",
-        choices: [{ text: "All it learned about b and c last time", correct: true }, { text: "Nothing: it keeps the old set" }, { text: "Only the letter a" }],
+        choices: [{ text: "All it learned about b and c last time", correct: true }, { text: "Nothing: it keeps the old set of letters" }, { text: "Only the letter a, which it started from" }],
         why: "Each new start empties the set and re-reads letters it already checked, so b and c get looked at again and again. That repeated reading is the waste.",
         concepts: ["nested-loops"],
       },

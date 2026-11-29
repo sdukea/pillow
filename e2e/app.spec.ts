@@ -277,6 +277,7 @@ test("changing the input re-runs both approaches in real Python @phone", async (
   const errors = watchErrors(page);
   await page.goto("p/two-sum/play");
   const totals = page.locator(".lane-count span");
+  await expect(totals.first()).toHaveText(/\d/); // the screen loads as its own chunk: wait for it
   const before = await totals.allTextContents();
   // Raise the 2 (index 4) to 3 with the keyboard: same as dragging it up a notch.
   await page.getByRole("button", { name: /^Item 5: 2\./ }).press("ArrowUp");
@@ -304,6 +305,7 @@ test("a sorted input stays sorted while you play with it", async ({ page }) => {
 test("a tree grows where you tap, and both approaches re-run on it", async ({ page }) => {
   await page.goto("p/maximum-depth-of-binary-tree/play");
   const totals = page.locator(".lane-count span");
+  await expect(totals.first()).toHaveText(/\d/); // wait for the screen's chunk, or "before" is empty and the check is hollow
   const before = (await totals.allTextContents()).join();
   await page.getByRole("button", { name: "Add a node here" }).nth(2).click();
   await expect(page.locator(".tree-ed .tnode:not(.ghost)")).toHaveCount(6);

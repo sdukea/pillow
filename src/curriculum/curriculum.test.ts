@@ -111,3 +111,15 @@ describe("related problems", () => {
     expect(relatedProblems("not-a-problem")).toEqual([]);
   });
 });
+
+describe("concept names", () => {
+  it("show the friendly name, then the DSA term, and never repeat themselves", async () => {
+    const { CONCEPTS, displayName } = await import("../knowledge/concepts");
+    const all: readonly import("../knowledge/concepts").Concept[] = CONCEPTS;
+    expect(displayName("binary-search")).toBe("Halving (binary search)");
+    expect(displayName("stack")).toBe("Stacks");
+    for (const c of all) {
+      if (c.term) expect(c.name.toLowerCase(), c.id).not.toBe(c.term.toLowerCase());
+    }
+  });
+});

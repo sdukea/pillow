@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { PROBLEMS, type Problem } from "../content/problems";
-import { CONCEPTS } from "../knowledge/concepts";
+import { CONCEPTS, displayName } from "../knowledge/concepts";
 import type { Evidence } from "../knowledge/evidence";
 import { assess } from "../knowledge/model";
 import { conceptQuestion, reconstructQuestion, reviewOptions, reviewQuestion } from "./questions";
@@ -16,10 +16,10 @@ describe("review questions", () => {
   it("concept questions name the concept that fits its own 'use it when', among others of its kind", () => {
     for (const c of CONCEPTS) {
       const q = conceptQuestion(c.id, 3);
-      expect(q.choices.filter((x) => x.correct)).toEqual([{ label: c.name, correct: true }]);
+      expect(q.choices.filter((x) => x.correct)).toEqual([{ label: displayName(c), correct: true }]);
       expect(q.prompt).toContain(c.useWhen);
       expect(new Set(q.choices.map((x) => x.label)).size).toBe(q.choices.length);
-      for (const x of q.choices) expect(CONCEPTS.find((o) => o.name === x.label)!.kind).toBe(c.kind);
+      for (const x of q.choices) expect(CONCEPTS.find((o) => displayName(o) === x.label)!.kind).toBe(c.kind);
     }
   });
 

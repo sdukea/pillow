@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { currentWeek } from "../curriculum/progress";
-import { conceptById } from "../knowledge/concepts";
+import { conceptById, displayName } from "../knowledge/concepts";
 import { allEvidence, record } from "../knowledge/evidence";
 import { assess } from "../knowledge/model";
 import { shuffledIndices } from "../learn/Learn";
@@ -290,7 +290,7 @@ function ReportView({ report, problem, onConcept, onDone }: { report: Report; pr
         <details className="followup"><summary>A reference solution</summary><pre className="rv-code"><code>{fixtureSourceOf(problem.solution)}</code></pre></details>
       </section>
       <p className="rv-actions">
-        Concepts: {problem.concepts.map((c, i) => <span key={c}>{i > 0 && ", "}<button type="button" className="link" onClick={() => onConcept(c)}>{conceptById.get(c)!.name}</button></span>)} · <a href={problem.url} target="_blank" rel="noreferrer">On LeetCode ↗</a>
+        Concepts: {problem.concepts.map((c, i) => <span key={c}>{i > 0 && ", "}<button type="button" className="link" onClick={() => onConcept(c)}>{displayName(c)}</button></span>)} · <a href={problem.url} target="_blank" rel="noreferrer">On LeetCode ↗</a>
       </p>
       <div className="pl-actions"><button type="button" className="btn-filled" onClick={onDone}>Done</button></div>
     </>

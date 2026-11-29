@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { ATTRIBUTION, CURRICULUM, WEEKS, weekDates, type CurriculumProblem, type Tier } from "../curriculum/curriculum";
 import { planStart, setPlanStart } from "../curriculum/weeks";
 import { currentWeek, nextProblem, progressOf, type Progress } from "../curriculum/roadmap";
-import { conceptById } from "../knowledge/concepts";
+import { conceptById, displayName } from "../knowledge/concepts";
 import { useEvidence } from "../knowledge/evidence";
 import { assess } from "../knowledge/model";
 
@@ -41,7 +41,7 @@ export function Roadmap({ onOpen, onConcept, onHome, onPlacement }: Props) {
         <button type="button" className="next-row rm-next" onClick={() => onOpen(next.slug)}>
           <span className="next-kind">Next</span>
           <span className="next-title">{next.title}</span>
-          <span className="next-why">Week {next.week}: {WEEKS[next.week - 1].title.toLowerCase()}. It teaches {next.concepts.slice(0, 2).map((c) => conceptById.get(c)!.name.toLowerCase()).join(" and ")}.</span>
+          <span className="next-why">Week {next.week}: {WEEKS[next.week - 1].title.toLowerCase()}. It teaches {next.concepts.slice(0, 2).map((c) => displayName(c)).join(" and ")}.</span>
         </button>
       )}
 
@@ -75,7 +75,7 @@ export function Roadmap({ onOpen, onConcept, onHome, onPlacement }: Props) {
                     {w.introduces.map((c) => (
                       <button key={c} type="button" className="rm-chip" onClick={() => onConcept(c)}>
                         <i className={`dot ${states.get(c)?.state ?? "unseen"}`} aria-hidden="true" />
-                        {conceptById.get(c)!.name}
+                        {displayName(c)}
                       </button>
                     ))}
                   </div>
@@ -107,7 +107,7 @@ function Row({ p, progress, onOpen }: { p: CurriculumProblem; progress: Progress
       <span className="rm-meta">
         <span className={`rm-diff ${p.difficulty.toLowerCase()}`}>{p.difficulty}</span>
         <span>{TIER_LABEL[p.tier]}</span>
-        <span>{conceptById.get(p.primary)!.name}</span>
+        <span>{displayName(p.primary)}</span>
       </span>
       <span className={`rm-status ${progress}`}>{p.lesson === "built" ? PROGRESS_LABEL[progress] || "Lesson" : "On LeetCode ↗"}</span>
     </>

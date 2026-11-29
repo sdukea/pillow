@@ -6,7 +6,7 @@
 // Every answer is true by construction: taken from the ontology, the lesson, the real solution or
 // measured growth. Kinds rotate with each review of the concept.
 import type { Problem } from "../content/problems";
-import { CONCEPTS, conceptById, type ConceptId } from "../knowledge/concepts";
+import { CONCEPTS, conceptById, type ConceptId, displayName } from "../knowledge/concepts";
 import type { Task } from "../knowledge/evidence";
 import { complexityFor, recallFor } from "../knowledge/questions";
 
@@ -43,8 +43,8 @@ export function conceptQuestion(id: ConceptId, seed: number): ReviewQuestion {
   return {
     kind: "concept", concept: id, problem: "review", task: "recall",
     prompt: `Which one do you reach for? “${c.useWhen}”`,
-    choices: [{ label: c.name, correct: true }, ...others.map((o) => ({ label: o.name, correct: false }))],
-    detail: `Review: when to use ${c.name.toLowerCase()}`,
+    choices: [{ label: displayName(c), correct: true }, ...others.map((o) => ({ label: displayName(o), correct: false }))],
+    detail: `Review: when to use ${displayName(c)}`,
   };
 }
 

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { PROBLEMS, type Problem } from "../content/problems";
-import { CONCEPTS, type ConceptId, conceptById, depthOf } from "../knowledge/concepts";
+import { CONCEPTS, type ConceptId, conceptById, depthOf, displayName } from "../knowledge/concepts";
 import { DIMENSIONS, dimensionsOf, type DimensionLevel } from "../knowledge/dimensions";
 import { MISCONCEPTIONS } from "../knowledge/misconceptions";
 import { useEvidence } from "../knowledge/evidence";
@@ -124,7 +124,7 @@ function ConceptList({ states, selected, onPick }: { states: Map<ConceptId, Conc
                 <li key={id}>
                   <button type="button" className={`cl-row ${selected === id ? "on" : ""}`} onClick={() => onPick(id)}>
                     <i className={`dot ${s.state}`} aria-hidden="true" />
-                    <span className="cl-name">{c.name}<span className="sr-only"> ({STATE_LABEL[s.state]}).</span></span>
+                    <span className="cl-name">{displayName(c)}<span className="sr-only"> ({STATE_LABEL[s.state]}).</span></span>
                     <span className="cl-means">{c.means}</span>
                   </button>
                 </li>
@@ -145,12 +145,12 @@ function ConceptDetail({ state, states, onOpen, onPick, onClose }: { state: Conc
   const mistakes = MISCONCEPTIONS.filter((m) => m.concept === state.id);
   const shown = new Set(state.misconceptions.map((m) => m.id));
   return (
-    <section className="concept" aria-label={c.name}>
+    <section className="concept" aria-label={displayName(c)}>
       <header className="concept-head">
         <p className={`concept-state ${state.state}`}>{STATE_LABEL[state.state]}{state.due && state.state === "understood" ? " · review due" : ""}</p>
         <button type="button" className="link" onClick={onClose}>Close</button>
       </header>
-      <h2>{c.name}</h2>
+      <h2>{displayName(c)}</h2>
       <p className="concept-means">{c.means}</p>
       <p className="concept-why">{state.why}</p>
       {state.reviewAt && (state.state === "learning" || state.state === "understood") && (
@@ -196,7 +196,7 @@ function ConceptDetail({ state, states, onOpen, onPick, onClose }: { state: Conc
         <>
           <h3>Builds on</h3>
           <p className="concept-requires">{c.requires.map((r, i) => (
-            <span key={r}>{i > 0 && ", "}<button type="button" className="link" onClick={() => onPick(r as ConceptId)}>{conceptById.get(r)!.name}</button> <span className="muted">({STATE_LABEL[states.get(r as ConceptId)!.state].toLowerCase()})</span></span>
+            <span key={r}>{i > 0 && ", "}<button type="button" className="link" onClick={() => onPick(r as ConceptId)}>{displayName(r)}</button> <span className="muted">({STATE_LABEL[states.get(r as ConceptId)!.state].toLowerCase()})</span></span>
           ))}</p>
         </>
       )}

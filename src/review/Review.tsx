@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { PROBLEMS, type Problem } from "../content/problems";
-import { conceptById, type ConceptId } from "../knowledge/concepts";
+import { conceptById, type ConceptId, displayName } from "../knowledge/concepts";
 import { allEvidence, record, useEvidence } from "../knowledge/evidence";
 import { assess } from "../knowledge/model";
 import { shuffledIndices } from "../learn/Learn";
@@ -64,7 +64,7 @@ export function Review({ onOpen, onConcept, onHome }: Props) {
             <>
               <p className="eyebrow">All caught up</p>
               <h2>Nothing to review right now</h2>
-              <p className="pl-sub">{upcoming.length ? `Next: ${conceptById.get(upcoming[0].id)!.name}, ${fmtDate(upcoming[0].reviewAt!)}.` : "Answer questions in a lesson, and the concepts you get right will come back here to keep."}</p>
+              <p className="pl-sub">{upcoming.length ? `Next: ${displayName(upcoming[0].id)}, ${fmtDate(upcoming[0].reviewAt!)}.` : "Answer questions in a lesson, and the concepts you get right will come back here to keep."}</p>
             </>
           )}
         </section>
@@ -98,7 +98,7 @@ function Question({ q, picked, onPick, onNext, onOpen, onConcept }: {
   const practise = PROBLEMS.find((p) => conceptsOf(p).includes(q.concept as ConceptId));
   return (
     <section className="ask-card pl-card" aria-label="Review question">
-      <p className="rv-kind">{c.name} · {KIND_LABEL[q.kind]}</p>
+      <p className="rv-kind">{displayName(c)} · {KIND_LABEL[q.kind]}</p>
       <p className="ask-prompt">{q.prompt}</p>
       {q.code && <pre className="rv-code" aria-label="The solution so far"><code>{q.code.join("\n")}</code></pre>}
       <div className={`ask-choices ${q.code ? "rv-lines" : ""}`} role="group">
@@ -115,7 +115,7 @@ function Question({ q, picked, onPick, onNext, onOpen, onConcept }: {
           <p className={`ask-verdict ${correct ? "right" : "wrong"}`}>{correct ? "Remembered." : "Not this time. Here’s the refresher:"}</p>
           {!correct && (
             <div className="rv-refresh">
-              <p className="rv-means">{c.name}: {c.means}</p>
+              <p className="rv-means">{displayName(c)}: {c.means}</p>
               <ul className="facts">{c.facts.map((f) => <li key={f}>{f}</li>)}</ul>
               <p className="rv-actions">
                 <button type="button" className="link" onClick={() => onConcept(c.id)}>Open its card</button>
@@ -139,7 +139,7 @@ function History({ history }: { history: ReturnType<typeof reviewHistory> }) {
         {history.map((e, k) => (
           <li key={k}>
             <span className={`ev-mark ${e.correct ? "right" : "wrong"}`} aria-label={e.correct ? "right" : "wrong"}>{e.correct ? "✓" : "✗"}</span>
-            <span className="ev-detail">{conceptById.get(e.concepts[0])?.name}: {e.detail.replace(/^Review: /, "")}</span>
+            <span className="ev-detail">{displayName(e.concepts[0])}: {e.detail.replace(/^Review: /, "")}</span>
             <span className="ev-where">{fmtDate(e.at)}</span>
           </li>
         ))}

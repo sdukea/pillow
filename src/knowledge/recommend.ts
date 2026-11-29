@@ -5,7 +5,7 @@
 //      from that week on come first, earliest week first; then the fewest unmet prerequisites.
 
 import type { Problem } from "../content/problems";
-import { type ConceptId, conceptById } from "./concepts";
+import { type ConceptId, conceptById, displayName } from "./concepts";
 import type { ConceptState } from "./model";
 import { introWeek } from "../curriculum/weeks";
 
@@ -24,7 +24,7 @@ export const weekOf = (p: Problem): number => Math.max(1, ...conceptsOf(p).map((
 export function recommend(problems: Problem[], states: Map<ConceptId, ConceptState>, week = 1): Recommendation[] {
   const out: Recommendation[] = [];
   const taught = problems.filter((p) => p.lesson);
-  const name = (c: ConceptId) => conceptById.get(c)?.name ?? c;
+  const name = (c: ConceptId) => displayName(c);
 
   // Fix first what's most specific (a named misconception), then what was missed most recently.
   const shaky = [...states.values()].filter((s) => s.state === "shaky")
@@ -32,12 +32,12 @@ export function recommend(problems: Problem[], states: Map<ConceptId, ConceptSta
   for (const s of shaky) {
     const p = s.evidence.find((e) => e.correct === false && taught.some((x) => x.slug === e.problem));
     const problem = p && taught.find((x) => x.slug === p.problem);
-    if (problem) out.push({ kind: "fix", problem, concept: s.id, reason: s.misconceptions.length ? s.why : `You missed ${name(s.id).toLowerCase()} last time.` });
+    if (problem) out.push({ kind: "fix", problem, concept: s.id, reason: s.misconceptions.length ? s.why : `You missed ${name(s.id)} last time.` });
   }
   for (const s of states.values()) {
     if (s.state !== "understood" || !s.due) continue;
     const problem = taught.find((p) => conceptsOf(p).includes(s.id));
-    if (problem && !out.some((r) => r.problem.slug === problem.slug)) out.push({ kind: "review", problem, concept: s.id, reason: `Check you still remember ${name(s.id).toLowerCase()}.` });
+    if (problem && !out.some((r) => r.problem.slug === problem.slug)) out.push({ kind: "review", problem, concept: s.id, reason: `Check you still remember ${name(s.id)}.` });
   }
 
   const ready = (c: ConceptId) => (conceptById.get(c)?.requires ?? []).filter((r) => states.get(r as ConceptId)?.state !== "understood");
@@ -51,7 +51,7 @@ export function recommend(problems: Problem[], states: Map<ConceptId, ConceptSta
     .filter((x) => x.fresh.length > 0 && !out.some((r) => r.problem.slug === x.p.slug))
     .sort((a, b) => a.behind - b.behind || a.w - b.w || a.unmet - b.unmet || b.fresh.length - a.fresh.length);
   for (const f of frontier.slice(0, 3)) {
-    out.push({ kind: "learn", problem: f.p, concept: f.fresh[0], reason: `New for you: ${f.fresh.slice(0, 2).map(name).join(" and ").toLowerCase()}.` });
+    out.push({ kind: "learn", problem: f.p, concept: f.fresh[0], reason: `New for you: ${f.fresh.slice(0, 2).map(name).join(" and ")}.` });
   }
   return out;
 }

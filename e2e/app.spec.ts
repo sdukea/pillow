@@ -122,9 +122,9 @@ test("the size slider shows the gap grow, with real numbers", async ({ page }) =
   await expect(page.locator(".grow-ratio")).toHaveText("×32");
 });
 
-test("a problem that isn't ready yet says so: no false promise in search, and Explain needs the server", async ({ page }) => {
+test("search makes no false promise: an unknown problem says so, and Explain needs the server", async ({ page }) => {
   await page.goto("./");
-  await page.getByRole("combobox").fill("Merge Intervals");
+  await page.getByRole("combobox").fill("Quantum Teleport Frobnicator");
   await expect(page.getByText("No lesson for that yet.")).toBeVisible();
   await page.getByRole("combobox").press("Enter");
   await expect(page).not.toHaveURL(/explain/); // nothing to open without a server

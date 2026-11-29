@@ -21,244 +21,14 @@ async function menu(page: Page, item: string) {
   await page.getByRole("menuitem", { name: new RegExp(`^${item}`) }).click();
 }
 
-/** Answer whatever question is on screen with its first choice; returns the question text. */
-async function answerFirst(page: Page) {
-  const card = page.locator(".ask-card");
-  await expect(card).toBeVisible({ timeout: 40_000 });
-  const prompt = await card.locator(".ask-prompt").innerText();
-  await card.locator(".choice").first().click();
-  await expect(page.locator(".ask-verdict").first()).toBeVisible();
-  return prompt;
-}
 
-/** Play a run beat to the end: its prediction, then its growth question. */
-async function finishRun(page: Page) {
-  await answerFirst(page); // the prediction
-  await expect(page.getByText("If the input were twice as long", { exact: false })).toBeVisible({ timeout: 40_000 });
-  await page.locator(".ask-card .choice").first().click();
-  await expect(page.locator(".learn-next .next")).toBeEnabled();
-}
 
-/** Work through "Your turn": try choices in order until each question is answered right. */
-async function solveThink(page: Page) {
-  const think = page.locator(".think");
-  await expect(think).toBeVisible();
-  for (;;) {
-    const choices = think.locator(".choice:not([disabled])");
-    while (!(await think.locator(".think-reply.right").isVisible())) await choices.first().click();
-    const more = page.getByRole("button", { name: "Next Question" });
-    if (await more.isVisible()) await more.click();
-    else break;
-  }
-  await expect(page.locator(".learn-next .next")).toBeEnabled();
-}
-
-test("a problem asks before it tells: predict, then say how it grows, then the note @phone", async ({ page }) => {
-  const errors = watchErrors(page);
-  await page.goto("./");
-  const ask = page.getByRole("combobox");
-  await expect(ask).toBeFocused();
-  await ask.fill("valid par");
-  await expect(page.getByRole("option", { name: /Valid Parentheses/ })).toBeVisible();
-  await ask.press("Enter");
-  await expect(page).toHaveURL(/\/pillow\/p\/valid-parentheses$/);
-  // It opens on what the problem teaches, with where you stand on each concept.
-  await expect(page.getByRole("heading", { name: "What this problem teaches" })).toBeVisible();
-  await expect(page.locator(".teach-row").filter({ hasText: "Stacks" })).toContainText("New");
-  await page.getByRole("button", { name: "Start With the Slow Way" }).click();
-  // Every marker on screen is explained, and the run can be stepped through.
-  await expect(page.locator(".legend")).toContainText("the brackets still left; matched pairs get deleted");
-  await expect(page.getByRole("button", { name: "Step forward" })).toBeVisible();
-  // The run stops to ask; moving on is locked until you answer.
-  await expect(page.locator(".ask-card")).toBeVisible({ timeout: 40_000 });
-  await expect(page.locator(".learn-next .next")).toBeDisabled();
-  await expect(page.locator(".learn-next .next")).toHaveText("Answer to Continue");
-  await finishRun(page);
-  await expect(page.getByText("Every deletion restarts the scan from the beginning.")).toBeVisible();
-  await page.getByRole("button", { name: "Your Turn" }).click();
-  await expect(page.locator(".learn-next .next")).toBeDisabled();
-  await solveThink(page);
-  await page.getByRole("button", { name: "Put It Together" }).click();
-  await expect(page.getByText("The last bracket opened must be the first one closed. That’s a stack.")).toBeVisible();
-  await page.getByRole("button", { name: "Watch It Work" }).click();
-  await finishRun(page);
-  await expect(page.getByText(/steps → \d+ here\. At 128 items/)).toBeVisible();
-  await page.getByRole("button", { name: "Write It Yourself" }).click();
-  await page.getByRole("button", { name: "Skip for Now" }).click();
-  await expect(page.getByRole("article", { name: "Your note" })).toContainText("Things that open and close in order? Use a stack.");
-  await page.getByRole("button", { name: "Done" }).click();
-  // Every answer was recorded as evidence.
-  const tasks: string[] = await page.evaluate(() => JSON.parse(localStorage.getItem("pillow.evidence") ?? "[]").map((e: { task: string }) => e.task));
-  expect(tasks.filter((t) => t === "predict")).toHaveLength(2);
-  expect(tasks.filter((t) => t === "complexity")).toHaveLength(2);
-  expect(tasks.filter((t) => t === "exposure")).toHaveLength(2);
-  expect(tasks.filter((t) => t === "reason")).toHaveLength(2); // only the first answer to each question counts
-  expect(errors).toEqual([]);
-});
-
-test("every problem walks through all five steps without errors", async ({ page }) => {
-  test.setTimeout(300_000);
-  const errors = watchErrors(page);
-  for (const p of PROBLEMS) {
-    await page.goto(`p/${p.slug}`);
-    await page.locator(".learn-next .next").click();
-    await finishRun(page);
-    await page.locator(".learn-next .next").click();
-    await solveThink(page);
-    await page.locator(".learn-next .next").click();
-    await page.locator(".learn-next .next").click();
-    await finishRun(page);
-    await page.locator(".learn-next .next").click(); // to "Write it yourself"
-    await page.locator(".learn-next .next").click(); // skip for now
-    await expect(page.getByRole("article", { name: "Your note" })).toContainText(p.lesson!.card.trick);
-  }
-  expect(errors).toEqual([]);
-});
-
-test("the map changes because of what you answered, never because you watched", async ({ page }) => {
-  await page.goto("p/binary-search");
-  await page.locator(".learn-next .next").click();
-  await finishRun(page);
-  await page.goto("map");
-  await expect(page.locator(".cl-group h2").filter({ hasText: /Needs work|Learning/ }).first()).toBeVisible();
-  await page.getByRole("button", { name: /^Arrays \(/ }).click();
-  const panel = page.locator(".concept");
-  await expect(panel).toContainText("Arrays");
-  await expect(panel.locator(".evidence li").first()).toBeVisible();
-  await expect(panel).toContainText("Binary Search");
-  await expect(panel.getByRole("button", { name: "Binary Search" })).toBeVisible();
-  // Nothing becomes understood in one sitting.
-  await expect(page.locator(".map-node.understood")).toHaveCount(0);
-});
-
-test("a note asks you to recall the trick, and the answer becomes evidence", async ({ page }) => {
-  await page.goto("p/two-sum");
-  await page.getByRole("button", { name: "Start With the Slow Way" }).click();
-  await finishRun(page);
-  await page.getByRole("button", { name: "Your Turn" }).click();
-  await solveThink(page);
-  await page.getByRole("button", { name: "Put It Together" }).click();
-  await page.getByRole("button", { name: "Watch It Work" }).click();
-  await finishRun(page);
-  await page.getByRole("button", { name: "Write It Yourself" }).click();
-  await page.getByRole("button", { name: "Skip for Now" }).click();
-  await page.getByRole("button", { name: "Done" }).click();
-  await page.getByRole("button", { name: /What’s the trick\? Recall it/ }).click();
-  await page.getByRole("button", { name: "Remember each number you pass. Then ask: is my partner already here?" }).click();
-  await expect(page.locator(".note-body")).toContainText("Right.");
-  const recall: { correct: boolean }[] = await page.evaluate(() => JSON.parse(localStorage.getItem("pillow.evidence") ?? "[]").filter((e: { task: string }) => e.task === "recall"));
-  expect(recall).toHaveLength(1);
-  expect(recall[0].correct).toBe(true);
-});
-
-test("your turn: hints weaken the evidence, a wrong answer explains itself, and the misconception reaches the map", async ({ page }) => {
-  await page.goto("p/two-sum");
-  await page.getByRole("button", { name: "Start With the Slow Way" }).click();
-  await finishRun(page);
-  await page.getByRole("button", { name: "Your Turn" }).click();
-  // Question 1: take a hint first, then answer right. The answer is recorded as hinted.
-  await page.getByRole("button", { name: /^Hint/ }).click();
-  await expect(page.locator(".hints li")).toHaveText("Take 2 and a target of 9. Which numbers would complete the sum?");
-  await page.getByRole("button", { name: "One exact partner: the target minus itself." }).click();
-  await expect(page.locator(".think-reply.right")).toBeVisible();
-  await page.getByRole("button", { name: "Next Question" }).click();
-  // Question 2: answer wrong first. The reply addresses the misconception; then find the right one.
-  await page.getByRole("button", { name: "A hash map wouldn’t help: it has to check all its keys too." }).click();
-  await expect(page.locator(".think-reply.wrong")).toContainText("A hash map jumps straight to where a key would be");
-  await expect(page.locator(".learn-next .next")).toBeDisabled();
-  await page.getByRole("button", { name: "Remember every number you pass in a hash map, and look the partner up." }).click();
-  await expect(page.locator(".learn-next .next")).toBeEnabled();
-  const reasons: { correct: boolean; hinted: boolean; misconception?: string }[] = await page.evaluate(() =>
-    JSON.parse(localStorage.getItem("pillow.evidence") ?? "[]").filter((e: { task: string }) => e.task === "reason"));
-  expect(reasons).toEqual([
-    expect.objectContaining({ correct: true, hinted: true }),
-    expect.objectContaining({ correct: false, misconception: "lookup-scans" }),
-  ]);
-  await page.goto("map");
-  await page.getByRole("button", { name: /^Instant lookup \(O\(1\) lookup\) \(Needs work\)/ }).click();
-  await expect(page.locator(".concept")).toContainText("You seemed to think looking something up in a hash map means scanning every key.");
-  // The map leads with what to fix: the misconception, by name.
-  await page.goto("map");
-  await expect(page.locator(".next-row")).toContainText("Fix");
-  await expect(page.locator(".next-row")).toContainText("You seemed to think");
-});
-
-/** Walk a problem up to "Write it yourself". */
-async function toSolve(page: Page, slug: string) {
-  await page.goto(`p/${slug}`);
-  await page.locator(".learn-next .next").click();
-  await finishRun(page);
-  await page.locator(".learn-next .next").click();
-  await solveThink(page);
-  await page.locator(".learn-next .next").click();
-  await page.locator(".learn-next .next").click();
-  await finishRun(page);
-  await page.getByRole("button", { name: "Write It Yourself" }).click();
-  await expect(page.getByRole("textbox", { name: "Your solution, in Python" })).toBeVisible();
-}
-
-const implementEvidence = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getItem("pillow.evidence") ?? "[]").filter((e: { task: string }) => e.task === "implement"));
-
-test("write it yourself: a wrong solution shows the difference and can be stepped through; a right one is checked for speed @phone", async ({ page }) => {
-  const errors = watchErrors(page);
-  await toSolve(page, "two-sum");
-  const editor = page.getByRole("textbox", { name: "Your solution, in Python" });
-  await expect(editor).toHaveValue("def two_sum(nums, target):\n    ");
-  await expect(page.locator(".learn-next .next")).toHaveText("Skip for Now");
-  // A bug: returns the numbers instead of their indices.
-  await editor.fill("def two_sum(nums, target):\n    seen = {}\n    for i, x in enumerate(nums):\n        if target - x in seen:\n            return [target - x, x]\n        seen[x] = i\n    return []\n");
-  await page.getByRole("button", { name: "Run", exact: true }).click();
-  await expect(page.locator(".solve-summary")).toContainText("cases pass", { timeout: 45_000 });
-  const fail = page.locator(".case.fail").first();
-  await expect(fail.locator(".case-diff")).toContainText("Expected");
-  await fail.getByRole("button", { name: "Step through it" }).click();
-  await expect(page.locator(".debugger")).toBeVisible();
-  await expect(page.locator(".debugger .code-pane")).toContainText("def two_sum");
-  // Fixed.
-  await editor.fill("def two_sum(nums, target):\n    seen = {}\n    for i, x in enumerate(nums):\n        if target - x in seen:\n            return [seen[target - x], i]\n        seen[x] = i\n    return []\n");
-  await page.getByRole("button", { name: "Run", exact: true }).click();
-  await expect(page.locator(".solve-summary.good")).toContainText("as fast as the trick", { timeout: 45_000 });
-  await expect(page.locator(".learn-next .next")).toHaveText("Keep the Note");
-  expect(await implementEvidence(page)).toEqual([expect.objectContaining({ correct: true, hinted: false, problem: "two-sum" })]);
-  expect(errors).toEqual([]);
-});
-
-test("write it yourself: brute force passes but is told it isn't the trick; peeking makes it practice", async ({ page }) => {
-  await toSolve(page, "two-sum");
-  const editor = page.getByRole("textbox", { name: "Your solution, in Python" });
-  await page.getByRole("button", { name: "Show a solution" }).click();
-  await expect(page.getByLabel("A solution")).toContainText("seen = {}");
-  await editor.fill("def two_sum(nums, target):\n    for i in range(len(nums)):\n        for j in range(i + 1, len(nums)):\n            if nums[i] + nums[j] == target:\n                return [i, j]\n    return []\n");
-  await page.getByRole("button", { name: "Run", exact: true }).click();
-  await expect(page.locator(".solve-summary.warn")).toContainText("grows like O(n²). The trick makes it O(n).", { timeout: 45_000 });
-  await expect(page.locator(".solve-summary")).toContainText("counts as practice");
-  expect(await implementEvidence(page)).toEqual([expect.objectContaining({ correct: false, hinted: true })]);
-});
-
-test("write it yourself: syntax errors point at the line", async ({ page }) => {
-  await toSolve(page, "valid-parentheses");
-  await page.getByRole("textbox", { name: "Your solution, in Python" }).fill("def is_valid(s):\n    return s ==\n");
-  await page.getByRole("button", { name: "Run", exact: true }).click();
-  await expect(page.locator(".case-error").first()).toContainText("Line 2: SyntaxError", { timeout: 45_000 });
-});
-
-test("the overview links each concept to its reference card on the map", async ({ page }) => {
-  await page.goto("p/two-sum");
-  await page.locator(".teach-row").filter({ hasText: "Hash maps" }).click();
-  await expect(page).toHaveURL(/\/map\?c=hash-map$/);
-  const card = page.locator(".concept");
-  await expect(card.getByRole("heading", { name: "Hash maps" })).toBeVisible();
-  await expect(card).toContainText("Adding, finding and removing a key take about one step on average.");
-  await expect(card).toContainText("Use it when");
-  await card.getByRole("button", { name: "Two Sum" }).click();
-  await expect(page).toHaveURL(/\/p\/two-sum$/);
-});
 
 test("stepping through a run shows each step's explanation, one at a time", async ({ page }) => {
   await page.goto("p/two-sum");
-  await page.getByRole("button", { name: "Start With the Slow Way" }).click();
+  await page.getByRole("button", { name: /^Slide 2:/ }).click();
   await page.getByRole("button", { name: "Pause" }).click();
-  const explain = page.locator(".explain");
+  const explain = page.locator(".run-say");
   const count = page.locator(".stepper .step-count");
   const before = await count.innerText();
   await page.getByRole("button", { name: "Step forward" }).click();
@@ -279,10 +49,8 @@ test("Home is only a search box; the menu leads to everything else, and the road
   await menu(page, "Roadmap");
   await expect(page.locator(".rm-next")).toContainText("Two Sum");
   await page.locator(".rm-next").click();
-  await page.locator(".learn-next .next").click();
-  await finishRun(page);
-  await page.goto("map");
-  await expect(page.locator(".cl-group h2").filter({ hasText: /Learning|Needs work/ }).first()).toBeVisible();
+  await expect(page).toHaveURL(/\/p\/two-sum$/);
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("add up to a target");
 });
 
 test("changing the input re-runs both approaches in real Python @phone", async ({ page }) => {
@@ -543,30 +311,6 @@ test("reviews: the menu shows what's due, a miss shows the refresher, and answer
   await page.goto("./");
   await page.getByRole("button", { name: "Menu" }).click();
   await expect(page.getByRole("menuitem", { name: "Review", exact: true })).toBeVisible();
-  expect(errors).toEqual([]);
-});
-
-test("after the fast way: why it's right; at the end: follow-ups to try, and what to practise next @phone", async ({ page }) => {
-  const errors = watchErrors(page);
-  await page.goto("p/binary-search");
-  await page.locator(".learn-next .next").click();
-  await finishRun(page);
-  await page.locator(".learn-next .next").click();
-  await solveThink(page);
-  await page.locator(".learn-next .next").click();
-  await page.locator(".learn-next .next").click();
-  await finishRun(page);
-  await expect(page.getByRole("region", { name: "Why it’s right" })).toContainText("between lo and hi");
-  await page.locator(".learn-next .next").click(); // to "Write it yourself"
-  await page.locator(".learn-next .next").click(); // skip for now
-  const follow = page.locator(".followup").first();
-  await expect(follow).toContainText("first one");
-  await expect(follow.locator("p")).toBeHidden();
-  await follow.locator("summary").click();
-  await expect(follow.locator("p")).toContainText("hi = mid − 1");
-  const practise = page.getByRole("region", { name: "Practise next" });
-  await expect(practise.locator("li")).toHaveCount(3);
-  await expect(practise.getByRole("link").first()).toHaveAttribute("href", /^https:\/\/leetcode\.com\/problems\//);
   expect(errors).toEqual([]);
 });
 

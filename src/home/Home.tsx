@@ -28,7 +28,9 @@ export function Home({ onOpen, onExplain, onMap, onRoadmap, onReview, onIntervie
     document.title = "Pillow";
     migrateOld(PROBLEMS);
     input.current?.focus();
-    // "Explain" a problem that isn't built in only when a server can actually do it.
+    // "Explain" a problem that isn't built in only when a server can actually do it. Static builds
+    // (GitHub Pages) have no server, so they don't even ask; set VITE_EXPLAIN=1 where one runs.
+    if (!import.meta.env.VITE_EXPLAIN) return;
     let live = true;
     serverStatus().then((s) => { if (live) setCanExplain(s.explain); });
     return () => { live = false; };

@@ -1,0 +1,266 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { prepare } from "../../engine/interpreter/viewmodel";
+import type { Problem } from "../content/problems";
+import { type ConceptId } from "../knowledge/concepts";
+import { record } from "../knowledge/evidence";
+import { misconceptionById } from "../knowledge/misconceptions";
+import { shuffledIndices } from "../learn/Learn";
+import { inputPicture } from "../learn/pace";
+import { growthOf, preparedFor, sourceOf } from "../lib/data";
+import { saveNote } from "../lib/notes";
+import { pythonReady, traceLive } from "../lib/live";
+import { asGoodAs, buildCases, checkableOf, checkSolution, measureGrowth, type Runner, starter } from "../solve/check";
+import { Editor } from "../solve/Solve";
+import { Canvas } from "../views/Canvas";
+import { FitBox } from "./FitBox";
+import { RunPlayer } from "./RunPlayer";
+import { type Ask, buildSlides, type Slide } from "./slides";
+
+// A problem as a slideshow (ADR 0020): one screen that never scrolls, one aha per slide, and on
+// every slide a few questions the student can tap to ask.
+
+interface Props { problem: Problem; onHome: () => void; onOpen?: (slug: string) => void }
+
+export function Slideshow({ problem, onHome, onOpen }: Props) {
+  const slides = useMemo(() => buildSlides(problem), [problem]);
+  const [at, setAt] = useState(0);
+  const [asked, setAsked] = useState<Ask | null>(null);
+  const slide = slides[at];
+  const go = useCallback((to: number) => { setAsked(null); setAt(Math.max(0, Math.min(slides.length - 1, to))); }, [slides.length]);
+
+  useEffect(() => { document.title = `${problem.title} · Pillow`; }, [problem]);
+  useEffect(() => { if (slide.kind === "keep") saveNote(problem); }, [slide.kind, problem]);
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => {
+      const typing = (e.target as HTMLElement)?.closest?.("textarea, input");
+      if (typing) return;
+      if (e.key === "ArrowRight") go(at + 1);
+      else if (e.key === "ArrowLeft") go(at - 1);
+    };
+    window.addEventListener("keydown", key);
+    return () => window.removeEventListener("keydown", key);
+  }, [at, go]);
+
+  const last = at === slides.length - 1;
+  return (
+    <div className={`slideshow kind-${slide.kind}`}>
+      <header className="ss-top">
+        <button type="button" className="glass-circle" onClick={onHome} aria-label="Back to search">
+          <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M12.5 4.5 7 10l5.5 5.5" /></svg>
+        </button>
+        <ol className="ss-dots" aria-label={`Slide ${at + 1} of ${slides.length}`}>
+          {slides.map((s, i) => (
+            <li key={s.kind}><button type="button" className={i === at ? "on" : i < at ? "seen" : ""} aria-label={`Slide ${i + 1}: ${s.eyebrow}`} aria-current={i === at ? "step" : undefined} onClick={() => go(i)} /></li>
+          ))}
+        </ol>
+      </header>
+
+      <main className="ss-slide" key={slide.kind} aria-label={slide.eyebrow}>
+        <p className="ss-eyebrow">{slide.eyebrow}</p>
+        <h1 className="ss-title">{slide.title}</h1>
+        <div className="ss-body"><SlideBody slide={slide} problem={problem} onOpen={onOpen} /></div>
+      </main>
+
+      <section className="ss-asks" aria-label="Ask about this slide">
+        {asked ? (
+          <div className="ss-answer" role="status">
+            <p className="ss-answer-q">{asked.q}</p>
+            <p className="ss-answer-a">{asked.a}</p>
+            <button type="button" className="link" onClick={() => setAsked(null)}>Ask something else</button>
+          </div>
+        ) : (
+          <div className="ss-chips">
+            {slide.asks.map((a) => <button key={a.q} type="button" className="ss-chip" onClick={() => setAsked(a)}>{a.q}</button>)}
+          </div>
+        )}
+      </section>
+
+      <footer className="ss-nav">
+        <button type="button" className="btn-gray" onClick={() => go(at - 1)} disabled={at === 0}>Back</button>
+        <span className="ss-count">{at + 1} / {slides.length}</span>
+        <button type="button" className="btn-filled" onClick={() => (last ? onHome() : go(at + 1))}>{last ? "Done" : "Next"}</button>
+      </footer>
+    </div>
+  );
+}
+
+function SlideBody({ slide, problem, onOpen }: { slide: Slide; problem: Problem; onOpen?: (slug: string) => void }) {
+  const lesson = problem.lesson!;
+  const slowA = problem.approaches[0], fastA = problem.approaches.at(-1)!;
+  const exposure = (approachId: string) => () => {
+    record({ task: "exposure", problem: problem.slug, approach: approachId, concepts: lesson.approaches[approachId].concepts, detail: "watched it run" });
+  };
+  switch (slide.kind) {
+    case "problem": {
+      const picture = prepare(preparedFor(problem, slowA).trace, inputPicture(problem)).view(0).views;
+      return <FitBox className="ss-visual"><Canvas views={picture} /></FitBox>;
+    }
+    case "slow": return <RunPlayer prepared={preparedFor(problem, slowA)} legend={lesson.approaches[slowA.id].legend} onDone={exposure(slowA.id)} />;
+    case "fast": return <RunPlayer prepared={preparedFor(problem, fastA)} legend={lesson.approaches[fastA.id].legend} onDone={exposure(fastA.id)} />;
+    case "waste": return <Waste problem={problem} />;
+    case "aha": return <Aha problem={problem} />;
+    case "compare": return <Compare problem={problem} />;
+    case "try": return <Try problem={problem} />;
+    case "keep": return <Keep problem={problem} onOpen={onOpen} />;
+  }
+}
+
+/** The slow way's work, as bars that grow faster than the input. */
+function Waste({ problem }: { problem: Problem }) {
+  const growth = growthOf(problem);
+  const slow = problem.approaches[0];
+  if (!growth) return null;
+  const steps = growth.approaches[slow.id].steps;
+  const max = Math.max(...steps);
+  return (
+    <figure className="ss-bars" aria-label="Steps the obvious way takes as the input grows">
+      {growth.sizes.map((n, i) => (
+        <div key={n} className="ss-bar-row">
+          <span className="ss-bar-n">{n} items</span>
+          <span className="ss-bar-track"><span className="ss-bar slow" style={{ width: `${Math.max(2, (steps[i] / max) * 100)}%` }} /></span>
+          <span className="ss-bar-v">{steps[i].toLocaleString()}</span>
+        </div>
+      ))}
+      <figcaption>Steps, measured by running it. Double the input, and look what happens to the work.</figcaption>
+    </figure>
+  );
+}
+
+/** One question before the trick: the student finds it, then sees it. */
+function Aha({ problem }: { problem: Problem }) {
+  const lesson = problem.lesson!;
+  const step = lesson.reasoning.at(-1)!;
+  const order = useMemo(() => shuffledIndices(step.choices.length, `${problem.slug}:aha`), [problem.slug, step.choices.length]);
+  const [picked, setPicked] = useState<number | null>(null);
+  const recorded = useRef(false);
+  const pick = (i: number) => {
+    if (picked !== null) return;
+    setPicked(i);
+    const c = step.choices[i];
+    if (!recorded.current) {
+      recorded.current = true;
+      const extra = c.misconception ? misconceptionById.get(c.misconception)?.concept : undefined;
+      record({ task: "reason", problem: problem.slug, concepts: [...new Set([...step.concepts, ...(extra ? [extra] : [])])], correct: !!c.correct, misconception: c.misconception, detail: step.ask.replace(/[.?]$/, "") });
+    }
+  };
+  const chosen = picked !== null ? step.choices[picked] : null;
+  return (
+    <div className="ss-aha">
+      {chosen === null ? (
+        <div className="ss-options">
+          {order.map((i) => <button key={i} type="button" className="choice" onClick={() => pick(i)}>{step.choices[i].text}</button>)}
+        </div>
+      ) : (
+        <>
+          <p className={`ss-reply ${chosen.correct ? "right" : "wrong"}`}>{chosen.correct ? "Yes. " : "Not quite. "}{chosen.reply}</p>
+          <div className="ss-trick" aria-label="The trick">
+            <p className="ss-trick-label">The trick</p>
+            <p className="ss-trick-text">{lesson.card.trick}</p>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
+/** Two bars: the same input size, the obvious way against the fast way. */
+function Compare({ problem }: { problem: Problem }) {
+  const growth = growthOf(problem);
+  const lesson = problem.lesson!;
+  if (!growth) return null;
+  const n = growth.sizes.at(-1)!;
+  const rows = problem.approaches.map((a) => ({ a, steps: growth.approaches[a.id].steps.at(-1)!, c: lesson.approaches[a.id].complexity }));
+  const max = Math.max(...rows.map((r) => r.steps));
+  return (
+    <figure className="ss-bars ss-compare" aria-label={`Steps at ${n} items`}>
+      {rows.map((r, i) => (
+        <div key={r.a.id} className="ss-bar-row big">
+          <span className="ss-bar-n">{r.a.name}<small>O({r.c.timeLabel ?? r.c.time})</small></span>
+          <span className="ss-bar-track"><span className={`ss-bar ${i === 0 ? "slow" : "fast"}`} style={{ width: `${Math.max(2, (r.steps / max) * 100)}%` }} /></span>
+          <span className="ss-bar-v">{r.steps.toLocaleString()}</span>
+        </div>
+      ))}
+      <figcaption>Steps at {n} items, each a real run.</figcaption>
+    </figure>
+  );
+}
+
+const run: Runner = (request) => traceLive(request);
+
+/** Write it yourself, on the slide: run it against the reference, then check how it grows. */
+function Try({ problem }: { problem: Problem }) {
+  const checkable = useMemo(() => checkableOf(problem), [problem]);
+  const fast = problem.approaches.at(-1)!;
+  const key = `pillow.code.${problem.slug}`;
+  const [code, setCode] = useState(() => { try { return localStorage.getItem(key) ?? starter(checkable); } catch { return starter(checkable); } });
+  const [verdict, setVerdict] = useState<{ text: string; good?: boolean } | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [peeked, setPeeked] = useState(false);
+  const recorded = useRef(false);
+  useEffect(() => { try { localStorage.setItem(key, code); } catch { /* drafts are a convenience */ } }, [code, key]);
+
+  const check = async () => {
+    setBusy(true);
+    setVerdict({ text: pythonReady() ? "Checking…" : "Starting Python in your browser…" });
+    try {
+      const reference = sourceOf(fast);
+      const results = await checkSolution(checkable, code, reference, run, await buildCases(checkable, run));
+      const failing = results.filter((r) => !r.pass);
+      if (failing.length) {
+        const f = failing[0];
+        setVerdict({ text: f.error ? `${f.error.line ? `Line ${f.error.line}: ` : ""}${f.error.type}: ${f.error.message}` : `${results.length - failing.length} of ${results.length} pass. On ${f.label}, expected ${JSON.stringify(f.expected)}, got ${JSON.stringify(f.got)}.`, good: false });
+      } else {
+        const growth = await measureGrowth(checkable, code, run);
+        const efficient = !!growth && asGoodAs(growth.cls, growth.target);
+        setVerdict(efficient
+          ? { text: `All ${results.length} cases pass, and it grows like O(${growth!.cls}). That’s the fast way.`, good: true }
+          : { text: `All ${results.length} cases pass, but it grows like O(${growth?.cls ?? "?"}). The fast way is O(${growth?.target ?? "?"}).`, good: false });
+        if (!recorded.current) {
+          recorded.current = true;
+          record({ task: "implement", problem: problem.slug, approach: fast.id, concepts: problem.lesson!.approaches[fast.id].concepts as ConceptId[], correct: efficient, hinted: peeked, detail: efficient ? `wrote a working O(${growth!.cls}) solution` : `wrote a working solution that grows like O(${growth?.cls ?? "?"})` });
+        }
+      }
+    } catch (e) {
+      setVerdict({ text: (e as Error).message, good: false });
+    }
+    setBusy(false);
+  };
+
+  return (
+    <div className="ss-try">
+      <div className="ss-editor"><Editor value={code} onChange={setCode} onRun={check} /></div>
+      <div className="ss-try-row">
+        <button type="button" className="btn-filled" onClick={check} disabled={busy}>{busy ? "Running…" : "Run"}</button>
+        <button type="button" className="link" onClick={() => { setPeeked(true); setCode(sourceOf(fast)); }}>Show a solution</button>
+      </div>
+      {verdict && <p className={`ss-verdict ${verdict.good === true ? "right" : verdict.good === false ? "wrong" : ""}`} role="status">{verdict.text}</p>}
+    </div>
+  );
+}
+
+/** What to keep: how to recognise it, and where to practise next. */
+function Keep({ problem, onOpen }: { problem: Problem; onOpen?: (slug: string) => void }) {
+  const lesson = problem.lesson!;
+  const [related, setRelated] = useState<{ slug: string; title: string; url: string; built: boolean }[]>([]);
+  useEffect(() => {
+    let live = true;
+    import("../curriculum/curriculum").then((m) => {
+      if (live) setRelated(m.relatedProblems(problem.slug, 3).map((p) => ({ slug: p.slug, title: p.title, url: p.url, built: p.lesson === "built" })));
+    });
+    return () => { live = false; };
+  }, [problem.slug]);
+  return (
+    <div className="ss-keep">
+      <p className="ss-spot"><span>Spot it when</span> {lesson.card.recognize}</p>
+      {related.length > 0 && (
+        <p className="ss-next">
+          <span>Practise next</span>
+          {related.map((r) => r.built && onOpen
+            ? <button key={r.slug} type="button" className="ss-chip" onClick={() => onOpen(r.slug)}>{r.title}</button>
+            : <a key={r.slug} className="ss-chip" href={r.url} target="_blank" rel="noreferrer">{r.title} ↗</a>)}
+        </p>
+      )}
+      <p className="ss-saved">Saved to your notes. It’ll come back for review.</p>
+    </div>
+  );
+}

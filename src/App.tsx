@@ -6,7 +6,7 @@ import { isProblemDataLoaded, loadProblemData } from "./lib/data";
 import { href, useRoute } from "./lib/router";
 
 // Home loads with the app; every other screen loads when it's first opened.
-const Learn = lazy(() => import("./learn/Learn").then((m) => ({ default: m.Learn })));
+const Slideshow = lazy(() => import("./slides/Slideshow").then((m) => ({ default: m.Slideshow })));
 const KnowledgeMap = lazy(() => import("./map/KnowledgeMap").then((m) => ({ default: m.KnowledgeMap })));
 const Playground = lazy(() => import("./play/Playground").then((m) => ({ default: m.Playground })));
 const Workspace = lazy(() => import("./workspace/Workspace").then((m) => ({ default: m.Workspace })));
@@ -22,7 +22,7 @@ const Placement = lazy(() => import("./diagnostic/Placement").then((m) => ({ def
 
 // Routes:
 //   /                      search, and your notes
-//   /p/<slug>              learn it: problem, slow way, trick, fast way, note
+//   /p/<slug>              the problem as a slideshow: one screen, one aha per slide
 //   /p/<slug>/play         play with it: edit the input, race both solutions
 //   /p/<slug>/lesson       the full lesson, chapter by chapter (?chapter=)
 //   /explain?q=…           a problem that isn't in the library yet
@@ -59,7 +59,7 @@ function Screens() {
         onHome={() => go(`/p/${problem.slug}`)}
       />
     ) : (
-      <Learn key={problem.slug} problem={problem} onHome={home} onPlay={() => go(`/p/${problem.slug}/play`)} onLesson={() => go(`/p/${problem.slug}/lesson`)} onConcept={(id) => go(`/map?c=${id}`)} onOpen={(slug) => go(`/p/${slug}`)} />
+      <Slideshow key={problem.slug} problem={problem} onHome={home} onOpen={(slug) => go(`/p/${slug}`)} />
     );
     const builtIn = PROBLEMS.find((p) => p.slug === m[1]);
     return builtIn ? <WithData key={builtIn.slug} problem={builtIn}>{show(builtIn)}</WithData> : <Remote key={m[1]} slug={m[1]} onHome={home} render={show} />;

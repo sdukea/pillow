@@ -37,24 +37,11 @@ test("a beginner starts at week 1 with Two Sum, and their first answers come bac
   await expect(page.getByText(/Week 1 of 16/)).toBeVisible();
   await page.locator(".rm-next").click();
   await expect(page).toHaveURL(/\/p\/two-sum$/);
-  await expect(page.getByText("What this problem teaches", { exact: false })).toBeVisible();
-  // Watch the slow way (answering its two questions), then work through "Your turn" until each
-  // answer is right: that's evidence. A week later, those concepts are due for review.
-  await page.locator(".learn-next .next").click();
-  for (let q = 0; q < 2; q++) {
-    const card = page.locator(".ask-card").last();
-    await expect(card).toBeVisible({ timeout: 40_000 });
-    await card.locator(".choice:not([disabled])").first().click();
-  }
-  await expect(page.locator(".learn-next .next")).toBeEnabled({ timeout: 40_000 });
-  await page.locator(".learn-next .next").click();
-  const think = page.locator(".think");
-  await expect(think).toBeVisible();
-  for (;;) {
-    while (!(await think.locator(".think-reply.right").isVisible())) await think.locator(".choice:not([disabled])").first().click();
-    const more = page.getByRole("button", { name: "Next Question" });
-    if (await more.isVisible()) await more.click(); else break;
-  }
+  await expect(page.getByRole("list", { name: "Slide 1 of 8" })).toBeVisible();
+  // On the aha slide, find the trick: a right answer is evidence. A week later it's due for review.
+  await page.getByRole("button", { name: /^Slide 4:/ }).click();
+  await page.getByRole("button", { name: "Remember every number you pass in a hash map, and look the partner up." }).click();
+  await expect(page.locator(".ss-reply")).toContainText("Yes.");
   await page.evaluate(() => {
     const week = 7 * 86_400_000;
     const log = JSON.parse(localStorage.getItem("pillow.evidence") ?? "[]").map((e: { at: number }) => ({ ...e, at: e.at - week }));

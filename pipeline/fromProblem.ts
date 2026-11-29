@@ -55,6 +55,7 @@ export function problemToDraft(problem: Problem, sourceOf: (solution: string) =>
     },
     edgeCases: lesson.edgeCases.map((args) => JSON.stringify(values(args))),
     ...(lesson.followUps ? { followUps: lesson.followUps } : {}),
+    ...(lesson.recall ? { recall: lesson.recall } : {}),
   };
 }
 

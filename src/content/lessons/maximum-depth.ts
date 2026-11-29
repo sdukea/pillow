@@ -216,6 +216,15 @@ export const maximumDepth: Lesson = {
     describe: "a complete tree of n nodes, with every level full",
   },
 
+  recall: {
+    ask: "Now write it: left and right are the children’s depths. What does this node return?",
+    prefix: "return",
+    answer: "1 + max(left, right)",
+    cases: [{"left": 1, "right": 2}, {"left": 3, "right": 0}, {"left": 0, "right": 0}],
+    hint: "Count this node, plus the deeper of its two sides.",
+    why: "The longest path down goes through the deeper child, plus this node: 1 + max(left, right).",
+    concepts: ["tree-recursion"],
+  },
   followUps: [
     { ask: "What about the minimum depth?", answer: "That’s the nearest leaf. Careful: a node with one child isn’t a leaf, so use the other side. Level by level, you can stop at the first leaf you meet.", concepts: ["tree-recursion", "bfs"] },
     { ask: "Is the tree balanced (no node’s subtrees differ in height by more than 1)?", answer: "Return each subtree’s height, or −1 as soon as one is unbalanced. One pass: O(n).", concepts: ["tree-recursion"] },

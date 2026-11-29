@@ -215,6 +215,15 @@ export const longestSubstring: Lesson = {
     describe: "a string of n characters with no repeats",
   },
 
+  recall: {
+    ask: "Now write it: ch was last seen inside the window, at last_seen[ch]. Where does the window start now?",
+    prefix: "left =",
+    answer: "last_seen[ch] + 1",
+    cases: [{"last_seen": {"a": 0}, "ch": "a", "left": 0, "right": 3}, {"last_seen": {"b": 4}, "ch": "b", "left": 2, "right": 6}, {"last_seen": {"c": 2}, "ch": "c", "left": 1, "right": 5}],
+    hint: "The window must start just after the earlier copy.",
+    why: "Starting just past the old copy removes the repeat and nothing more: left = last_seen[ch] + 1.",
+    concepts: ["sliding-window"],
+  },
   followUps: [
     { ask: "What if up to k distinct characters were allowed?", answer: "Count characters in the window, and shrink it from the left while more than k are distinct. Still O(n).", concepts: ["sliding-window", "counting"] },
     { ask: "What if you had to return the substring itself?", answer: "Record left and right whenever best grows, then slice s once at the end.", concepts: ["sliding-window"] },

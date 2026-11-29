@@ -110,6 +110,23 @@ export interface Prediction {
   concepts: ConceptId[];
 }
 
+/**
+ * Recall, not recognition (PILLOW_BRIEF 2.2): after the aha, the student writes the trick's key
+ * line themselves. Their expression is graded by evaluating it on each binding of `cases`, against
+ * `answer`, so equivalent forms (target - x, -x + target) are right too.
+ */
+export interface Recall {
+  ask: string;
+  /** Shown before the input, e.g. "need =". */
+  prefix: string;
+  answer: string;
+  /** Variable bindings to grade on. Lists and dicts are plain JSON. */
+  cases: Record<string, unknown>[];
+  hint: string;
+  why: string;
+  concepts: ConceptId[];
+}
+
 /** What an interviewer asks next, and what changes in the answer. */
 export interface FollowUp {
   ask: string;
@@ -189,4 +206,6 @@ export interface Lesson {
   edgeCases: Arg[][];
   /** One to three follow-up questions an interviewer might ask. */
   followUps?: FollowUp[];
+  /** The key line to write after the aha. Required. */
+  recall?: Recall;
 }

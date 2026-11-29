@@ -142,6 +142,14 @@ export const DraftSchema = z.object({
     answer: text.describe("What changes in the approach, and its new cost."),
     concepts: z.array(z.enum(CONCEPTS.map((c) => c.id) as [ConceptId, ...ConceptId[]])),
   })).min(1).max(3).optional().describe("One to three follow-up questions."),
+  recall: z.object({
+    ask: text.describe("After the aha, ask the student to write the trick's key line, e.g. \"Now write it: the partner that x needs.\""),
+    prefix: text.describe("Shown before the input, e.g. \"need =\"."),
+    answer: text.describe("The expression, in Pillow's expression language, e.g. \"target - x\"."),
+    cases: z.array(z.record(z.string(), z.unknown())).min(2).describe("Variable bindings to grade on: plain JSON values."),
+    hint: text, why: text,
+    concepts: z.array(z.enum(CONCEPTS.map((c) => c.id) as [ConceptId, ...ConceptId[]])),
+  }).optional().describe("Required: the key line to write after the aha."),
 });
 
 const Field = z.object({

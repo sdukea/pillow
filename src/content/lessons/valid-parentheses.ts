@@ -220,6 +220,15 @@ export const validParentheses: Lesson = {
     describe: "n brackets nested as deeply as they go, like `((()))`",
   },
 
+  recall: {
+    ask: "Now write it: a closer ch arrives. Which opener must be on top of the stack?",
+    prefix: "stack[-1] must be",
+    answer: "pairs[ch]",
+    cases: [{"pairs": {")": "(", "]": "[", "}": "{"}, "ch": ")"}, {"pairs": {")": "(", "]": "[", "}": "{"}, "ch": "]"}, {"pairs": {")": "(", "]": "[", "}": "{"}, "ch": "}"}],
+    hint: "pairs maps each closer to its opener.",
+    why: "The newest open bracket must be ch’s own opener, and pairs[ch] gives exactly that.",
+    concepts: ["matching"],
+  },
   followUps: [
     { ask: "What if there’s only one kind of bracket?", answer: "A counter replaces the stack: +1 for “(”, −1 for “)”. It must never go below 0, and must end at 0. O(1) memory.", concepts: ["matching"] },
     { ask: "What’s the fewest brackets to remove to make it valid?", answer: "Run the same stack, but count what can’t match: closers that arrive with an empty stack, plus openers left at the end.", concepts: ["stack", "matching"] },

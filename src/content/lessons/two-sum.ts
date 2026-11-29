@@ -212,6 +212,15 @@ export const twoSum: Lesson = {
     describe: "n numbers where the only pair that works is the last two",
   },
 
+  recall: {
+    ask: "Now write it: the partner that x needs.",
+    prefix: "need =",
+    answer: "target - x",
+    cases: [{"target": 9, "x": 2}, {"target": 10, "x": 3}, {"target": 0, "x": -4}],
+    hint: "x and its partner must add up to target.",
+    why: "x + need has to equal target, so need = target − x. That’s the one value worth looking up.",
+    concepts: ["complement"],
+  },
   followUps: [
     { ask: "What if the array were sorted?", answer: "Use two pointers from both ends: too small a sum moves the left one right, too big moves the right one left. O(n) time and O(1) memory.", concepts: ["two-pointers", "sorted-order"] },
     { ask: "What if you had to return every pair, not just one?", answer: "Map each value to a list of its indices, and report a pair for every earlier index of the complement. The output alone can be O(n²) pairs.", concepts: ["hash-map"] },

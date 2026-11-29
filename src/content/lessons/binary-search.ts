@@ -213,6 +213,15 @@ export const binarySearch: Lesson = {
     describe: "n sorted numbers and a target that isn’t there",
   },
 
+  recall: {
+    ask: "Now write it: nums[mid] is smaller than the target. Where does the search continue?",
+    prefix: "lo =",
+    answer: "mid + 1",
+    cases: [{"mid": 5, "lo": 0, "hi": 11}, {"mid": 0, "lo": 0, "hi": 1}, {"mid": 9, "lo": 6, "hi": 11}],
+    hint: "Everything up to mid is ruled out, mid included.",
+    why: "nums[mid] and everything before it are too small, so the next candidate is just after mid: lo = mid + 1.",
+    concepts: ["binary-search", "invariant"],
+  },
   followUps: [
     { ask: "What if the target can appear more than once, and you need the first one?", answer: "When nums[mid] equals the target, remember mid and keep searching to the left (hi = mid − 1). Still O(log n).", concepts: ["binary-search", "invariant"] },
     { ask: "What if the sorted list had been rotated, like [4, 5, 6, 1, 2, 3]?", answer: "One side of mid is always in order. Check whether the target lies in that side; if not, it’s in the other. Still O(log n).", concepts: ["binary-search", "sorted-order"] },

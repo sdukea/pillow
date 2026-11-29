@@ -3,6 +3,7 @@
 // claims matches what was measured.
 
 import { classify, type GrowthClass } from "../../engine/analysis/growth";
+import { gradeRecall } from "../slides/recall";
 import { conceptById } from "../knowledge/concepts";
 import { misconceptionById } from "../knowledge/misconceptions";
 import type { Problem } from "./problems";
@@ -60,6 +61,16 @@ export function validateLesson(problem: Problem, measured: Measured): string[] {
     if (!q.concepts.length) out.push(`${where}: name the concepts it tests`);
     for (const k of q.concepts) if (!conceptById.has(k)) out.push(`${where}: unknown concept "${k}"`);
     if (POINTER_ONLY.test(q.ask)) out.push(`${where}: ask what it means, not where a pointer moves ("${q.ask}")`);
+  }
+
+  // Recall, not recognition: the key line to write after the aha, graded by evaluation.
+  const rc = lesson.recall;
+  if (!rc) out.push("give a key line to write after the aha (recall)");
+  else {
+    if (!rc.cases.length) out.push("recall: give cases to grade on");
+    if (!rc.hint.trim() || !rc.why.trim()) out.push("recall: needs a hint and a why");
+    for (const k of rc.concepts) if (!conceptById.has(k)) out.push(`recall: unknown concept "${k}"`);
+    if (!gradeRecall(rc, rc.answer).ok) out.push(`recall: its own answer "${rc.answer}" doesn't evaluate on every case`);
   }
 
   // Why it's right, and what comes next in an interview.

@@ -215,6 +215,15 @@ export const reverseLinkedList: Lesson = {
     describe: "a linked list of n nodes",
   },
 
+  recall: {
+    ask: "Now write it: after saving nxt, where should cur.next point?",
+    prefix: "cur.next =",
+    answer: "prev",
+    cases: [{"prev": 1, "cur": 2, "nxt": 3}, {"prev": 7, "cur": 8, "nxt": 9}, {"prev": 0, "cur": 5, "nxt": 6}],
+    hint: "Turning the list around means each node points back.",
+    why: "Each node points to the one before it: cur.next = prev. nxt was saved first, so the rest of the list is still reachable.",
+    concepts: ["pointer-rewiring"],
+  },
   followUps: [
     { ask: "Can you reverse it recursively?", answer: "Reverse the rest first, then point head.next back at head and set head.next to None. Still O(n) time, but O(n) memory for the call stack.", concepts: ["recursion", "pointer-rewiring"] },
     { ask: "What if only positions left to right should be reversed?", answer: "Walk to the node before left, reverse that stretch in place the same way, then reconnect both ends.", concepts: ["pointer-rewiring"] },

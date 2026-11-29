@@ -88,6 +88,7 @@ export interface Draft {
   /** Each a JSON array with one value per input field. */
   edgeCases: string[];
   followUps?: Lesson["followUps"];
+  recall?: Lesson["recall"];
 }
 
 export interface LibraryEntry {
@@ -169,6 +170,7 @@ export function toProblem(brief: Brief, draft: Draft, growthInputs: Record<strin
     },
     edgeCases: draft.edgeCases.map((json) => parseValues(brief.inputs, json)),
     followUps: draft.followUps,
+    recall: draft.recall,
   };
   return {
     slug: brief.slug,

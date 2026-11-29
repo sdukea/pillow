@@ -4,6 +4,7 @@ import type { Problem } from "../content/problems";
 import { type ConceptId } from "../knowledge/concepts";
 import { record } from "../knowledge/evidence";
 import { misconceptionById } from "../knowledge/misconceptions";
+import { complexityFor } from "../knowledge/questions";
 import { shuffledIndices } from "../learn/Learn";
 import { inputPicture } from "../learn/pace";
 import { growthOf, preparedFor, sourceOf } from "../lib/data";
@@ -103,7 +104,9 @@ function SlideBody({ slide, problem, onOpen }: { slide: Slide; problem: Problem;
       const al = lesson.approaches[a.id];
       return (
         <RunPlayer
-          prepared={preparedFor(problem, a)} legend={al.legend} cost={costOf(al.complexity)} predict={al.predict} seed={`${problem.slug}:${a.id}`}
+          prepared={preparedFor(problem, a)} legend={al.legend}
+          // The slow way's cost is the answer to the next slide's question: it's shown there, after the answer.
+          cost={slide.kind === "fast" ? costOf(al.complexity) : undefined} predict={al.predict} seed={`${problem.slug}:${a.id}`}
           onDone={exposure(a.id)}
           onAnswer={(correct, ms) => record({ task: "predict", problem: problem.slug, approach: a.id, concepts: al.predict!.concepts, correct, ms, detail: al.predict!.ask.replace(/[.?]$/, "") })}
         />
@@ -122,24 +125,51 @@ export function costOf(c: { time: string; space: string; timeLabel?: string; spa
   return `${c.timeLabel ?? `O(${c.time})`} time · ${c.spaceLabel ?? `O(${c.space})`} extra space`;
 }
 
-/** The slow way's work, as bars that grow faster than the input. */
+/** How the slow way grows: asked first, then shown as measured bars, with the reason and the Big-O. */
 function Waste({ problem }: { problem: Problem }) {
   const growth = growthOf(problem);
   const slow = problem.approaches[0];
+  const al = problem.lesson!.approaches[slow.id];
+  const q = useMemo(() => complexityFor(problem, slow.id), [problem, slow.id]);
+  const order = useMemo(() => (q ? shuffledIndices(q.choices.length, `${problem.slug}:grow`) : []), [q, problem.slug]);
+  const [picked, setPicked] = useState<number | null>(q ? null : -1);
+  const shown = useRef(Date.now());
   if (!growth) return null;
+  const answered = picked !== null;
   const steps = growth.approaches[slow.id].steps;
   const max = Math.max(...steps);
+  const right = q && picked !== null && picked >= 0 ? q.choices[picked].correct : undefined;
+  const truth = q?.choices.find((c) => c.correct)?.label;
+  const pick = (i: number) => {
+    setPicked(i);
+    record({ task: "complexity", problem: problem.slug, approach: slow.id, concepts: ["complexity"], correct: !!q!.choices[i].correct, ms: Date.now() - shown.current, detail: q!.detail });
+  };
+  if (!answered && q) {
+    return (
+      <div className="ss-aha">
+        <p className="run-ask-q">{q.prompt}</p>
+        <div className="ss-options">{order.map((i) => <button key={i} type="button" className="choice" onClick={() => pick(i)}>{q.choices[i].label}</button>)}</div>
+      </div>
+    );
+  }
   return (
-    <figure className="ss-bars" aria-label="Steps the obvious way takes as the input grows">
-      {growth.sizes.map((n, i) => (
-        <div key={n} className="ss-bar-row">
-          <span className="ss-bar-n">{n} items</span>
-          <span className="ss-bar-track"><span className="ss-bar slow" style={{ width: `${Math.max(2, (steps[i] / max) * 100)}%` }} /></span>
-          <span className="ss-bar-v">{steps[i].toLocaleString()}</span>
-        </div>
-      ))}
-      <figcaption>Steps, measured by running it. Double the input, and look what happens to the work.</figcaption>
-    </figure>
+    <div className="ss-waste">
+      {right !== undefined && (
+        <p className={`ss-reply ${right ? "right" : "wrong"}`}>
+          <strong>{right ? "Right." : "Not quite."}</strong> {truth} → <code>{al.complexity.timeLabel ?? `O(${al.complexity.time})`}</code> time. {al.complexity.timeWhy.replace(/\*\*/g, "")}
+        </p>
+      )}
+      <figure className="ss-bars" aria-label="Steps the obvious way takes as the input grows">
+        {growth.sizes.map((n, i) => (
+          <div key={n} className="ss-bar-row">
+            <span className="ss-bar-n">{n} items</span>
+            <span className="ss-bar-track"><span className="ss-bar slow" style={{ width: `${Math.max(2, (steps[i] / max) * 100)}%` }} /></span>
+            <span className="ss-bar-v">{steps[i].toLocaleString()}</span>
+          </div>
+        ))}
+        <figcaption>Steps, measured by running it.</figcaption>
+      </figure>
+    </div>
   );
 }
 

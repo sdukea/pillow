@@ -10,8 +10,8 @@ import { predictionMoment } from "./predict";
 interface Props {
   prepared: Prepared;
   legend: { name: string; means: string }[];
-  /** Big-O, always in words interviewers use, e.g. "O(n²) time · O(1) extra space". */
-  cost: string;
+  /** Big-O in interview words, e.g. "O(n²) time · O(1) extra space". Left out where it would answer a question still to come. */
+  cost?: string;
   /** The question this run stops to ask (PILLOW_BRIEF 1.3–1.4). */
   predict?: Prediction;
   seed: string;
@@ -58,7 +58,7 @@ export function RunPlayer({ prepared, legend, cost, predict, seed, onAnswer, onD
 
   return (
     <div className="run-slide">
-      <p className="run-cost">{cost}</p>
+      {cost && <p className="run-cost">{cost}</p>}
       {legend.length > 0 && (
         <p className="run-legend">{legend.slice(0, 3).map((l) => <span key={l.name}><code>{l.name}</code> {l.means}</span>)}</p>
       )}

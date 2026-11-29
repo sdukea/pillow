@@ -44,13 +44,25 @@ describe("the student model", () => {
     expect(state([ev({ correct: true, at: 1, hinted: true }), ev({ task: "complexity", correct: true, at: 9 * HOUR })]).state).toBe("learning");
   });
   it("doesn't count answers given moments apart in one sitting: it needs retention or transfer", () => {
-    const sameSitting = [ev({ correct: true, at: 0 }), ev({ task: "complexity", correct: true, at: 60_000 })];
+    // hash-map is taught in code by Two Sum, so working code is part of the evidence here.
+    const sameSitting = [ev({ correct: true, at: 0 }), ev({ task: "complexity", correct: true, at: 60_000 }), ev({ task: "implement", correct: true, at: 90_000 })];
     expect(state(sameSitting).state).toBe("learning");
     expect(state(sameSitting).why).toMatch(/later session|another problem/);
     // Retention: right again in a later session.
     expect(state([...sameSitting, ev({ task: "recall", correct: true, at: 9 * HOUR })], 9 * HOUR).state).toBe("understood");
     // Transfer: right in a different problem.
     expect(state([...sameSitting, ev({ problem: "valid-parentheses", correct: true, at: 120_000 })], 120_000).state).toBe("understood");
+  });
+  it("a concept a lesson teaches in code isn't understood until working code is written for it", () => {
+    const answered = [ev({ correct: true, at: 0 }), ev({ task: "recall", correct: true, at: 9 * HOUR })];
+    expect(state(answered, 9 * HOUR).state).toBe("learning");
+    expect(state(answered, 9 * HOUR).why).toContain("Now write it once");
+    expect(state([...answered, ev({ task: "implement", correct: true, at: 9 * HOUR + 1 })], 9 * HOUR + 2).state).toBe("understood");
+    // A hinted solution, or skipping the writing, doesn't count.
+    expect(state([...answered, ev({ task: "implement", correct: true, hinted: true, at: 9 * HOUR + 1 })], 9 * HOUR + 2).state).toBe("learning");
+    expect(state([...answered, ev({ task: "implement", correct: undefined, at: 9 * HOUR + 1 })], 9 * HOUR + 2).state).toBe("learning");
+    // A concept no lesson teaches in code doesn't need it.
+    expect(assess([ev({ concepts: ["trie"], correct: true, at: 0 }), ev({ concepts: ["trie"], task: "recall", correct: true, at: 9 * HOUR })], 9 * HOUR).get("trie")!.state).toBe("understood");
   });
   it("one slip keeps a concept at learning, and says so kindly", () => {
     const s = state([ev({ correct: true, at: 1 }), ev({ task: "complexity", correct: true, at: 9 * HOUR }), ev({ task: "recall", correct: false, at: 10 * HOUR, detail: "picked the wrong trick" })]);
@@ -71,7 +83,7 @@ describe("the student model", () => {
     expect(s.state).toBe("shaky");
   });
   it("schedules reviews with FSRS: due when recall falls to 90%, further out after each success", () => {
-    const log = [ev({ correct: true, at: 0 }), ev({ task: "complexity", correct: true, at: 9 * HOUR })];
+    const log = [ev({ correct: true, at: 0 }), ev({ task: "complexity", correct: true, at: 9 * HOUR }), ev({ task: "implement", correct: true, at: 1 })];
     const first = state(log, 9 * HOUR);
     expect(first.state).toBe("understood");
     expect(first.recall).toBe(1);
@@ -173,7 +185,7 @@ describe("recommendations", () => {
     expect(recs[0].problem.slug).toBe("valid-parentheses");
   });
   it("brings back an understood concept when its review is due", () => {
-    const log = [ev({ concepts: ["stack"], problem: "valid-parentheses", correct: true, at: 0 }), ev({ task: "recall", concepts: ["stack"], problem: "valid-parentheses", correct: true, at: 9 * HOUR })];
+    const log = [ev({ concepts: ["stack"], problem: "valid-parentheses", correct: true, at: 0 }), ev({ task: "implement", concepts: ["stack"], problem: "valid-parentheses", correct: true, at: 1 }), ev({ task: "recall", concepts: ["stack"], problem: "valid-parentheses", correct: true, at: 9 * HOUR })];
     const recs = recommend(PROBLEMS, assess(log, 5 * DAY));
     expect(recs.some((r) => r.kind === "review" && r.concept === "stack")).toBe(true);
   });

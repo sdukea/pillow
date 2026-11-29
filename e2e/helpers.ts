@@ -13,6 +13,14 @@ export async function toSlide(page: Page, n: number) {
     const choice = page.locator(".ss-options .choice").first();
     const cont = page.getByRole("button", { name: "Continue", exact: true }); // not the disabled "Answer First"
     const recallShow = page.getByRole("button", { name: "Show the answer" });
+    const showSolution = page.getByRole("button", { name: "Show a solution" });
+    if (await page.locator(".ss-editor").isVisible() && !(await page.locator(".ss-verdict.right, .ss-verdict.wrong").isVisible())) {
+      // Your turn: fill in the reference solution and run it (the slide unlocks once every case passes).
+      await showSolution.click();
+      await page.getByRole("button", { name: "Run", exact: true }).click();
+      await page.locator(".ss-verdict.right, .ss-verdict.wrong").waitFor({ timeout: 60_000 });
+      continue;
+    }
     const keyline = page.locator(".ss-keyline-input");
     if (await recallShow.isVisible()) { await recallShow.click(); continue; }
     if (await keyline.isVisible()) { await keyline.fill("0"); await page.getByRole("button", { name: "Check" }).click(); continue; }

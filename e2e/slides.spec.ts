@@ -236,3 +236,42 @@ test("the map leads with interview readiness: patterns you can solve, your week,
   await first.click();
   await expect(page.locator(".concept")).toBeVisible(); // its reference card opens
 });
+
+test("the editor keeps up with fast typing: Enter, indentation and all", async ({ page }) => {
+  await page.goto("p/two-sum");
+  await toSlide(page, 7);
+  const editor = page.getByLabel("Your solution, in Python");
+  await editor.fill("");
+  await editor.focus();
+  // Typed with no delay, as a fast typist would; Enter auto-indents, so no leading spaces are typed.
+  await page.keyboard.type("def two_sum(nums, target):\nseen = {}\nfor i, x in enumerate(nums):\nif target - x in seen:\nreturn [seen[target - x], i]\n", { delay: 0 });
+  await page.keyboard.press("Shift+Tab");
+  await page.keyboard.type("seen[x] = i", { delay: 0 });
+  await expect(editor).toHaveValue("def two_sum(nums, target):\n    seen = {}\n    for i, x in enumerate(nums):\n        if target - x in seen:\n            return [seen[target - x], i]\n        seen[x] = i");
+});
+
+test("Your turn can't be skipped: Run is the main action, and not writing it opens the ordering version instead", async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.goto("p/binary-search");
+  await toSlide(page, 7);
+  await expect(page.locator(".ss-nav .btn-filled")).toBeDisabled();
+  await page.getByRole("button", { name: "Not ready to write it? Put the lines in order" }).click();
+  const skip = (await evidence(page)).at(-1);
+  expect(skip).toMatchObject({ task: "implement" });
+  expect(skip!.correct).toBeUndefined(); // recorded, but not counted as a wrong answer
+  // Put the lines in order, using the reference to know the right order.
+  const pool = page.locator(".parsons-pool .parsons-line");
+  const source = ["def search(nums, target):", "lo, hi = 0, len(nums) - 1", "while lo <= hi:", "mid = (lo + hi) // 2", "if nums[mid] == target:", "return mid", "if nums[mid] < target:", "lo = mid + 1", "else:", "hi = mid - 1", "return -1"];
+  for (const line of source) await pool.filter({ hasText: new RegExp(`^${line.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`) }).first().click();
+  await expect(page.locator(".ss-verdict.right")).toContainText("That’s the solution, line by line");
+  await expect(page.locator(".ss-nav .btn-filled")).toHaveText("Next");
+});
+
+test("a failing solution names the likely bug", async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.goto("p/two-sum");
+  await toSlide(page, 7);
+  await page.getByLabel("Your solution, in Python").fill("def two_sum(nums, target):\n    seen = {}\n    for i, x in enumerate(nums):\n        seen[x] = i\n        if target - x in seen:\n            return [seen[target - x], i]\n    return []\n");
+  await page.getByRole("button", { name: "Run", exact: true }).click();
+  await expect(page.locator(".ss-diagnosis")).toContainText("so it found itself", { timeout: 60_000 });
+});

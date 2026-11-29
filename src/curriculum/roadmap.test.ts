@@ -12,6 +12,7 @@ function understand(concepts: string[]): Evidence[] {
   return concepts.flatMap((c) => [
     ev({ at: 0, task: "predict", problem: "a", concepts: [c as never], correct: true }),
     ev({ at: 2 * DAY, task: "recall", problem: "b", concepts: [c as never], correct: true }),
+    ev({ at: 2 * DAY + 1, task: "implement", problem: "b", concepts: [c as never], correct: true }), // some are taught in code
   ]);
 }
 

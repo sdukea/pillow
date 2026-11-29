@@ -17,6 +17,7 @@ import { recordSlide } from "../stats/activity";
 import { FitBox } from "./FitBox";
 import { gradeRecall } from "./recall";
 import { diagnose } from "./diagnose";
+import { Parsons } from "./Parsons";
 import { RunPlayer } from "./RunPlayer";
 import { type Ask, buildSlides, buildsOn, type Slide, taughtBy } from "./slides";
 import { displayName } from "../knowledge/concepts";
@@ -104,7 +105,7 @@ function hasQuestion(problem: Problem, kind: Slide["kind"]): boolean {
   if (kind === "slow") return !!lesson.approaches[problem.approaches[0].id].predict;
   if (kind === "fast") return !!lesson.approaches[problem.approaches.at(-1)!.id].predict;
   if (kind === "waste") return !!complexityFor(problem, problem.approaches[0].id);
-  return kind === "aha";
+  return kind === "aha" || kind === "try";
 }
 
 function SlideBody({ slide, problem, onOpen, onAnswered }: { slide: Slide; problem: Problem; onOpen?: (slug: string) => void; onAnswered: () => void }) {
@@ -141,7 +142,7 @@ function SlideBody({ slide, problem, onOpen, onAnswered }: { slide: Slide; probl
     case "waste": return <Waste problem={problem} onAnswered={onAnswered} />;
     case "aha": return <Aha problem={problem} onAnswered={onAnswered} />;
     case "compare": return <Compare problem={problem} />;
-    case "try": return <Try problem={problem} />;
+    case "try": return <Try problem={problem} onAnswered={onAnswered} />;
     case "keep": return <Keep problem={problem} onOpen={onOpen} />;
   }
 }
@@ -329,7 +330,7 @@ function Compare({ problem }: { problem: Problem }) {
 const run: Runner = (request) => traceLive(request);
 
 /** Write it yourself, on the slide: run it against the reference, then check how it grows. */
-function Try({ problem }: { problem: Problem }) {
+function Try({ problem, onAnswered }: { problem: Problem; onAnswered: () => void }) {
   const checkable = useMemo(() => checkableOf(problem), [problem]);
   const fast = problem.approaches.at(-1)!;
   const key = `pillow.code.${problem.slug}`;
@@ -337,6 +338,7 @@ function Try({ problem }: { problem: Problem }) {
   const [verdict, setVerdict] = useState<{ text: string; good?: boolean; why?: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const [peeked, setPeeked] = useState(false);
+  const [ordering, setOrdering] = useState(false);
   const recorded = useRef(false);
   useEffect(() => { try { localStorage.setItem(key, code); } catch { /* drafts are a convenience */ } }, [code, key]);
 
@@ -352,6 +354,7 @@ function Try({ problem }: { problem: Problem }) {
         const why = f.error ? null : diagnose(problem.lesson!.diagnoses, checkable.params, f.args, f.got, f.expected);
         setVerdict({ text: f.error ? `${f.error.line ? `Line ${f.error.line}: ` : ""}${f.error.type}: ${f.error.message}` : `${results.length - failing.length} of ${results.length} pass. On ${f.label}, expected ${JSON.stringify(f.expected)}, got ${JSON.stringify(f.got)}.`, good: false, why: why ?? undefined });
       } else {
+        onAnswered(); // every case passes: the slide is done, fast or not
         const growth = await measureGrowth(checkable, code, run);
         const efficient = !!growth && asGoodAs(growth.cls, growth.target);
         setVerdict(efficient
@@ -368,11 +371,27 @@ function Try({ problem }: { problem: Problem }) {
     setBusy(false);
   };
 
+  if (ordering) {
+    return (
+      <div className="ss-try">
+        <Parsons source={sourceOf(fast)} seed={problem.slug} onSolved={() => {
+          onAnswered();
+          record({ task: "reconstruct", problem: problem.slug, approach: fast.id, concepts: problem.lesson!.approaches[fast.id].concepts as ConceptId[], correct: true, detail: "put the solution’s lines in order" });
+        }} />
+        <button type="button" className="link ss-switch" onClick={() => setOrdering(false)}>Write it instead</button>
+      </div>
+    );
+  }
   return (
     <div className="ss-try">
       <div className="ss-editor"><Editor value={code} onChange={setCode} onRun={check} /></div>
       <div className="ss-try-row">
         <button type="button" className="btn-filled" onClick={check} disabled={busy}>{busy ? "Running…" : "Run"}</button>
+        <button type="button" className="link" onClick={() => {
+          setOrdering(true);
+          // Skipping the writing is recorded, ungraded: it isn't a wrong answer, but it isn't code either.
+          record({ task: "implement", problem: problem.slug, approach: fast.id, concepts: problem.lesson!.approaches[fast.id].concepts as ConceptId[], detail: "chose to order the lines instead of writing them" });
+        }}>Not ready to write it? Put the lines in order</button>
         <button type="button" className="link" onClick={() => { setPeeked(true); setCode(sourceOf(fast)); }}>Show a solution</button>
       </div>
       {verdict?.why && <p className="ss-diagnosis" role="status"><strong>Likely bug:</strong> {verdict.why}</p>}

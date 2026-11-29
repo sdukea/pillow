@@ -7,7 +7,8 @@
 //   learning    has answered, but not consistently right yet
 //   shaky       needs work: the latest answer showed a named misconception, or two of the last
 //               three answers were wrong (one slip alone keeps it at learning)
-//   understood  at least two right answers without hints, from different tasks or problems, the
+//   understood  (for a concept a lesson teaches in code: only once working code was written for it)
+//               at least two right answers without hints, from different tasks or problems, the
 //               most recent one right, AND either retention (right in two sessions at least 8 hours
 //               apart) or transfer (right in two different problems). Answering correctly seconds
 //               after being shown something is short-term memory, not understanding.
@@ -19,6 +20,7 @@ import { CONCEPTS, type ConceptId } from "./concepts";
 import { type Evidence, inAProblem } from "./evidence";
 import { type Misconception, misconceptionById } from "./misconceptions";
 import { dueAt, type Memory, type Rating, recallNow, review } from "./fsrs";
+import { conceptNeedsCode } from "./codeConcepts";
 
 export type State = "unseen" | "seen" | "learning" | "shaky" | "understood";
 
@@ -79,7 +81,9 @@ function judge(id: ConceptId, events: Evidence[], now: number): ConceptState {
   const problems = new Set(clean.filter(inAProblem).map((e) => e.problem));
   const span = clean.length ? clean[0].at - clean[clean.length - 1].at : 0;
   const lasting = problems.size >= 2 || span >= SESSION_GAP;
-  if (clean.length >= 2 && sources.size >= 2 && lasting) {
+  // A concept a lesson teaches in code isn't understood until working code has been written for it.
+  const wroteIt = !conceptNeedsCode(id) || clean.some((e) => e.task === "implement");
+  if (clean.length >= 2 && sources.size >= 2 && lasting && wroteIt) {
     const reviewAt = dueAt(memory!);
     const due = now >= reviewAt;
     return {
@@ -88,6 +92,10 @@ function judge(id: ConceptId, events: Evidence[], now: number): ConceptState {
     };
   }
   const need = Math.max(0, 2 - clean.length);
+  if (!need && sources.size >= 2 && lasting && !wroteIt) {
+    const reviewAt = memory && dueAt(memory);
+    return { ...base, state: "learning", reviewAt, due: !!reviewAt && now >= reviewAt, why: "You know it. Now write it once: a lesson’s Your turn slide, fast enough, without peeking." };
+  }
   const reviewAt = memory && dueAt(memory);
   return {
     ...base, state: "learning", reviewAt, due: !!reviewAt && now >= reviewAt,

@@ -2,6 +2,7 @@
 // so it refers to solution files by name rather than importing their text.
 // Every entry carries a full lesson: a first approach, a better one, and the comparison.
 
+import { registerCodeConcepts } from "../knowledge/codeConcepts";
 import type { VizSpec } from "../../engine/interpreter/spec";
 import * as specs from "../../engine/interpreter/fixtures/specs";
 import type { Arg } from "../../engine/tracer/types";
@@ -169,6 +170,9 @@ const HANDWRITTEN: Problem[] = [
 
 /** Hand-written lessons, then lessons drafted with AI and promoted after review (src/content/library). */
 export const PROBLEMS: Problem[] = [...HANDWRITTEN, ...LIBRARY];
+
+// What each built lesson's fast approach teaches needs written code to count as understood.
+registerCodeConcepts(PROBLEMS.flatMap((p) => (p.lesson ? p.lesson.approaches[p.approaches.at(-1)!.id].concepts : [])));
 
 export const traceFile = (problem: Problem, approach: Approach) => `${problem.slug}--${approach.id}.json`;
 export const growthFile = (problem: Problem) => `${problem.slug}--growth.json`;

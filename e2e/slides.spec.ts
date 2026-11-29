@@ -53,6 +53,9 @@ test("the aha slide asks before it tells: a wrong answer explains itself, names 
 test("a run plays on its slide, steps on request, and counts as watched, never as understood @phone", async ({ page }) => {
   await page.goto("p/binary-search");
   await toSlide(page, 2);
+  // Its question comes first (how many numbers it will check); answer it, then step through.
+  await page.locator(".run-ask .choice").first().click({ timeout: 30_000 });
+  await page.getByRole("button", { name: "Continue" }).click();
   await page.getByRole("button", { name: "Pause" }).click();
   const count = page.locator(".step-count");
   const before = await count.innerText();
@@ -62,7 +65,7 @@ test("a run plays on its slide, steps on request, and counts as watched, never a
   await expect(page.getByRole("button", { name: "Replay" })).toBeVisible({ timeout: 30_000 });
   const log = await evidence(page);
   expect(log.some((e) => e.task === "exposure")).toBe(true);
-  expect(log.some((e) => e.correct === true)).toBe(false);
+  expect(log.filter((e) => e.task === "exposure").every((e) => e.correct === undefined)).toBe(true);
 });
 
 test("write it yourself on a slide: a wrong solution shows the failing case; a right one is checked for speed @phone", async ({ page }) => {
@@ -111,4 +114,60 @@ test("the hidden stats page measures understanding, drop-off and guessing, from 
   await expect(page.getByText(/of 1 visits reached the last slide/)).toBeVisible();
   await expect(page.getByRole("row", { name: /^aha/ })).toContainText("1");
   await expect(page.locator(".stats-big")).toContainText("of 1");
+});
+
+test("a run stops at a question about meaning; a wrong answer waits on its explanation until Continue @phone", async ({ page }) => {
+  await page.goto("p/two-sum");
+  await toSlide(page, 5);
+  await expect(page.locator(".run-ask-q")).toHaveText("8 is next. What does it look up, and is it there?", { timeout: 30_000 });
+  await expect(page.getByRole("button", { name: "Step forward" })).toHaveCount(0); // can't step past it
+  await page.getByRole("button", { name: "It looks up 1. Yes: 1 is in the map" }).click();
+  await expect(page.locator(".run-why")).toContainText("Not quite. 8 needs a partner of 9 − 8 = 1");
+  await page.waitForTimeout(1500);
+  await expect(page.locator(".run-why")).toBeVisible(); // still waiting: it doesn't flash past
+  const log = await evidence(page);
+  expect(log.at(-1)).toMatchObject({ task: "predict", correct: false, concepts: ["complement", "hash-lookup"] });
+  await page.getByRole("button", { name: "Continue" }).click();
+  await expect(page.locator(".run-say")).toBeVisible();
+  await expect(page.locator(".run-cost")).toHaveText("O(n) time · O(n) extra space");
+});
+
+test("growth is asked before it's shown, and the answer comes in Big-O", async ({ page }) => {
+  await page.goto("p/two-sum");
+  await toSlide(page, 3);
+  await expect(page.locator(".ss-bar")).toHaveCount(0);
+  await page.getByRole("button", { name: /four times as many/i }).click();
+  await expect(page.locator(".ss-reply")).toContainText("→ O(n²) time");
+  await expect(page.locator(".ss-bar")).toHaveCount(5);
+  await toSlide(page, 2);
+  await expect(page.locator(".run-cost")).toHaveCount(0); // the slow run doesn't give the growth answer away
+});
+
+test("the slow run sums up its repeated passes, and can show every step", async ({ page }) => {
+  await page.goto("p/two-sum");
+  await toSlide(page, 2);
+  await page.getByRole("button", { name: /^15: every pair once/ }).click({ timeout: 30_000 });
+  await page.getByRole("button", { name: "Continue" }).click();
+  // Step by hand (at test speed a summary passes in a blink); a summary stays up while paused.
+  await page.getByRole("button", { name: "Pause" }).click();
+  for (let k = 0; k < 30 && !(await page.locator(".run-summary").isVisible()); k++) await page.getByRole("button", { name: "Step forward" }).click();
+  await expect(page.locator(".run-summary")).toHaveText("…3 more numbers try their partners too (24 steps)…");
+  await page.getByRole("button", { name: "Show every step" }).click();
+  await expect(page.locator(".run-summary")).toHaveCount(0);
+});
+
+test("a hash lookup is shown, not asserted: key, hash % size, bucket", async ({ page }) => {
+  await page.goto("p/two-sum");
+  await toSlide(page, 5);
+  await page.getByRole("button", { name: "How can a lookup take one step?" }).click();
+  await expect(page.getByLabel("How 11 finds its bucket")).toContainText("hash(11) % 8 = 3");
+  expect(await noScroll(page)).toBe(true);
+});
+
+test("the first slide says what it builds on without giving the trick away; the last recaps what it taught", async ({ page }) => {
+  await page.goto("p/two-sum");
+  await expect(page.locator(".ss-builds")).toHaveText(/^Builds on: /);
+  await expect(page.locator(".ss-builds")).not.toContainText("Look for what you need");
+  await toSlide(page, 8);
+  await expect(page.locator(".ss-learned")).toContainText("Look for what you need (complement)");
 });

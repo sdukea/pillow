@@ -68,6 +68,7 @@ export function Slideshow({ problem, onHome, onOpen }: Props) {
         {asked ? (
           <div className="ss-answer" role="status">
             <p className="ss-answer-q">{asked.q}</p>
+            {asked.visual?.kind === "hashing" && <HashFrames keyValue={asked.visual.key} />}
             <p className="ss-answer-a">{asked.a}</p>
             <button type="button" className="link" onClick={() => setAsked(null)}>Ask something else</button>
           </div>
@@ -118,6 +119,29 @@ function SlideBody({ slide, problem, onOpen }: { slide: Slide; problem: Problem;
     case "try": return <Try problem={problem} />;
     case "keep": return <Keep problem={problem} onOpen={onOpen} />;
   }
+}
+
+/**
+ * How a hash map finds a key in one step, in three frames: the key, its hash modulo the table size,
+ * and the bucket it lands in. Small integers hash to themselves in Python, so the numbers are exact;
+ * a letter's hash changes between runs, so it's shown as "some big number".
+ */
+function HashFrames({ keyValue }: { keyValue: number | string }) {
+  const SIZE = 8;
+  const numeric = typeof keyValue === "number";
+  const bucket = numeric ? ((keyValue % SIZE) + SIZE) % SIZE : [...String(keyValue)].reduce((h, c) => h + c.charCodeAt(0), 0) % SIZE;
+  const shown = numeric ? String(keyValue) : `'${keyValue}'`;
+  return (
+    <figure className="hash-frames" aria-label={`How ${shown} finds its bucket`}>
+      <div className="hf-frame"><span className="hf-label">1. The key</span><span className="hf-key">{shown}</span></div>
+      <span className="hf-arrow" aria-hidden="true">→</span>
+      <div className="hf-frame"><span className="hf-label">2. Its bucket number</span><code>hash({shown}) % {SIZE} = {bucket}</code>{!numeric && <span className="hf-note">hash() gives some big number</span>}</div>
+      <span className="hf-arrow" aria-hidden="true">→</span>
+      <div className="hf-frame"><span className="hf-label">3. Straight to bucket {bucket}</span>
+        <span className="hf-buckets">{Array.from({ length: SIZE }, (_, i) => <span key={i} className={i === bucket ? "on" : ""}>{i}</span>)}</span>
+      </div>
+    </figure>
+  );
 }
 
 /** Big-O the way interviewers say it: "O(n²) time · O(1) extra space". */

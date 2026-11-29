@@ -6,8 +6,8 @@ import { displayName, type ConceptId } from "../knowledge/concepts";
 
 export type SlideKind = "problem" | "slow" | "waste" | "aha" | "fast" | "compare" | "try" | "keep";
 
-/** A question a student can tap on a slide, and its answer. */
-export interface Ask { q: string; a: string }
+/** A question a student can tap on a slide, and its answer; some answers are shown as a picture. */
+export interface Ask { q: string; a: string; visual?: { kind: "hashing"; key: number | string } }
 
 export interface Slide {
   kind: SlideKind;
@@ -22,6 +22,18 @@ export interface Slide {
 const plain = (s: string) => s.replace(/\*\*([^*]+)\*\*/g, "$1");
 const ask = (q: string, a: string | undefined): Ask[] => (a && a.trim() ? [{ q, a: plain(a) }] : []);
 const join = (xs: string[]) => xs.map(plain).join(" ");
+
+/** A key from the problem's own example to hash: the first number, or the first letter. */
+function hashKey(problem: Problem): number | string {
+  for (const arg of problem.example) {
+    if (arg.kind !== "value") continue;
+    const v = arg.value;
+    if (Array.isArray(v) && typeof v[0] === "number") return v[0];
+    if (typeof v === "string" && v.length) return v[0];
+    if (typeof v === "number") return v;
+  }
+  return 7;
+}
 
 export function buildSlides(problem: Problem): Slide[] {
   const lesson = problem.lesson!;
@@ -65,7 +77,12 @@ export function buildSlides(problem: Problem): Slide[] {
     },
     {
       kind: "fast", eyebrow: fastConcept ? displayName(fastConcept) : "The fast way", title: fastA.name,
-      asks: [
+      // Where O(1) lookup first appears, show how it works instead of asking students to take it on faith.
+      asks: fast.concepts.includes("hash-lookup") ? [
+        ...ask("Why does it work?", fast.correctness?.whyCorrect),
+        { q: "How can a lookup take one step?", a: "The key is turned into a number (its hash), and the remainder after dividing by the table’s size picks a bucket. Looking a key up goes straight to its bucket: no scanning.", visual: { kind: "hashing" as const, key: hashKey(problem) } },
+        ...ask("What stays true the whole time?", fast.correctness?.invariant),
+      ] : [
         ...ask("Why does it work?", fast.correctness?.whyCorrect),
         ...ask("What stays true the whole time?", fast.correctness?.invariant),
         ...ask("What does it cost?", fast.complexity.timeWhy),

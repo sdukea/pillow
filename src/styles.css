@@ -1010,3 +1010,14 @@ svg .solid { fill: currentColor; stroke: none; }
 .ss-reply.right strong { color: var(--add); }
 .ss-reply.wrong strong { color: var(--chg); }
 .run-summary { color: var(--muted); font-style: italic; }
+/* Hashing in three frames */
+.hash-frames { display: flex; align-items: stretch; gap: 6px; flex-wrap: wrap; margin: 4px 0; }
+.hf-frame { display: grid; gap: 4px; align-content: start; padding: 8px 10px; border-radius: 12px; background: var(--surface-2); }
+.hf-label { font-size: 12px; font-weight: 700; color: var(--muted); }
+.hf-key { font-family: var(--mono); font-size: 20px; font-weight: 700; }
+.hf-frame code { font-family: var(--mono); font-size: 14px; }
+.hf-note { font-size: 12px; color: var(--muted); }
+.hf-arrow { align-self: center; color: var(--muted); }
+.hf-buckets { display: flex; gap: 3px; }
+.hf-buckets span { width: 20px; height: 22px; display: grid; place-items: center; border-radius: 5px; font-family: var(--mono); font-size: 11px; background: var(--surface); color: var(--muted); }
+.hf-buckets span.on { background: var(--accent-fill); color: #fff; font-weight: 700; }

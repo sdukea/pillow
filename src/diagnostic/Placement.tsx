@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { WEEKS } from "../curriculum/weeks";
 import { record } from "../knowledge/evidence";
 import { shuffledIndices } from "../learn/Learn";
@@ -13,6 +13,7 @@ interface Props { onRoadmap: () => void; onHome: () => void }
 export function Placement({ onRoadmap, onHome }: Props) {
   const [answers, setAnswers] = useState<Answer[]>([]);
   const [picked, setPicked] = useState<number | null>(null);
+  const shown = useRef(Date.now());
   const state = progress(answers);
   const q = state.next;
   const order = useMemo(() => (q ? shuffledIndices(q.choices.length, q.id) : []), [q]);
@@ -58,10 +59,10 @@ export function Placement({ onRoadmap, onHome }: Props) {
     if (answered) return;
     setPicked(i);
     if (order[i] === 0) {
-      record({ task: "diagnostic", problem: "diagnostic", concepts: q.concepts, correct: true, facet: q.facet, week: q.week, detail: `Placement check: ${q.choices[0].toLowerCase()}` });
+      record({ task: "diagnostic", problem: "diagnostic", concepts: q.concepts, correct: true, facet: q.facet, week: q.week, detail: `Placement check: ${q.choices[0].toLowerCase()}`, ms: Date.now() - shown.current });
     }
   };
-  const next = (outcome: Answer["outcome"]) => { setAnswers([...answers, { id: q.id, outcome }]); setPicked(null); };
+  const next = (outcome: Answer["outcome"]) => { setAnswers([...answers, { id: q.id, outcome }]); setPicked(null); shown.current = Date.now(); };
 
   return (
     <main className="placement">

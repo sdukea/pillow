@@ -987,3 +987,11 @@ svg .solid { fill: currentColor; stroke: none; }
   .ss-bar-row.big { grid-template-columns: 96px 1fr 64px; }
   .ss-chip { font-size: 14px; padding: 8px 12px; min-height: 38px; }
 }
+
+/* Hidden measures page */
+.stats-card { background: var(--surface); border-radius: 18px; padding: 18px 20px; display: grid; gap: 8px; }
+.stats-card h2 { font-size: 20px; font-weight: 700; }
+.stats-table { border-collapse: collapse; width: 100%; font-size: 15px; }
+.stats-table th, .stats-table td { text-align: left; padding: 8px 6px; border-top: 0.5px solid var(--hair); }
+.stats-table thead th { color: var(--muted); font-weight: 600; border-top: 0; }
+.stats-big { font-size: 28px; font-weight: 700; }

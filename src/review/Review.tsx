@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { PROBLEMS, type Problem } from "../content/problems";
 import { conceptById, type ConceptId, displayName } from "../knowledge/concepts";
 import { allEvidence, record, useEvidence } from "../knowledge/evidence";
@@ -31,6 +31,7 @@ export function Review({ onOpen, onConcept, onHome }: Props) {
   const [i, setI] = useState(0);
   const [picked, setPicked] = useState<number | null>(null);
   const [right, setRight] = useState(0);
+  const shown = useRef(Date.now());
   useEffect(() => { document.title = "Review · Pillow"; }, []);
   const states = useMemo(() => assess(log), [log]);
   const history = reviewHistory(log);
@@ -80,8 +81,8 @@ export function Review({ onOpen, onConcept, onHome }: Props) {
       <Question key={i} q={q} picked={picked} onPick={(n, correct) => {
         setPicked(n);
         if (correct) setRight((r) => r + 1);
-        record({ task: q.task, problem: q.problem, concepts: [q.concept], correct, detail: q.detail, review: true });
-      }} onNext={() => { setPicked(null); setI(i + 1); }} onOpen={onOpen} onConcept={onConcept} />
+        record({ task: q.task, problem: q.problem, concepts: [q.concept], correct, detail: q.detail, review: true, ms: Date.now() - shown.current });
+      }} onNext={() => { setPicked(null); setI(i + 1); shown.current = Date.now(); }} onOpen={onOpen} onConcept={onConcept} />
       <History history={history} />
     </main>
   );

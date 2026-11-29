@@ -15,6 +15,7 @@ const Explain = lazy(() => import("./explain/Explain").then((m) => ({ default: m
 // The roadmap carries the 205-problem curriculum: load it only when it's opened.
 const Roadmap = lazy(() => import("./roadmap/Roadmap").then((m) => ({ default: m.Roadmap })));
 const Interview = lazy(() => import("./interview/Interview").then((m) => ({ default: m.Interview })));
+const Stats = lazy(() => import("./stats/Stats").then((m) => ({ default: m.Stats })));
 const Review = lazy(() => import("./review/Review").then((m) => ({ default: m.Review })));
 // Development only: compiled out of production builds.
 const Lab = import.meta.env.DEV ? lazy(() => import("./lab/Lab").then((m) => ({ default: m.Lab }))) : null;
@@ -29,6 +30,7 @@ const Placement = lazy(() => import("./diagnostic/Placement").then((m) => ({ def
 //   /map                   your knowledge map, from the evidence of what you've answered
 //   /roadmap               the 16-week plan, and where you are in it
 //   /placement             a few questions to find your starting week
+//   /stats                 hidden: understanding rate, drop-off and guess rate, from this browser
 //   /review                today's reviews, scheduled by FSRS, and past reviews
 //   /interview             a mock interview on an unseen problem, and past reports
 export function App() {
@@ -79,6 +81,9 @@ function Screens() {
   }
   if (route.path === "/interview") {
     return <Suspense fallback={<main className="interview" aria-busy="true" />}><Interview onHome={home} onConcept={(id) => go(`/map?c=${id}`)} /></Suspense>;
+  }
+  if (route.path === "/stats") {
+    return <Stats onHome={home} />;
   }
   if (route.path === "/review") {
     return (

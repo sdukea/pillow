@@ -12,6 +12,7 @@ import { pythonReady, traceLive } from "../lib/live";
 import { asGoodAs, buildCases, checkableOf, checkSolution, measureGrowth, type Runner, starter } from "../solve/check";
 import { Editor } from "../solve/Solve";
 import { Canvas } from "../views/Canvas";
+import { recordSlide } from "../stats/activity";
 import { FitBox } from "./FitBox";
 import { RunPlayer } from "./RunPlayer";
 import { type Ask, buildSlides, type Slide } from "./slides";
@@ -30,6 +31,7 @@ export function Slideshow({ problem, onHome, onOpen }: Props) {
 
   useEffect(() => { document.title = `${problem.title} · Pillow`; }, [problem]);
   useEffect(() => { if (slide.kind === "keep") saveNote(problem); }, [slide.kind, problem]);
+  useEffect(() => { recordSlide({ problem: problem.slug, slide: slide.kind, index: at, of: slides.length }); }, [problem.slug, slide.kind, at, slides.length]);
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       const typing = (e.target as HTMLElement)?.closest?.("textarea, input");
@@ -133,6 +135,7 @@ function Aha({ problem }: { problem: Problem }) {
   const order = useMemo(() => shuffledIndices(step.choices.length, `${problem.slug}:aha`), [problem.slug, step.choices.length]);
   const [picked, setPicked] = useState<number | null>(null);
   const recorded = useRef(false);
+  const shown = useRef(Date.now());
   const pick = (i: number) => {
     if (picked !== null) return;
     setPicked(i);
@@ -140,7 +143,7 @@ function Aha({ problem }: { problem: Problem }) {
     if (!recorded.current) {
       recorded.current = true;
       const extra = c.misconception ? misconceptionById.get(c.misconception)?.concept : undefined;
-      record({ task: "reason", problem: problem.slug, concepts: [...new Set([...step.concepts, ...(extra ? [extra] : [])])], correct: !!c.correct, misconception: c.misconception, detail: step.ask.replace(/[.?]$/, "") });
+      record({ task: "reason", problem: problem.slug, concepts: [...new Set([...step.concepts, ...(extra ? [extra] : [])])], correct: !!c.correct, misconception: c.misconception, detail: step.ask.replace(/[.?]$/, ""), ms: Date.now() - shown.current });
     }
   };
   const chosen = picked !== null ? step.choices[picked] : null;

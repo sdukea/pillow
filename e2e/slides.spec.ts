@@ -98,3 +98,17 @@ test("arrow keys move between slides", async ({ page }) => {
   await page.keyboard.press("ArrowLeft");
   await expect(page.getByRole("list", { name: "Slide 1 of 8" })).toBeVisible();
 });
+
+test("the hidden stats page measures understanding, drop-off and guessing, from this browser only", async ({ page }) => {
+  await page.goto("p/two-sum");
+  await page.getByRole("button", { name: /^Slide 4:/ }).click();
+  await page.getByRole("button", { name: "Scan back through the numbers you’ve passed." }).click();
+  const log = await page.evaluate(() => JSON.parse(localStorage.getItem("pillow.evidence") ?? "[]"));
+  expect(typeof log.at(-1).ms).toBe("number");
+  await page.goto("stats");
+  await expect(page.getByRole("heading", { name: "Understanding rate" })).toBeVisible();
+  await expect(page.getByRole("row", { name: /Two Sum/ })).toContainText("0 of");
+  await expect(page.getByText(/of 1 visits reached the last slide/)).toBeVisible();
+  await expect(page.getByRole("row", { name: /^aha/ })).toContainText("1");
+  await expect(page.locator(".stats-big")).toContainText("of 1");
+});

@@ -31,6 +31,8 @@ export interface Evidence {
   /** For diagnostic answers: which dimension the question tested, and the week it placed. */
   facet?: "recognition" | "explanation";
   week?: number;
+  /** How long the answer took, from the question appearing (for the guess-rate measure). */
+  ms?: number;
   /** Answered in a scheduled review session. */
   review?: boolean;
   /** For interview evidence: which stage it came from. */

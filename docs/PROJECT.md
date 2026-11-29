@@ -175,6 +175,7 @@ model never depends on an AI judgement alone.
 | Simplify | **ADR 0020:** search-only Home with one menu; friendly name, then the DSA term; problems as an eight-slide show that never scrolls, with questions to tap on every slide | Done (2026-11-29) |
 | Brief: measure | **ADR 0021:** hidden `/stats` page: understanding rate, drop-off by slide, guess rate (answer timing recorded) | Done (2026-11-29) |
 | Brief: Phase 1 | **Stop giving away the answer; explain every mistake:** one question about meaning per run (pauses; a wrong answer waits on its explanation until Continue; checks reject pointer-only prompts; evidence tagged with the question's own concepts); growth asked before it's shown, answered in Big-O; Big-O cost on run slides (held back where it would answer a question); long slow runs sum up repeated passes; hashing shown in three frames; "Builds on" first, "You just learned" last | Done (2026-11-29) |
+| Brief: Phase 2 | **Make questions impossible to guess:** question slides can't be skipped (Next, dots and arrows stop until answered); balanced options (the checks fail if the right one is over 30% longer) and replies that correct without giving the answer; after the aha, write the key line yourself, graded by evaluation; the "Which trick?" drill over all 75 core problems, scheduled with reviews | Done (2026-11-29) |
 | P8 | Accounts and notifications | Planned: see `docs/IMPLEMENTATION_PLAN.md` (it supersedes M11–M13) |
 
 ## Key decisions (see `docs/adr/`)

@@ -32,12 +32,19 @@ export function recommend(problems: Problem[], states: Map<ConceptId, ConceptSta
   for (const s of shaky) {
     const p = s.evidence.find((e) => e.correct === false && taught.some((x) => x.slug === e.problem));
     const problem = p && taught.find((x) => x.slug === p.problem);
-    if (problem) out.push({ kind: "fix", problem, concept: s.id, reason: s.misconceptions.length ? s.why : `You missed ${name(s.id)} last time.` });
+    // Specific and kind (PILLOW_BRIEF 3.4): name the one idea, and how small the fix is.
+    const means = (conceptById.get(s.id)?.means ?? "").replace(/\.$/, "");
+    if (problem) out.push({
+      kind: "fix", problem, concept: s.id,
+      reason: s.misconceptions.length
+        ? `One idea to firm up: ${name(s.id)}. You seemed to think ${s.misconceptions[0].belief}. A 2-minute look at ${problem.title} sorts it.`
+        : `One idea to firm up: ${name(s.id)}, meaning ${means.charAt(0).toLowerCase()}${means.slice(1)}. A 2-minute look at ${problem.title}.`,
+    });
   }
   for (const s of states.values()) {
     if (s.state !== "understood" || !s.due) continue;
     const problem = taught.find((p) => conceptsOf(p).includes(s.id));
-    if (problem && !out.some((r) => r.problem.slug === problem.slug)) out.push({ kind: "review", problem, concept: s.id, reason: `Check you still remember ${name(s.id)}.` });
+    if (problem && !out.some((r) => r.problem.slug === problem.slug)) out.push({ kind: "review", problem, concept: s.id, reason: `Keep ${name(s.id)} fresh: a quick check before it fades.` });
   }
 
   const ready = (c: ConceptId) => (conceptById.get(c)?.requires ?? []).filter((r) => states.get(r as ConceptId)?.state !== "understood");

@@ -103,8 +103,9 @@ test("drag time to the end: the race finishes and keeps the note @phone", async 
   await expect(page.locator(".lane.done")).toHaveCount(2);
   await expect(page.locator(".lane.winner")).toHaveCount(1);
   await expect(page.getByRole("button", { name: "Saved to Notes" })).toBeVisible();
-  await page.goto("./");
-  await expect(page.locator(".note-title")).toContainText("Binary Search");
+  // Home is search only now (ADR 0020); the saved note shows up in reviews when it's due.
+  const notes = await page.evaluate(() => JSON.parse(localStorage.getItem("pillow.notes") ?? "[]").map((n: { slug: string }) => n.slug));
+  expect(notes).toContain("binary-search");
   expect(errors).toEqual([]);
 });
 
@@ -117,11 +118,13 @@ test("the size slider shows the gap grow, with real numbers", async ({ page }) =
   await expect(page.locator(".grow-ratio")).toHaveText("×32");
 });
 
-test("a problem that isn't ready yet says honestly that new problems need the server", async ({ page }) => {
+test("a problem that isn't ready yet says so: no false promise in search, and Explain needs the server", async ({ page }) => {
   await page.goto("./");
   await page.getByRole("combobox").fill("Merge Intervals");
+  await expect(page.getByText("No lesson for that yet.")).toBeVisible();
   await page.getByRole("combobox").press("Enter");
-  await expect(page).toHaveURL(/\/explain\?q=Merge%20Intervals/);
+  await expect(page).not.toHaveURL(/explain/); // nothing to open without a server
+  await page.goto("explain?q=Merge%20Intervals");
   await expect(page.getByText("Explaining new problems needs Pillow’s server", { exact: false })).toBeVisible();
   await page.getByRole("button", { name: "Choose a Ready Problem" }).click();
   await expect(page.getByRole("combobox")).toBeVisible();

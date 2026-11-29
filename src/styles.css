@@ -995,3 +995,13 @@ svg .solid { fill: currentColor; stroke: none; }
 .stats-table th, .stats-table td { text-align: left; padding: 8px 6px; border-top: 0.5px solid var(--hair); }
 .stats-table thead th { color: var(--muted); font-weight: 600; border-top: 0; }
 .stats-big { font-size: 28px; font-weight: 700; }
+/* Run questions and cost */
+.run-cost { font-family: var(--mono); font-size: 14px; font-weight: 600; color: var(--text); flex: none; }
+.run-ask { flex: none; display: grid; gap: 8px; }
+.run-ask-q { font-size: 18px; font-weight: 700; line-height: 1.3; }
+.run-ask-choices { display: grid; gap: 8px; }
+.run-ask-choices .choice { min-height: 44px; }
+.run-why { flex: none; display: grid; gap: 10px; justify-items: start; padding: 14px 16px; border-radius: 16px; background: var(--surface); }
+.run-why p { font-size: 16px; line-height: 1.45; }
+.run-why.right strong { color: var(--add); }
+.run-why.wrong strong { color: var(--chg); }

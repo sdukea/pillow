@@ -97,14 +97,29 @@ function SlideBody({ slide, problem, onOpen }: { slide: Slide; problem: Problem;
       const picture = prepare(preparedFor(problem, slowA).trace, inputPicture(problem)).view(0).views;
       return <FitBox className="ss-visual"><Canvas views={picture} /></FitBox>;
     }
-    case "slow": return <RunPlayer prepared={preparedFor(problem, slowA)} legend={lesson.approaches[slowA.id].legend} onDone={exposure(slowA.id)} />;
-    case "fast": return <RunPlayer prepared={preparedFor(problem, fastA)} legend={lesson.approaches[fastA.id].legend} onDone={exposure(fastA.id)} />;
+    case "slow":
+    case "fast": {
+      const a = slide.kind === "slow" ? slowA : fastA;
+      const al = lesson.approaches[a.id];
+      return (
+        <RunPlayer
+          prepared={preparedFor(problem, a)} legend={al.legend} cost={costOf(al.complexity)} predict={al.predict} seed={`${problem.slug}:${a.id}`}
+          onDone={exposure(a.id)}
+          onAnswer={(correct, ms) => record({ task: "predict", problem: problem.slug, approach: a.id, concepts: al.predict!.concepts, correct, ms, detail: al.predict!.ask.replace(/[.?]$/, "") })}
+        />
+      );
+    }
     case "waste": return <Waste problem={problem} />;
     case "aha": return <Aha problem={problem} />;
     case "compare": return <Compare problem={problem} />;
     case "try": return <Try problem={problem} />;
     case "keep": return <Keep problem={problem} onOpen={onOpen} />;
   }
+}
+
+/** Big-O the way interviewers say it: "O(n²) time · O(1) extra space". */
+export function costOf(c: { time: string; space: string; timeLabel?: string; spaceLabel?: string }): string {
+  return `${c.timeLabel ?? `O(${c.time})`} time · ${c.spaceLabel ?? `O(${c.space})`} extra space`;
 }
 
 /** The slow way's work, as bars that grow faster than the input. */

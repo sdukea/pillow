@@ -119,7 +119,7 @@ export const validParentheses: Lesson = {
         line: 5,
         ask: "How many times will it scan the string from the start?",
         choices: [{ text: "5: four that delete a pair, one that finds none", correct: true }, { text: "1: it deletes every pair in one pass" }, { text: "4: one per pair" }],
-        why: "Each scan deletes one pair and starts over: (), then [], then {}, then (). A fifth scan finds nothing left to delete. Starting over every time is the waste: O(n²).",
+        why: "Each scan deletes one pair and starts over: (), then [], then {}, then (). A fifth scan finds nothing left to delete. Starting over every time is the waste.",
         concepts: ["matching"],
       },
       compress: { line: 5, summary: "{n} more scans from the start" },

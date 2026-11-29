@@ -61,3 +61,13 @@ describe("lessons", () => {
     expect(validateLesson(missing, measured).join("\n")).toMatch(/line 6 runs but has no explanation/);
   });
 });
+
+describe("slow-run explanations don't answer the growth question that follows", () => {
+  it("never name the slow way's Big-O before it's asked", async () => {
+    const { PROBLEMS } = await import("./problems");
+    for (const p of PROBLEMS.filter((x) => x.lesson)) {
+      const slow = p.lesson!.approaches[p.approaches[0].id];
+      expect(slow.predict!.why, p.slug).not.toMatch(/O\([^)]*\)/);
+    }
+  });
+});

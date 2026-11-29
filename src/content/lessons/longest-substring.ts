@@ -114,7 +114,7 @@ export const longestSubstring: Lesson = {
         line: 4, when: "start == 1",
         ask: "It starts again from b. What has it thrown away?",
         choices: [{ text: "All it learned about b and c last time", correct: true }, { text: "Nothing: it keeps the old set" }, { text: "Only the letter a" }],
-        why: "Each new start empties the set and re-reads letters it already checked, so b and c get looked at again and again. That repeated reading makes it O(n²).",
+        why: "Each new start empties the set and re-reads letters it already checked, so b and c get looked at again and again. That repeated reading is the waste.",
         concepts: ["nested-loops"],
       },
       compress: { line: 3, summary: "{n} more starts re-read the same letters" },

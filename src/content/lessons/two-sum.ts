@@ -113,7 +113,7 @@ export const twoSum: Lesson = {
         line: 2, when: "i == 0",
         ask: "How many pairs will it check for these 6 numbers?",
         choices: [{ text: "15: every pair once", correct: true }, { text: "36: every number with every number" }, { text: "6: one per number" }],
-        why: "Each pair once: 11 tries 5 partners, 15 tries 4, then 3, 2, 1. That's 5 + 4 + 3 + 2 + 1 = 15, which is n(n − 1)/2 for n numbers: O(n²).",
+        why: "Each pair once: 11 tries 5 partners, 15 tries 4, then 3, 2, 1. That's 5 + 4 + 3 + 2 + 1 = 15, which is n(n − 1)/2 for n numbers. How that grows is the next question.",
         concepts: ["nested-loops"],
       },
       compress: { line: 2, summary: "{n} more numbers try their partners too" },

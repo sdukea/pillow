@@ -117,7 +117,7 @@ export const reverseLinkedList: Lesson = {
         line: 7,
         ask: "How much extra memory has it used so far?",
         choices: [{ text: "A new list holding all 4 values", correct: true }, { text: "None: it works in place" }, { text: "Just one node" }],
-        why: "It copied every value into a new list before building a new chain. That’s O(n) extra memory. Flipping the links in place needs only a few variables.",
+        why: "It copied every value into a new list before building a new chain, so its extra memory grows with the list. Flipping the links in place needs only a few variables.",
         concepts: ["space-complexity"],
       },
       complexity: {

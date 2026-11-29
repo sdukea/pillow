@@ -106,7 +106,7 @@ function SlideBody({ slide, problem, onOpen }: { slide: Slide; problem: Problem;
         <RunPlayer
           prepared={preparedFor(problem, a)} legend={al.legend}
           // The slow way's cost is the answer to the next slide's question: it's shown there, after the answer.
-          cost={slide.kind === "fast" ? costOf(al.complexity) : undefined} predict={al.predict} seed={`${problem.slug}:${a.id}`}
+          cost={slide.kind === "fast" ? costOf(al.complexity) : undefined} predict={al.predict} seed={`${problem.slug}:${a.id}`} compress={al.compress}
           onDone={exposure(a.id)}
           onAnswer={(correct, ms) => record({ task: "predict", problem: problem.slug, approach: a.id, concepts: al.predict!.concepts, correct, ms, detail: al.predict!.ask.replace(/[.?]$/, "") })}
         />

@@ -1009,3 +1009,4 @@ svg .solid { fill: currentColor; stroke: none; }
 .ss-waste .ss-reply code { font-family: var(--mono); font-weight: 700; }
 .ss-reply.right strong { color: var(--add); }
 .ss-reply.wrong strong { color: var(--chg); }
+.run-summary { color: var(--muted); font-style: italic; }

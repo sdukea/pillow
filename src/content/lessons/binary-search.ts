@@ -115,6 +115,7 @@ export const binarySearch: Lesson = {
         why: "It checks 1, 3, 5, … in order, and 19 is the 10th number. It never uses the fact that the list is sorted, so it can’t skip anything.",
         concepts: ["sorted-order"],
       },
+      compress: { line: 2, summary: "{n} more numbers checked, one at a time" },
       complexity: {
         time: "n",
         space: "1",

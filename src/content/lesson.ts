@@ -70,6 +70,12 @@ export interface ApproachLesson {
   correctness?: Correctness;
   /** The question asked during this approach's run. Required on every approach. */
   predict?: Prediction;
+  /**
+   * For long, repetitive runs: the line that starts each pass (the outer loop). The first pass, the
+   * pass with the question and the last pass play in full; the others are summed up in one line,
+   * e.g. "{n} more numbers try their partners too", with a control to show every step.
+   */
+  compress?: { line: number; summary: string };
   check?: Check;
 }
 

@@ -117,6 +117,7 @@ export const longestSubstring: Lesson = {
         why: "Each new start empties the set and re-reads letters it already checked, so b and c get looked at again and again. That repeated reading makes it O(n²).",
         concepts: ["nested-loops"],
       },
+      compress: { line: 3, summary: "{n} more starts re-read the same letters" },
       complexity: {
         time: "n²",
         space: "n",

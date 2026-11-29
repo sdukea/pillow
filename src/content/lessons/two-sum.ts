@@ -116,6 +116,7 @@ export const twoSum: Lesson = {
         why: "Each pair once: 11 tries 5 partners, 15 tries 4, then 3, 2, 1. That's 5 + 4 + 3 + 2 + 1 = 15, which is n(n − 1)/2 for n numbers: O(n²).",
         concepts: ["nested-loops"],
       },
+      compress: { line: 2, summary: "{n} more numbers try their partners too" },
       complexity: {
         time: "n²",
         space: "1",

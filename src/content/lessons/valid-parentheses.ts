@@ -122,6 +122,7 @@ export const validParentheses: Lesson = {
         why: "Each scan deletes one pair and starts over: (), then [], then {}, then (). A fifth scan finds nothing left to delete. Starting over every time is the waste: O(n²).",
         concepts: ["matching"],
       },
+      compress: { line: 5, summary: "{n} more scans from the start" },
       complexity: {
         time: "n²",
         space: "n",

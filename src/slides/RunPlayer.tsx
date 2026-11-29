@@ -5,6 +5,7 @@ import { shuffledIndices } from "../learn/Learn";
 import { STEP_MS } from "../learn/pace";
 import { Canvas } from "../views/Canvas";
 import { FitBox } from "./FitBox";
+import { planSkips, type Skip, summaryText } from "./compress";
 import { predictionMoment } from "./predict";
 
 interface Props {
@@ -15,6 +16,8 @@ interface Props {
   /** The question this run stops to ask (PILLOW_BRIEF 1.3–1.4). */
   predict?: Prediction;
   seed: string;
+  /** Sum up repeated passes of a long run (PILLOW_BRIEF 1.6). */
+  compress?: { line: number; summary: string };
   onAnswer?: (correct: boolean, ms: number) => void;
   onDone?: () => void;
 }
@@ -24,7 +27,7 @@ interface Props {
  * stops at its question, and after the answer waits on the explanation until the student continues:
  * a wrong answer never flashes past.
  */
-export function RunPlayer({ prepared, legend, cost, predict, seed, onAnswer, onDone }: Props) {
+export function RunPlayer({ prepared, legend, cost, predict, seed, compress, onAnswer, onDone }: Props) {
   const last = prepared.moments.length - 1;
   const askAt = useMemo(() => (predict ? predictionMoment(prepared, predict) : -1), [prepared, predict]);
   const order = useMemo(() => (predict ? shuffledIndices(predict.choices.length, `${seed}:predict`) : []), [predict, seed]);
@@ -32,6 +35,15 @@ export function RunPlayer({ prepared, legend, cost, predict, seed, onAnswer, onD
   const [playing, setPlaying] = useState(true);
   const [picked, setPicked] = useState<number | null>(null);
   const [resumed, setResumed] = useState(false);
+  const [expanded, setExpanded] = useState(false);
+  const [summary, setSummary] = useState<Skip | null>(null);
+  const skips = useMemo(() => (compress && !expanded ? planSkips(prepared, compress.line, askAt >= 0 ? [askAt] : []) : []), [prepared, compress, expanded, askAt]);
+  /** One step forward, jumping over a summarised stretch (and saying so). */
+  const forward = (i: number) => {
+    const s = skips.find((k) => k.from === i + 1);
+    setSummary(s ?? null);
+    return s ? s.to : i + 1;
+  };
   const shownAt = useRef(0);
   const reported = useRef(false);
   const asking = askAt >= 0 && index >= askAt && picked === null;
@@ -42,14 +54,21 @@ export function RunPlayer({ prepared, legend, cost, predict, seed, onAnswer, onD
 
   useEffect(() => {
     if (!playing || done || held) return;
-    const t = setTimeout(() => setIndex((i) => Math.min(stopAt, i + 1)), STEP_MS);
+    // A summary stays up a little longer, so it can be read.
+    const t = setTimeout(() => setIndex((i) => Math.min(stopAt, forward(i))), summary ? STEP_MS * 2 : STEP_MS);
     return () => clearTimeout(t);
-  }, [playing, done, held, index, stopAt]);
+  }, [playing, done, held, index, stopAt, skips, summary]);
   useEffect(() => { if (asking) shownAt.current = Date.now(); }, [asking]);
   useEffect(() => { if (done && !reported.current) { reported.current = true; onDone?.(); } }, [done, onDone]);
 
   const view = prepared.view(index);
-  const go = (to: number) => { setPlaying(false); setIndex(Math.max(0, Math.min(stopAt, to))); };
+  const go = (to: number) => {
+    setPlaying(false);
+    if (to === index + 1) { setIndex(Math.min(stopAt, forward(index))); return; }
+    const back = skips.find((k) => summary && k.to === index);
+    setSummary(null);
+    setIndex(Math.max(0, Math.min(stopAt, back ? back.from - 1 : to)));
+  };
   const pick = (i: number) => {
     setPicked(i);
     onAnswer?.(!!predict!.choices[i].correct, Date.now() - shownAt.current);
@@ -77,7 +96,10 @@ export function RunPlayer({ prepared, legend, cost, predict, seed, onAnswer, onD
         </div>
       ) : (
         <>
-          <p className="run-say" aria-live="polite">{view.narration ?? (index === 0 ? "Here’s the input, before anything runs." : " ")}</p>
+          <p className="run-say" aria-live="polite">
+            {summary && compress ? <><span className="run-summary">{summaryText(compress.summary, summary)}</span> <button type="button" className="link" onClick={() => { setExpanded(true); setSummary(null); }}>Show every step</button></>
+              : view.narration ?? (index === 0 ? "Here’s the input, before anything runs." : " ")}
+          </p>
           <div className="stepper" role="toolbar" aria-label="Step through the run">
             <button type="button" className="step-btn" onClick={() => go(index - 1)} disabled={index === 0} aria-label="Step back">‹</button>
             <button type="button" className="step-btn play" onClick={() => (done ? (setIndex(0), setPlaying(true)) : setPlaying((p) => !p))} aria-label={done ? "Replay" : playing ? "Pause" : "Play"}>

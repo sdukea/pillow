@@ -44,6 +44,14 @@ linked list, tree, call stack, and, since P3:
 Each new view is exercised by a reference fixture in the development-only
 lab at `/lab`.
 
+## Bugs and cases
+
+- **Diagnoses (optional):** common bugs by symptom, as an expression over
+  `got`, `expected` and the inputs, with the cause. Shown above a failing
+  case.
+- **Possible cases only:** every edge case must satisfy the problem's
+  precondition and input rules, checked in tests and in the trace build.
+
 ## Long runs
 
 A slow approach can set `compress` (the line that starts each pass, plus a

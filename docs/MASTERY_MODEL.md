@@ -11,7 +11,7 @@ log. It's a pure function, and no hidden score is stored.
 | Seen | Watched only (`exposure`) |
 | Learning | Has answered, but isn't consistently right yet |
 | Needs work | The latest answer showed a named misconception, or two of the last three answers were wrong. One slip alone keeps a concept at Learning (Brief 3.2) |
-| Understood | Meets all three conditions below |
+| Understood | Meets all three conditions below, and, for a concept a lesson teaches in code, working unhinted code has been written for it (Brief 4.1) |
 
 For **Understood**, all of these must hold:
 

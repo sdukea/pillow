@@ -82,6 +82,14 @@ const Approach = z.object({
     whyCorrect: text.describe("Why that makes the returned answer right."),
     ends: text.describe("Why it finishes, and in how many steps."),
   }).optional().describe("Required for the last (optimal) approach."),
+  predict: z.object({
+    line: z.number().int().describe("The run pauses right after this line runs (the first time, or the first time `when` holds)."),
+    when: text.optional(),
+    ask: text.describe("A question about what the code means or will do, never just where a pointer moves."),
+    choices: z.array(z.object({ text, correct: z.boolean().optional() })).min(3),
+    why: text.describe("Why the right answer is right; shown after any answer."),
+    concepts: z.array(z.enum(CONCEPTS.map((c) => c.id) as [ConceptId, ...ConceptId[]])),
+  }).optional().describe("Required on every approach: one question asked during its run."),
   check: Check.optional(),
 });
 

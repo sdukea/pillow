@@ -62,6 +62,7 @@ export interface DraftApproach {
   complexity: { time: GrowthClass; space: GrowthClass; timeLabel?: string; spaceLabel?: string; counted: string; timeWhy: string; spaceWhy: string };
   whyNotEnough?: string;
   correctness?: Lesson["approaches"][string]["correctness"];
+  predict?: Lesson["approaches"][string]["predict"];
   check?: Check;
 }
 
@@ -152,6 +153,7 @@ export function toProblem(brief: Brief, draft: Draft, growthInputs: Record<strin
       complexity: a.complexity,
       whyNotEnough: a.whyNotEnough,
       correctness: a.correctness,
+      predict: a.predict,
       check: a.check,
     }])),
     compare: draft.compare,

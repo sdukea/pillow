@@ -35,6 +35,7 @@ export function problemToDraft(problem: Problem, sourceOf: (solution: string) =>
       complexity: al.complexity,
       ...(al.whyNotEnough ? { whyNotEnough: al.whyNotEnough } : {}),
       ...(al.correctness ? { correctness: al.correctness } : {}),
+      ...(al.predict ? { predict: al.predict } : {}),
       ...(al.check ? { check: al.check } : {}),
     };
   });

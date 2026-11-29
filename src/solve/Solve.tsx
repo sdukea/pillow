@@ -131,9 +131,12 @@ function show(v: unknown): string {
 export function Editor({ value, onChange, onRun }: { value: string; onChange: (v: string) => void; onRun: () => void }) {
   const ref = useRef<HTMLTextAreaElement>(null);
   const lines = value.split("\n").length;
+  // Edit the text and place the caret together, synchronously, then tell React. (Setting the caret a
+  // frame later let fast typing land in the wrong place: "for" became "forseen[x]".)
   const edit = (el: HTMLTextAreaElement, text: string, start: number, end: number, caret: number) => {
-    onChange(el.value.slice(0, start) + text + el.value.slice(end));
-    requestAnimationFrame(() => { el.selectionStart = el.selectionEnd = caret; });
+    el.setRangeText(text, start, end, "end");
+    el.selectionStart = el.selectionEnd = caret;
+    onChange(el.value);
   };
   return (
     <div className="editor-box">

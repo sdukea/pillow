@@ -1,6 +1,6 @@
 # ADR 0009: Hands on, not read
 
-**Status:** accepted, 2026-11-18
+**Status:** superseded, 2026-12-01. The playground was removed; its race lives on the slideshow's compare slide (ADR 0020).
 
 ## Context
 

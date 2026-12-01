@@ -41,7 +41,8 @@ unintuitive even for someone who already knows DSA:
 ## Consequences
 
 - The slideshow replaces the seven-step learn flow as the problem page.
-  The playground and full lesson leave navigation.
+  The playground and full lesson leave navigation. (2026-12-01: both were
+  removed; the playground's race moved onto the compare slide.)
 - Evidence still flows from the slideshow: the "aha" slide asks the key
   question before revealing the trick, and the last slide is a recall
   check.

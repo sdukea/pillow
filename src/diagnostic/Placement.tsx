@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { WEEKS } from "../curriculum/weeks";
 import { record } from "../knowledge/evidence";
-import { shuffledIndices } from "../learn/Learn";
+import { shuffledIndices } from "../lib/shuffle";
 import { progress, TOTAL_WEEKS, type Answer } from "./flow";
 import { markPlacementTaken } from "./store";
 

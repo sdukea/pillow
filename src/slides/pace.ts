@@ -11,6 +11,9 @@ const SPEED = (() => {
 /** How long each step stays on screen while a run plays: long enough to read its explanation. */
 export const STEP_MS = 1_800 / SPEED;
 
+/** How long the slower approach takes to finish a race on the compare slide. */
+export const RACE_MS = 3_000 / SPEED;
+
 /** A spec that draws just the inputs, from their types: the problem as a picture. */
 export function inputPicture(problem: Problem): VizSpec {
   const views: ViewSpec[] = [];

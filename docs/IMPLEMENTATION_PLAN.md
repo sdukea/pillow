@@ -36,7 +36,7 @@ run for real. **Missing** means it isn't built.
 | Visualisations: array, pointers, window, map, set, stack, queue, linked list, tree, call stack | Built | `engine/interpreter`, `src/views` |
 | Visualisations: grid (DP table), heap, graph, union-find | Built (P3) | `src/views/AlgoViews.tsx`, `engine/interpreter/views.test.ts` |
 | Lessons, each with a brute force and an optimal solution, line notes, measured complexity | Built for **6 problems** | `src/content/lessons` |
-| Learn flow: overview → slow → your turn → trick → fast → write it → note | Built | `src/learn/Learn.tsx`; e2e tests |
+| The slideshow: problem → slow → waste → aha → fast → compare (with the race) → try → keep | Built | `src/slides/`; e2e tests |
 | Trace-generated predictions, growth questions, recall | Built | `src/knowledge/questions.ts`; unit tests |
 | Socratic reasoning, misconceptions, hint ladder | Built for 6 problems | `Lesson.reasoning`, `misconceptions.ts` |
 | Independent coding: tests against the reference, growth check, debugger | Built (Python only) | `src/solve` |
@@ -88,9 +88,10 @@ run for real. **Missing** means it isn't built.
 1. **Bundle size.** *Resolved in P3:* traces and growth now load per
    problem, as separate chunks. The main bundle (502 KB) is now mostly
    the app itself; splitting further is P9.
-2. **Three overlapping problem screens:** Learn, Playground and the full
-   Lesson. Learn is the front door. Keep the other two, but stop growing
-   them.
+2. **Three overlapping problem screens:** *Resolved (2026-12-01):* the
+   slideshow is the only problem page. The playground's race moved onto
+   its compare slide; the playground, full lesson and learn flow were
+   removed, and their old addresses open the slideshow.
 3. **Lesson content lives in TypeScript files.** Fine for 6 lessons, heavy
    for 200. The library JSON format (`LibraryEntry`) is the scalable path.
 4. **Local e2e runs can be slow or fail strangely** when an old

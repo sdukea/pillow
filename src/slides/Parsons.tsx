@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { shuffledIndices } from "../learn/Learn";
+import { shuffledIndices } from "../lib/shuffle";
 
 /**
  * Put the solution's lines in order (a Parsons problem): the step between reading code and writing

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { Step } from "../../engine/tracer/types";
 import { format } from "../../engine/interpreter/values";
 import type { LineNote } from "../content/lesson";
-import { Rich } from "../lesson/Rich";
+import { Rich } from "../views/Rich";
 import { tokenizeLine } from "../lib/highlight";
 
 interface Props {

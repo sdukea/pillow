@@ -13,8 +13,6 @@ const SCREENS = [
   ["review", "review"],
   ["interview", "interview"],
   ["lesson overview", "p/two-sum"],
-  ["full lesson", "p/two-sum/lesson"],
-  ["playground", "p/two-sum/play"],
 ] as const;
 
 for (const scheme of ["light", "dark"] as const) {

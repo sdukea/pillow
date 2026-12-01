@@ -3,7 +3,7 @@ import { currentWeek } from "../curriculum/progress";
 import { conceptById, displayName } from "../knowledge/concepts";
 import { allEvidence, record } from "../knowledge/evidence";
 import { assess } from "../knowledge/model";
-import { shuffledIndices } from "../learn/Learn";
+import { shuffledIndices } from "../lib/shuffle";
 import { fixtureSourceOf } from "../lib/data";
 import { pythonReady, traceLive } from "../lib/live";
 import { buildCases, type CaseResult, checkSolution, type Growth, measureGrowth, type Runner, starter } from "../solve/check";

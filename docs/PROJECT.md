@@ -179,6 +179,7 @@ model never depends on an AI judgement alone.
 | Brief: Phase 3 | **An accurate, FAANG-shaped map:** evidence tagged per question; Needs work only after a misconception or two misses in the last three; readiness as the map's headline (core patterns you can solve, your week, problems solved; each pattern with what it unlocks); specific, kind copy for what to firm up | Done (2026-11-30) |
 | Brief: Phase 4 | **Writing the code is part of the lesson:** Your turn can't be skipped (unlocks on passing code, or on putting the lines in order instead, a recorded choice); concepts taught in code need working code to be Understood; likely bugs named by symptom; impossible edge cases removed and every case checked against the problem's guarantees; the editor keeps up with fast typing | Done (2026-11-30) |
 | Brief: Phase 5 (part) | **Never a dead end:** every roadmap problem without a lesson has a page (Which trick? first, then the trick, how to spot it, the closest lesson); search finds all 205. Drafting Blind 75 lessons waits for an API key and reviewers; deploying the Explain server waits for the hosting decision (P8) | Partly done (2026-11-30) |
+| One problem page | **The race moved onto the compare slide** (type an input or tap an edge case; both approaches run in real Python on one clock). The playground, full lesson and old learn flow were removed (about 1,700 lines and 99 unused style rules); `/p/<slug>/play` and `/lesson` open the slideshow | Done (2026-12-01) |
 | P8 | Accounts and notifications | Planned: see `docs/IMPLEMENTATION_PLAN.md` (it supersedes M11–M13) |
 
 ## Key decisions (see `docs/adr/`)
@@ -255,5 +256,4 @@ be copied into lessons).
 - Locally, `npm run e2e` can take 15+ minutes. The tests themselves finish in about 2 minutes, but Chrome is slow to close between workers. This was seen while the local Chrome had an update waiting for a relaunch. In CI, the same suite takes about 90 seconds.
 - No Anthropic API key, so Explain and AI drafting haven't run live.
 - No host for the API server; the public site is static.
-- On a phone, the playground's two solutions stack instead of sitting side by side.
 - Which language do students implement in? It matters for M10, and Python is the default today.

@@ -8,8 +8,6 @@ import { href, useRoute } from "./lib/router";
 // Home loads with the app; every other screen loads when it's first opened.
 const Slideshow = lazy(() => import("./slides/Slideshow").then((m) => ({ default: m.Slideshow })));
 const KnowledgeMap = lazy(() => import("./map/KnowledgeMap").then((m) => ({ default: m.KnowledgeMap })));
-const Playground = lazy(() => import("./play/Playground").then((m) => ({ default: m.Playground })));
-const Workspace = lazy(() => import("./workspace/Workspace").then((m) => ({ default: m.Workspace })));
 const Explain = lazy(() => import("./explain/Explain").then((m) => ({ default: m.Explain })));
 
 // The roadmap carries the 205-problem curriculum: load it only when it's opened.
@@ -26,8 +24,7 @@ const Placement = lazy(() => import("./diagnostic/Placement").then((m) => ({ def
 // Routes:
 //   /                      search, and your notes
 //   /p/<slug>              the problem as a slideshow: one screen, one aha per slide
-//   /p/<slug>/play         play with it: edit the input, race both solutions
-//   /p/<slug>/lesson       the full lesson, chapter by chapter (?chapter=)
+//   /p/<slug>/play, /lesson  old addresses: they open the slideshow
 //   /explain?q=…           a problem that isn't in the library yet
 //   /map                   your knowledge map, from the evidence of what you've answered
 //   /roadmap               the 16-week plan, and where you are in it
@@ -53,19 +50,9 @@ function Screens() {
     return <Explain query={route.search.get("q") ?? ""} onOpen={(slug) => go(`/p/${slug}`, { replace: true })} onHome={home} />;
   }
   if (m) {
-    const show = (problem: Problem) => m[2] === "/play" ? (
-      <Playground key={problem.slug} problem={problem} onHome={() => go(`/p/${problem.slug}`)} onLesson={() => go(`/p/${problem.slug}/lesson`)} />
-    ) : m[2] ? (
-      <Workspace
-        key={problem.slug}
-        problem={problem}
-        chapter={route.search.get("chapter")}
-        onChapter={(id) => go(`/p/${problem.slug}/lesson?chapter=${id}`)}
-        onHome={() => go(`/p/${problem.slug}`)}
-      />
-    ) : (
-      <Slideshow key={problem.slug} problem={problem} onHome={home} onOpen={(slug) => go(`/p/${slug}`)} />
-    );
+    // The playground and the full lesson were folded into the slideshow; old links still land.
+    if (m[2]) return <Redirect to={`/p/${m[1]}`} go={go} />;
+    const show = (problem: Problem) => <Slideshow key={problem.slug} problem={problem} onHome={home} onOpen={(slug) => go(`/p/${slug}`)} />;
     const builtIn = PROBLEMS.find((p) => p.slug === m[1]);
     if (builtIn) return <WithData key={builtIn.slug} problem={builtIn}>{show(builtIn)}</WithData>;
     // A roadmap problem without a lesson gets its own page; anything else may be explained by the server.
@@ -109,6 +96,11 @@ function Screens() {
   }
   if (route.path !== "/") return <NotFound onHome={home} message="There’s nothing at this address." />;
   return <Home onOpen={(slug) => go(`/p/${slug}`)} onExplain={(q) => go(`/explain?q=${encodeURIComponent(q)}`)} onMap={() => go("/map")} onRoadmap={() => go("/roadmap")} onReview={() => go("/review")} onInterview={() => go("/interview")} onDrill={() => go("/drill")} />;
+}
+
+function Redirect({ to, go }: { to: string; go: (path: string, o?: { replace?: boolean }) => void }) {
+  useEffect(() => { go(to, { replace: true }); }, [to, go]);
+  return null;
 }
 
 /** Renders a problem's screens once its traces and growth have loaded (they're fetched per problem). */

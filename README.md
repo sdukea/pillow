@@ -164,12 +164,10 @@ npm run -s trace < request.json
 | `engine/tracer/` | `tracer.py` (the tracer), `types.ts` (the trace format), `pyodide.ts` (running it in the browser), tests, and reference-solution fixtures |
 | `engine/interpreter/` | Moments and changes, the visualization spec, the expression and narration language, view models, playback, validation, and specs for the six MVP problems |
 | `src/content/` | The problem library, the lesson format, lessons, and lesson measurement and validation |
-| `src/lesson/` | Chapter pages: Understand, approach intro and wrap-up, Compare, checks, the growth chart |
 | `engine/analysis/` | Measuring how steps and memory grow, and classifying the growth |
 | `src/views/` | Generic renderers, one per kind of view |
 | `src/home/` | Home: one search field (suggestions, Explain) and your notes |
-| `src/learn/` | The learn screen: problem, slow way, trick, fast way, note |
-| `src/play/` | The playground (behind "Play with it"): the touchable input editor, live traces, racing lanes, the size slider |
+| `src/slides/` | The problem page: an eight-slide slideshow (runs, the aha, the key line, the race on your own input, your turn, the recap) |
 | `src/lib/notes.ts` | Notes: the trick and how to spot it, per problem, with recall |
 | `src/knowledge/` | Concepts, misconceptions, the evidence log, the student model, generated questions, recommendations |
 | `src/solve/` | Write it yourself: checking against the reference, growth, the editor, the debugger |
@@ -177,7 +175,6 @@ npm run -s trace < request.json
 | `docs/PROJECT.md` | The living project document: vision, architecture, status, next priorities |
 | `src/explain/`, `src/lib/remote.ts` | Explaining a problem that isn't built in, streamed from the API server |
 | `server/` | The API server: identify → draft → check → run → cache (`npm run server`) |
-| `src/workspace/` | The full lesson: stage, narration, controls, code pane, the input bar |
 | `src/lib/live.ts`, `src/lib/python.worker.ts` | Live tracing: the lazily started Pyodide worker, timeouts and restarts |
 | `src/content/inputs.ts` | Custom-input fields, strict parsing, limits and labels |
 | `e2e/` | Playwright end-to-end tests |

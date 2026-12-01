@@ -1,3 +1,4 @@
+import { toSlide } from "./helpers";
 import { expect, test } from "@playwright/test";
 
 // Saved data can be corrupted (an old version, a manual edit, a half-written value). Every screen
@@ -5,7 +6,7 @@ import { expect, test } from "@playwright/test";
 
 const GARBAGE = ["not json{", "null", "42", "\"a string\"", "{\"x\":1}", "[1, \"two\", null, {\"at\": \"soon\"}]"];
 const KEYS = ["pillow.evidence", "pillow.notes", "pillow.recent", "pillow.shelf", "pillow.interviews", "pillow.placement", "pillow.planStart", "pillow.speed", "pillow.mapMode", "pillow.roadmapTiers", "pillow.code.two-sum"];
-const SCREENS = ["./", "roadmap", "map", "map?c=hash-map", "placement", "review", "interview", "p/two-sum", "p/two-sum/lesson", "p/two-sum/play"];
+const SCREENS = ["./", "roadmap", "map", "map?c=hash-map", "placement", "review", "interview", "p/two-sum"];
 
 for (const [i, junk] of GARBAGE.entries()) {
   test(`every screen survives corrupted saved data (${i + 1}: ${junk.slice(0, 12)})`, async ({ page }) => {
@@ -25,14 +26,13 @@ test("the Content Security Policy is in place and blocks nothing Pillow needs, i
   const violations: string[] = [];
   page.on("console", (m) => { if (/Content Security Policy|Refused to/i.test(m.text())) violations.push(m.text()); });
   page.on("pageerror", (e) => violations.push(e.message));
-  await page.goto("p/two-sum/lesson?chapter=hash-map");
+  await page.addInitScript(() => { try { localStorage.setItem("pillow.speed", "40"); } catch { /* storage may be unavailable */ } });
+  await page.goto("p/two-sum");
   expect(await page.locator('meta[http-equiv="Content-Security-Policy"]').getAttribute("content")).toContain("script-src 'self' 'wasm-unsafe-eval'");
-  await page.getByRole("button", { name: "Try your own input" }).click();
-  await page.getByLabel("nums").fill("[4, 9, 1, 6, 5]");
-  await page.getByLabel("target").fill("11");
-  await page.getByRole("button", { name: "Run", exact: true }).click();
-  await expect(page.getByText(/^Starting with nums = \[4, 9, 1, 6, 5\]/)).toBeVisible({ timeout: 45_000 });
-  await page.keyboard.press("End");
-  await expect(page.locator(".story")).toContainText("Returned [3, 4]");
+  await toSlide(page, 6); // compare: the race runs a typed input in Python
+  await page.getByLabel("Input nums").fill("[4, 9, 1, 6, 5]");
+  await page.getByLabel("Input target").fill("11");
+  await page.getByRole("button", { name: "Race", exact: true }).click();
+  await expect(page.locator(".race-done").first()).toContainText("[3, 4]", { timeout: 45_000 });
   expect(violations).toEqual([]);
 });

@@ -3,7 +3,7 @@ import { PROBLEMS, type Problem } from "../content/problems";
 import { conceptById, type ConceptId, displayName } from "../knowledge/concepts";
 import { allEvidence, record, useEvidence } from "../knowledge/evidence";
 import { assess } from "../knowledge/model";
-import { shuffledIndices } from "../learn/Learn";
+import { shuffledIndices } from "../lib/shuffle";
 import { sourceOf } from "../lib/data";
 import { conceptsOf } from "../map/KnowledgeMap";
 import { reviewQuestion, type ReviewKind, type ReviewQuestion } from "./questions";

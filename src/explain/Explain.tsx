@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Rich } from "../lesson/Rich";
+import { Rich } from "../views/Rich";
 import { explain, type ExplainEvent, loadRemote, serverStatus } from "../lib/remote";
 
 const STAGES = [

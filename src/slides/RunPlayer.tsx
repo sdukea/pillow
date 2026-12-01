@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Prepared } from "../../engine/interpreter/viewmodel";
 import type { Prediction } from "../content/lesson";
-import { shuffledIndices } from "../learn/Learn";
-import { STEP_MS } from "../learn/pace";
+import { shuffledIndices } from "../lib/shuffle";
+import { STEP_MS } from "./pace";
 import { Canvas } from "../views/Canvas";
 import { FitBox } from "./FitBox";
 import { planSkips, type Skip, summaryText } from "./compress";

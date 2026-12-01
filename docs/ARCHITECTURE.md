@@ -10,8 +10,8 @@
 
  BROWSER (static site on GitHub Pages; no server needed)
    React 19 screens
-     Home ─ Roadmap ─ Learn (overview → slow → your turn → trick → fast → write it → note)
-          ─ Map (list · graph · reference cards) ─ Playground ─ full Lesson
+     Home (search) ─ Slideshow (problem → slow → waste → aha → fast → compare + race → try → keep)
+          ─ Roadmap ─ Map ─ Review ─ Which trick? ─ Interview ─ Planned problem pages
    engine/interpreter   traces → moments → VizSpec view models → src/views
    Pyodide worker       the same tracer.py: live inputs, students' own code (step-limited)
    src/knowledge        concepts · misconceptions · evidence log · model · questions · recommend

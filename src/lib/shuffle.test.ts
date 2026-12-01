@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { PROBLEMS } from "../content/problems";
-import { shuffledIndices } from "./Learn";
+import { shuffledIndices } from "./shuffle";
 
 describe("reasoning choices", () => {
   it("are shown in a fixed order, with the right answer landing in every position across lessons", () => {

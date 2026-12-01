@@ -5,7 +5,7 @@ import { type ConceptId } from "../knowledge/concepts";
 import { record } from "../knowledge/evidence";
 import { sourceOf } from "../lib/data";
 import { pythonReady, traceLive } from "../lib/live";
-import { CodePane } from "../workspace/CodePane";
+import { CodePane } from "./CodePane";
 import { asGoodAs, buildCases, type CaseResult, checkableOf, checkSolution, type Growth, measureGrowth, type Runner, starter } from "./check";
 
 // Write it yourself: the strongest evidence that the idea is yours. Your code runs against the

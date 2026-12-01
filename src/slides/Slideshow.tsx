@@ -5,8 +5,8 @@ import { type ConceptId } from "../knowledge/concepts";
 import { record } from "../knowledge/evidence";
 import { misconceptionById } from "../knowledge/misconceptions";
 import { complexityFor } from "../knowledge/questions";
-import { shuffledIndices } from "../learn/Learn";
-import { inputPicture } from "../learn/pace";
+import { shuffledIndices } from "../lib/shuffle";
+import { inputPicture } from "./pace";
 import { growthOf, preparedFor, sourceOf } from "../lib/data";
 import { saveNote } from "../lib/notes";
 import { pythonReady, traceLive } from "../lib/live";
@@ -18,6 +18,7 @@ import { FitBox } from "./FitBox";
 import { gradeRecall } from "./recall";
 import { diagnose } from "./diagnose";
 import { Parsons } from "./Parsons";
+import { Race } from "./Race";
 import { RunPlayer } from "./RunPlayer";
 import { type Ask, buildSlides, buildsOn, type Slide, taughtBy } from "./slides";
 import { displayName } from "../knowledge/concepts";
@@ -305,7 +306,7 @@ function KeyLine({ problem, onDone }: { problem: Problem; onDone: () => void }) 
   );
 }
 
-/** Two bars: the same input size, the obvious way against the fast way. */
+/** Two bars at a large size, measured; then the two approaches race on an input the student picks. */
 function Compare({ problem }: { problem: Problem }) {
   const growth = growthOf(problem);
   const lesson = problem.lesson!;
@@ -314,6 +315,7 @@ function Compare({ problem }: { problem: Problem }) {
   const rows = problem.approaches.map((a) => ({ a, steps: growth.approaches[a.id].steps.at(-1)!, c: lesson.approaches[a.id].complexity }));
   const max = Math.max(...rows.map((r) => r.steps));
   return (
+    <div className="ss-compare-wrap">
     <figure className="ss-bars ss-compare" aria-label={`Steps at ${n} items`}>
       {rows.map((r, i) => (
         <div key={r.a.id} className="ss-bar-row big">
@@ -324,6 +326,8 @@ function Compare({ problem }: { problem: Problem }) {
       ))}
       <figcaption>Steps at {n} items, each a real run.</figcaption>
     </figure>
+    <Race problem={problem} />
+    </div>
   );
 }
 

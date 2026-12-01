@@ -294,3 +294,37 @@ test("a roadmap problem with no statement yet still shows its trick, how to spot
   await expect(page.locator(".planned-reveal")).toContainText("Spot it when:");
   await expect(page.getByRole("link", { name: /on LeetCode/ })).toHaveAttribute("href", "https://leetcode.com/problems/palindrome-number/");
 });
+
+test("compare: race both approaches on your own input, in real Python; bad input says why @phone", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.goto("p/two-sum");
+  await toSlide(page, 6);
+  const lanes = page.locator(".race-lane");
+  await expect(lanes).toHaveCount(2);
+  await page.getByLabel("Input nums").fill("[4, 9, 1, 6, 5]");
+  await page.getByLabel("Input target").fill("11");
+  await page.getByRole("button", { name: "Race", exact: true }).click();
+  // Both finish with the real answer, and the fast one has run fewer lines.
+  await expect(lanes.nth(0).locator(".race-done")).toContainText("[3, 4]", { timeout: 45_000 });
+  await expect(lanes.nth(1).locator(".race-done")).toContainText("[3, 4]");
+  const count = async (i: number) => Number(await lanes.nth(i).locator(".race-count strong").innerText());
+  expect(await count(1)).toBeLessThan(await count(0));
+  await page.getByLabel("Input nums").fill("[1, x]");
+  await page.getByRole("button", { name: "Race", exact: true }).click();
+  await expect(page.locator(".race-note.bad")).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)).toBeLessThanOrEqual(1);
+  expect(errors).toEqual([]);
+});
+
+test("an edge case races in one tap, and old playground and lesson links open the slideshow", async ({ page }) => {
+  await page.goto("p/maximum-depth-of-binary-tree");
+  await toSlide(page, 6);
+  await page.getByRole("button", { name: "root = []" }).click();
+  await expect(page.locator(".race-done").first()).toContainText("0", { timeout: 45_000 });
+  for (const old of ["p/two-sum/play", "p/two-sum/lesson?chapter=hash-map"]) {
+    await page.goto(old);
+    await expect(page).toHaveURL(/\/p\/two-sum$/);
+    await expect(page.locator(".slideshow")).toBeVisible();
+  }
+});

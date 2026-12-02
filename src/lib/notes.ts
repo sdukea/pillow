@@ -2,7 +2,7 @@
 // copied in, so a note reads the same even for problems explained live. Kept in this browser.
 // Recall is the point: Home hides the trick until you've tried to remember it.
 
-import { useSyncExternalStore } from "react";
+import { useMemo, useSyncExternalStore } from "react";
 import type { Problem } from "../content/problems";
 
 const KEY = "pillow.notes";
@@ -60,6 +60,12 @@ export function markRecalled(slug: string) {
 
 export function useNotes(): Note[] {
   return useSyncExternalStore((l) => { listeners.add(l); return () => listeners.delete(l); }, read, () => []);
+}
+
+/** The problems whose lessons a student has finished: each finished lesson saves its note. */
+export function useFinished(): ReadonlySet<string> {
+  const notes = useNotes();
+  return useMemo(() => new Set(notes.map((n) => n.slug)), [notes]);
 }
 
 /** Earlier versions kept a shelf (and before that, recents): turn those into notes once. */

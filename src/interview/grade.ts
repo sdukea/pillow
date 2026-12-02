@@ -2,7 +2,7 @@
 // supplies the choices, the code's test results and its measured growth.
 import type { GrowthClass } from "../../engine/analysis/growth";
 import { introWeek } from "../curriculum/weeks";
-import { type Evidence, learnedProblems } from "../knowledge/evidence";
+import { type Evidence, workedProblems } from "../knowledge/evidence";
 import { asGoodAs, type CaseResult, type Growth } from "../solve/check";
 import { INTERVIEWS, type InterviewProblem, type Time, TIMES } from "./problems";
 
@@ -94,7 +94,7 @@ export const weekOf = (p: InterviewProblem) => Math.max(...p.concepts.map((c) =>
  */
 export function nextInterview(log: Evidence[], reports: Report[], week: number): InterviewProblem | null {
   // Only a lesson or an interview uses a problem up. A drill shows just its statement, so it stays unseen.
-  const met = new Set([...learnedProblems(log), ...log.filter((e) => e.task === "interview").map((e) => e.problem), ...reports.map((r) => r.slug)]);
+  const met = new Set([...workedProblems(log), ...log.filter((e) => e.task === "interview").map((e) => e.problem), ...reports.map((r) => r.slug)]);
   const fresh = INTERVIEWS.filter((p) => !met.has(p.slug));
   const reached = fresh.filter((p) => weekOf(p) <= week).sort((a, b) => weekOf(b) - weekOf(a));
   return reached[0] ?? [...fresh].sort((a, b) => weekOf(a) - weekOf(b))[0] ?? null;

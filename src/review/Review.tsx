@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { PROBLEMS, type Problem } from "../content/problems";
 import { conceptById, type ConceptId, displayName } from "../knowledge/concepts";
-import { allEvidence, learnedProblems, record, useEvidence } from "../knowledge/evidence";
+import { allEvidence, workedProblems, record, useEvidence } from "../knowledge/evidence";
 import { assess } from "../knowledge/model";
 import { shuffledIndices } from "../lib/shuffle";
 import { sourceOf } from "../lib/data";
@@ -23,7 +23,7 @@ export function Review({ onOpen, onConcept, onHome }: Props) {
   const [session] = useState(() => {
     const log = allEvidence();
     const states = assess(log);
-    const learned = learnedProblems(log);
+    const learned = workedProblems(log);
     return dueForReview(states).map((s) => {
       const teaching = PROBLEMS.filter((p) => conceptsOf(p).includes(s.id));
       return reviewQuestion(s.id, s.memory?.reviews ?? 0, teaching, PROBLEMS, solutionSource, learned);

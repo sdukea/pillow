@@ -232,7 +232,7 @@ test("Which trick?: name the technique from the statement alone, see why, and it
 test("the map leads with interview readiness: patterns you can solve, your week, problems solved", async ({ page }) => {
   await page.goto("map");
   await expect(page.getByRole("heading", { name: /^You can solve 0 of \d+ core patterns$/ })).toBeVisible();
-  await expect(page.locator(".ready-sub")).toHaveText("Week 1 of 16 · 0 of 205 problems solved");
+  await expect(page.locator(".ready-sub")).toHaveText("Week 1 of 16 · 0 of 205 problems learned");
   const first = page.locator(".ready-chip").first();
   await expect(first).toContainText("unlocks");
   await first.click();

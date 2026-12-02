@@ -5,11 +5,12 @@ import { currentWeek, nextProblem, progressOf, type Progress } from "../curricul
 import { conceptById, displayName } from "../knowledge/concepts";
 import { useEvidence } from "../knowledge/evidence";
 import { assess } from "../knowledge/model";
+import { useFinished } from "../lib/notes";
 
 // The 16-week plan: what each week teaches, its problems, and where the evidence says you are.
 
 const TIER_LABEL: Record<Tier, string> = { core: "Core", reinforcement: "Reinforcement", stretch: "Stretch" };
-const PROGRESS_LABEL: Record<Progress, string> = { new: "", practised: "Practised", solved: "Solved" };
+export const PROGRESS_LABEL: Record<Progress, string> = { new: "Not yet", recognised: "Recognised", started: "Started", learned: "Learned" };
 const fmt = (d: Date) => d.toLocaleDateString(undefined, { day: "numeric", month: "short" });
 
 interface Props { onOpen: (slug: string) => void; onConcept: (id: string) => void; onHome: () => void; onPlacement: () => void }
@@ -18,8 +19,9 @@ export function Roadmap({ onOpen, onConcept, onHome, onPlacement }: Props) {
   const log = useEvidence();
   const states = useMemo(() => assess(log), [log]);
   const now = currentWeek(states, log);
-  const next = nextProblem(states, log);
-  const [start, setStart] = useState(planStart);
+  const finished = useFinished();
+  const next = nextProblem(states, log, finished);
+  const [start, setStart] = useState(() => planStart(now));
   const [all, setAll] = useState<boolean>(() => { try { return localStorage.getItem("pillow.roadmapTiers") === "all"; } catch { return false; } });
   useEffect(() => { try { localStorage.setItem("pillow.roadmapTiers", all ? "all" : "core"); } catch { /* a convenience */ } }, [all]);
   useEffect(() => { document.title = "Roadmap · Pillow"; }, []);
@@ -33,7 +35,7 @@ export function Roadmap({ onOpen, onConcept, onHome, onPlacement }: Props) {
         </button>
         <div>
           <h1>Roadmap</h1>
-          <p className="map-sub">Week {now} of {WEEKS.length} · {CURRICULUM.length} problems · {CURRICULUM.filter((p) => progressOf(log, p.slug) === "solved").length} solved</p>
+          <p className="map-sub">Week {now} of {WEEKS.length} · {CURRICULUM.length} problems · {CURRICULUM.filter((p) => progressOf(log, p.slug, finished) === "learned").length} learned</p>
         </div>
       </header>
 
@@ -82,7 +84,7 @@ export function Roadmap({ onOpen, onConcept, onHome, onPlacement }: Props) {
                 )}
                 {problems.length ? (
                   <ul className="rm-problems">
-                    {problems.map((p) => <Row key={p.slug} p={p} progress={progressOf(log, p.slug)} onOpen={onOpen} />)}
+                    {problems.map((p) => <Row key={p.slug} p={p} progress={progressOf(log, p.slug, finished)} onOpen={onOpen} />)}
                   </ul>
                 ) : (
                   <p className="rm-empty">{w.introduces.length ? "No core problems this week: switch to All tiers." : "Review what’s due, and practise unseen problems against the clock."}</p>
@@ -109,7 +111,7 @@ function Row({ p, progress, onOpen }: { p: CurriculumProblem; progress: Progress
         <span>{TIER_LABEL[p.tier]}</span>
         <span>{displayName(p.primary)}</span>
       </span>
-      <span className={`rm-status ${progress}`}>{p.lesson === "built" ? PROGRESS_LABEL[progress] || "Lesson" : "Lesson coming"}</span>
+      <span className={`rm-status ${progress}`}>{progress !== "new" ? PROGRESS_LABEL[progress] : p.lesson === "built" ? "Lesson" : "Lesson coming"}</span>
     </>
   );
   return (

@@ -50,10 +50,10 @@ export const inAProblem = (e: Evidence) => e.task !== "diagnostic" && e.problem 
 const LESSON_TASKS = new Set<Task>(["exposure", "predict", "complexity", "recall", "reason", "implement"]);
 
 /**
- * The problems a student has actually worked through: evidence from inside the lesson, not a review
- * of it. Reading a statement in the drill or answering a placement question doesn't count.
+ * The problems a student has worked on: evidence from inside the lesson, not a review of it.
+ * (Finishing the lesson, which makes a problem "learned", is its saved note: see curriculum/roadmap.) Reading a statement in the drill or answering a placement question doesn't count.
  */
-export function learnedProblems(log: Evidence[]): Set<string> {
+export function workedProblems(log: Evidence[]): Set<string> {
   return new Set(log.filter((e) => LESSON_TASKS.has(e.task) && !e.review && e.problem !== "review").map((e) => e.problem));
 }
 

@@ -31,15 +31,24 @@ export const WEEKS: Week[] = [
 /** The week each concept is first taught. */
 export const introWeek = new Map<ConceptId, number>(WEEKS.flatMap((w) => w.introduces.map((c) => [c, w.week] as const)));
 
-/** The plan's default first Monday; week 16 ends Sunday 4 April 2027. Learners will set their own (P5). */
+/** A fixed first Monday, used only where no "today" applies (tests, the default parameter). */
 export const PLAN_START = "2026-12-14";
+
+const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+
+/** The Monday that makes `week` the week containing `today`, so "You're here" is true by default. */
+export function defaultStart(week: number, today = new Date()): string {
+  const monday = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+  monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7) - (week - 1) * 7);
+  return iso(monday);
+}
 
 const START_KEY = "pillow.planStart";
 
-/** The learner's own first day of the plan (a preference, not evidence), or the default. */
-export function planStart(): string {
+/** The learner's own first day of the plan (a preference, not evidence), or one that puts today in `week`. */
+export function planStart(week = 1, today = new Date()): string {
   try { const v = localStorage.getItem(START_KEY); if (v && /^\d{4}-\d{2}-\d{2}$/.test(v)) return v; } catch { /* storage may be unavailable */ }
-  return PLAN_START;
+  return defaultStart(week, today);
 }
 
 export function setPlanStart(date: string) {

@@ -10,7 +10,7 @@ import { progressOf } from "./roadmap";
 
 export interface Pattern { concept: ConceptId; state: State; problems: CurriculumProblem[]; week: number }
 
-export function readiness(states: Map<ConceptId, ConceptState>, log: Evidence[]) {
+export function readiness(states: Map<ConceptId, ConceptState>, log: Evidence[], finished: ReadonlySet<string>) {
   const core = CURRICULUM.filter((p) => p.tier === "core");
   const byConcept = new Map<ConceptId, CurriculumProblem[]>();
   for (const p of core) byConcept.set(p.primary, [...(byConcept.get(p.primary) ?? []), p]);
@@ -21,7 +21,7 @@ export function readiness(states: Map<ConceptId, ConceptState>, log: Evidence[])
     patterns,
     canSolve: patterns.filter((p) => p.state === "understood").length,
     week: currentWeek(states, log),
-    solved: CURRICULUM.filter((p) => progressOf(log, p.slug) === "solved").length,
+    learned: CURRICULUM.filter((p) => progressOf(log, p.slug, finished) === "learned").length,
     total: CURRICULUM.length,
   };
 }

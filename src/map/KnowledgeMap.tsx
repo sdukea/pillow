@@ -1,3 +1,4 @@
+import { useFinished } from "../lib/notes";
 import { useEffect, useMemo, useState } from "react";
 import { PROBLEMS, type Problem } from "../content/problems";
 import { CONCEPTS, type ConceptId, conceptById, depthOf, displayName } from "../knowledge/concepts";
@@ -30,7 +31,8 @@ export function KnowledgeMap({ onOpen, onHome, initial }: Props) {
   useEffect(() => { if (selected) document.querySelector(".concept")?.scrollIntoView({ block: "nearest" }); }, [selected]);
   const recs = useMemo(() => recommend(PROBLEMS, states, currentWeek(states, log)), [states, log]);
   useEffect(() => { document.title = "Your Map · Pillow"; }, []);
-  const ready = useMemo(() => readiness(states, log), [states, log]);
+  const finished = useFinished();
+  const ready = useMemo(() => readiness(states, log, finished), [states, log, finished]);
 
   return (
     <main className="kmap">
@@ -46,7 +48,7 @@ export function KnowledgeMap({ onOpen, onHome, initial }: Props) {
 
       <section className="ready" aria-labelledby="ready-title">
         <h2 id="ready-title" className="ready-head">You can solve {ready.canSolve} of {ready.patterns.length} core patterns</h2>
-        <p className="ready-sub">Week {ready.week} of 16 · {ready.solved} of {ready.total} problems solved</p>
+        <p className="ready-sub">Week {ready.week} of 16 · {ready.learned} of {ready.total} problems learned</p>
         <ul className="ready-grid">
           {ready.patterns.map((pt) => (
             <li key={pt.concept}>

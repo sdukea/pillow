@@ -10,7 +10,8 @@ const SCREENS = [
   ["map", "map"],
   ["concept card", "map?c=hash-map"],
   ["placement", "placement"],
-  ["review", "review"],
+  ["today", "today"],
+  ["recap", "p/two-sum/recap"],
   ["interview", "interview"],
   ["lesson overview", "p/two-sum"],
 ] as const;

@@ -46,7 +46,7 @@ export function Placement({ onRoadmap, onHome }: Props) {
           </p>
           <p className="pl-note">Your right answers are now evidence on your map. Wrong guesses weren’t recorded.</p>
           <div className="pl-actions">
-            <button type="button" className="btn btn-filled" onClick={onRoadmap}>Open Your Roadmap</button>
+            <button type="button" className="btn btn-filled" onClick={onRoadmap}>Open Your Pillow</button>
           </div>
         </section>
       </main>

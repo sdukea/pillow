@@ -15,10 +15,9 @@ function watchErrors(page: Page) {
   return errors;
 }
 
-/** Open Home's menu and pick an item (Home itself is only a search box). */
-async function menu(page: Page, item: string) {
-  await page.getByRole("button", { name: "Menu" }).click();
-  await page.getByRole("menuitem", { name: new RegExp(`^${item}`) }).click();
+/** Follow one of the links under Your path. */
+async function link(page: Page, name: string) {
+  await page.getByRole("button", { name, exact: true }).click();
 }
 
 
@@ -41,17 +40,20 @@ test("stepping through a run shows each step's explanation, one at a time", asyn
   await expect(count).toHaveText(before);
 });
 
-test("Home is only a search box; the menu leads to everything else, and the roadmap says where to start", async ({ page }) => {
+test("Your Pillow: search on top, then Today, the shelf and the path; a new student sees the one thing to do, with no menu @phone", async ({ page }) => {
   await page.goto("./");
-  await expect(page.getByRole("combobox")).toBeFocused();
-  await expect(page.getByRole("main").getByRole("button")).toHaveCount(1); // just the menu
-  await page.getByRole("button", { name: "Menu" }).click();
-  await expect(page.getByRole("menuitem")).toHaveText(["Roadmap", "Review", "Which trick?", "Mock interview", "Your map"]);
-  await page.keyboard.press("Escape");
-  await expect(page.getByRole("menuitem")).toHaveCount(0);
-  await menu(page, "Roadmap");
-  await expect(page.locator(".rm-next")).toContainText("Two Sum");
-  await page.locator(".rm-next").click();
+  await expect(page.getByRole("heading", { name: "Your Pillow", level: 1 })).toBeVisible();
+  await expect(page.getByRole("combobox")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Menu" })).toHaveCount(0);
+  await expect(page.locator(".yp-today")).toContainText("Start here: Two Sum");
+  await expect(page.getByRole("heading", { name: "Your shelf" })).toBeVisible();
+  await expect(page.locator(".yp-empty").first()).toContainText("Finish a lesson");
+  // Before any pattern is met, the path names the week and its first problem, not "0 of 27".
+  await expect(page.locator(".yp-ready")).toHaveText("Week 1: arrays and hashing. First problem: Two Sum");
+  const week1 = page.locator(".yp-week.now");
+  await expect(week1.locator(".yp-checkpoints li").first()).toBeVisible(); // its patterns, as checkpoints
+  await expect(week1.locator(".yp-problem").first()).toContainText("Not yet");
+  await page.getByRole("button", { name: "Start the lesson" }).click();
   await expect(page).toHaveURL(/\/p\/two-sum$/);
   await expect(page.getByRole("heading", { level: 1 })).toContainText("add up to a target");
 });
@@ -77,7 +79,7 @@ test("an unknown address says so and links home", async ({ page }) => {
 
 test("the roadmap starts at week 1, opens built lessons, and links planned problems to LeetCode @phone", async ({ page }) => {
   await page.goto("./");
-  await menu(page, "Roadmap");
+  await link(page, "All 205 problems");
   await expect(page.getByRole("heading", { name: "Roadmap" })).toBeVisible();
   await expect(page.getByText(/Week 1 of 16 · 205 problems/)).toBeVisible();
   const week1 = page.locator(".rm-week.now");
@@ -119,8 +121,7 @@ test("a concept's card shows what you've shown, one dimension at a time @phone",
 test("the placement check finds a starting week from right answers only, and the roadmap starts there @phone", async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto("./");
-  await menu(page, "Roadmap");
-  await page.getByRole("button", { name: "Find your starting week" }).click();
+  await link(page, "Find your starting week");
   await expect(page.getByRole("heading", { name: "Find your starting week" })).toBeVisible();
   const answer = async (text: string, verdict: string) => {
     await page.getByRole("button", { name: text }).click();
@@ -135,9 +136,9 @@ test("the placement check finds a starting week from right answers only, and the
   await expect(page.getByRole("heading", { name: "Week 3: Sliding windows and running totals" })).toBeVisible();
   const recorded = await page.evaluate(() => JSON.parse(localStorage.getItem("pillow.evidence") ?? "[]").map((e: { task: string; week: number }) => `${e.task}:${e.week}`));
   expect(recorded).toEqual(["diagnostic:1", "diagnostic:2"]);
-  await page.getByRole("button", { name: "Open Your Roadmap" }).click();
-  await expect(page.getByText(/Week 3 of 16/)).toBeVisible();
-  await expect(page.locator(".rm-next")).toContainText("Longest Substring Without Repeating Characters");
+  await page.getByRole("button", { name: "Open Your Pillow" }).click();
+  await expect(page.locator(".yp-ready")).toHaveText("Week 3: sliding windows and running totals");
+  await expect(page.locator(".yp-today")).toContainText("Longest Substring Without Repeating Characters");
 
   expect(errors).toEqual([]);
 });
@@ -149,7 +150,7 @@ test("a beginner can stop the placement check at once, and starts at week 1", as
   expect(await page.evaluate(() => localStorage.getItem("pillow.evidence"))).toBeNull();
 });
 
-test("reviews: the menu shows what's due, a miss shows the refresher, and answers become history @phone", async ({ page }) => {
+test("Today: a due review, then Which trick? items; a miss shows the refresher, and it's not due again straight away @phone", async ({ page }) => {
   const errors = watchErrors(page);
   await page.addInitScript(() => {
     if (sessionStorage.getItem("seeded")) return;
@@ -159,8 +160,10 @@ test("reviews: the menu shows what's due, a miss shows the refresher, and answer
     localStorage.setItem("pillow.evidence", JSON.stringify([{ at: now - 20 * D, task: "recall", problem: "review", concepts: ["graphs"], correct: true, detail: "seed" }]));
   });
   await page.goto("./");
-  await page.getByRole("button", { name: "Menu" }).click();
-  await page.getByRole("menuitem", { name: /^Review.*1 due/ }).click();
+  await expect(page.locator(".yp-today")).toContainText("1 to review, and a few Which trick?");
+  await page.getByRole("button", { name: "Start today’s session" }).click();
+  await expect(page).toHaveURL(/\/today$/);
+  await expect(page.locator(".map-sub")).toHaveText(/^1 of \d+ · Review$/);
   // The concept's name is the answer here, so only the kind of question shows until it's answered.
   await expect(page.locator(".rv-kind")).toHaveText("When to use it");
   await page.locator(".choice").filter({ hasNotText: /^Graphs$/ }).first().click(); // any wrong one
@@ -168,15 +171,23 @@ test("reviews: the menu shows what's due, a miss shows the refresher, and answer
   await expect(page.getByText("Not this time. Here’s the refresher:")).toBeVisible();
   await expect(page.locator(".rv-refresh .facts li").first()).toBeVisible();
   await page.getByRole("button", { name: "Continue" }).click();
-  await expect(page.getByRole("heading", { name: "0 of 1 remembered" })).toBeVisible();
+  // Then two or three Which trick? items from week 1.
+  let drills = 0;
+  while (await page.locator(".map-sub").innerText().then((t) => t.includes("Which trick?"))) {
+    await page.locator(".ss-options .choice").first().click();
+    await page.getByRole("button", { name: /^(Next|Finish)$/ }).click();
+    drills++;
+  }
+  expect(drills).toBeGreaterThanOrEqual(2);
+  expect(drills).toBeLessThanOrEqual(3);
+  await expect(page.getByRole("heading", { name: /^\d+ of \d+ right$/ })).toBeVisible();
   await expect(page.locator(".rv-history li")).toContainText("Graphs");
   const recorded = await page.evaluate(() => JSON.parse(localStorage.getItem("pillow.evidence")!).filter((e: { review?: boolean }) => e.review));
   expect(recorded).toHaveLength(1);
   expect(recorded[0]).toMatchObject({ task: "recall", problem: "review", concepts: ["graphs"], correct: false });
-  // Missed, so it's "Needs work" now, not due for review: the menu shows nothing due.
-  await page.goto("./");
-  await page.getByRole("button", { name: "Menu" }).click();
-  await expect(page.getByRole("menuitem", { name: "Review", exact: true })).toBeVisible();
+  // Answered just now, so nothing is due: Today points to the next lesson instead.
+  await page.locator(".pl-actions").getByRole("button", { name: "Back to Your Pillow" }).click();
+  await expect(page.locator(".yp-today")).toContainText("Two Sum");
   expect(errors).toEqual([]);
 });
 
@@ -184,7 +195,7 @@ test("a mock interview on an unseen problem: five stages, hidden tests, then a r
   test.setTimeout(120_000);
   const errors = watchErrors(page);
   await page.goto("./");
-  await menu(page, "Mock interview");
+  await link(page, "Mock interview");
   await page.getByRole("button", { name: "Start the Interview" }).click();
   await expect(page.getByText("Given a list of integers")).toBeVisible();
   // Clarify: the three that matter.

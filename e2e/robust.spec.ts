@@ -5,8 +5,8 @@ import { expect, test } from "@playwright/test";
 // must still open, without crashing to the error screen.
 
 const GARBAGE = ["not json{", "null", "42", "\"a string\"", "{\"x\":1}", "[1, \"two\", null, {\"at\": \"soon\"}]"];
-const KEYS = ["pillow.evidence", "pillow.notes", "pillow.recent", "pillow.shelf", "pillow.interviews", "pillow.placement", "pillow.planStart", "pillow.speed", "pillow.mapMode", "pillow.roadmapTiers", "pillow.code.two-sum"];
-const SCREENS = ["./", "roadmap", "map", "map?c=hash-map", "placement", "review", "interview", "p/two-sum"];
+const KEYS = ["pillow.evidence", "pillow.notes", "pillow.words", "pillow.recent", "pillow.shelf", "pillow.interviews", "pillow.placement", "pillow.planStart", "pillow.speed", "pillow.mapMode", "pillow.roadmapTiers", "pillow.code.two-sum"];
+const SCREENS = ["./", "today", "roadmap", "map", "map?c=hash-map", "placement", "interview", "p/two-sum", "p/two-sum/recap"];
 
 for (const [i, junk] of GARBAGE.entries()) {
   test(`every screen survives corrupted saved data (${i + 1}: ${junk.slice(0, 12)})`, async ({ page }) => {

@@ -93,7 +93,7 @@ function Screens() {
   if (route.path === "/placement") {
     return (
       <Suspense fallback={<main className="placement" aria-busy="true" />}>
-        <Placement onRoadmap={() => go("/roadmap", { replace: true })} onHome={home} />
+        <Placement onRoadmap={() => go("/", { replace: true })} onHome={home} />
       </Suspense>
     );
   }

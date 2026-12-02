@@ -29,14 +29,12 @@ async function placement(page: Page, stopAt: number) {
 
 test("a beginner starts at week 1 with Two Sum, and their first answers come back for review @phone", async ({ page }) => {
   await page.goto("./");
-  await page.getByRole("button", { name: "Menu" }).click();
-  await page.getByRole("menuitem", { name: "Roadmap" }).click();
   await page.getByRole("button", { name: "Find your starting week" }).click();
   await page.getByRole("button", { name: "I haven’t learned this yet" }).click();
   await expect(page.getByRole("heading", { name: "Week 1: Arrays and hashing" })).toBeVisible();
-  await page.getByRole("button", { name: "Open Your Roadmap" }).click();
-  await expect(page.getByText(/Week 1 of 16/)).toBeVisible();
-  await page.locator(".rm-next").click();
+  await page.getByRole("button", { name: "Open Your Pillow" }).click();
+  await expect(page.locator(".yp-today")).toContainText("Start here: Two Sum");
+  await page.getByRole("button", { name: "Start the lesson" }).click();
   await expect(page).toHaveURL(/\/p\/two-sum$/);
   await expect(page.getByRole("list", { name: "Slide 1 of 8" })).toBeVisible();
   // On the aha slide, find the trick: a right answer is evidence. A week later it's due for review.
@@ -49,25 +47,25 @@ test("a beginner starts at week 1 with Two Sum, and their first answers come bac
     localStorage.setItem("pillow.evidence", JSON.stringify(log));
   });
   await page.goto("./");
-  await page.getByRole("button", { name: "Menu" }).click();
-  await expect(page.getByRole("menuitem", { name: /^Review.*due/ })).toBeVisible();
+  await expect(page.locator(".yp-today")).toContainText("to review");
+  await expect(page.getByRole("button", { name: "Start today’s session" })).toBeVisible();
 });
 
 test("an intermediate student who knows weeks 1–3 starts at week 4, on Valid Parentheses", async ({ page }) => {
   await placement(page, 4);
   await expect(page.getByRole("heading", { name: "Week 4: Stacks" })).toBeVisible();
-  await page.getByRole("button", { name: "Open Your Roadmap" }).click();
-  await expect(page.getByText(/Week 4 of 16/)).toBeVisible();
-  await expect(page.locator(".rm-next")).toContainText("Valid Parentheses");
+  await page.getByRole("button", { name: "Open Your Pillow" }).click();
+  await expect(page.locator(".yp-ready")).toHaveText("Week 4: stacks");
+  await expect(page.locator(".yp-today")).toContainText("Valid Parentheses");
 
 });
 
 test("an advanced student who passes every week lands on review and mock interviews, and can start one", async ({ page }) => {
   await placement(page, 16);
   await expect(page.getByRole("heading", { name: "Week 16: Review and mock interviews" })).toBeVisible();
-  await page.getByRole("button", { name: "Open Your Roadmap" }).click();
-  await expect(page.getByText(/Week 16 of 16/)).toBeVisible();
-  await page.goto("interview");
+  await page.getByRole("button", { name: "Open Your Pillow" }).click();
+  await expect(page.locator(".yp-ready")).toHaveText("Week 16: review and mock interviews");
+  await page.getByRole("button", { name: "Mock interview", exact: true }).click();
   await page.getByRole("button", { name: "Start the Interview" }).click();
   await expect(page.locator(".iv-statement")).toBeVisible();
   await expect(page.getByText("What would you ask before starting?")).toBeVisible();

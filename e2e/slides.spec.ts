@@ -209,34 +209,47 @@ test("after the aha, the student writes the key line: equivalent forms pass, mis
   expect(log.at(-1)).toMatchObject({ task: "reconstruct", correct: true, concepts: ["complement"] });
 });
 
-test("Which trick?: name the technique from the statement alone, see why, and it counts as evidence @phone", async ({ page }) => {
-  await page.goto("./");
-  await page.getByRole("button", { name: "Menu" }).click();
-  await page.getByRole("menuitem", { name: "Which trick?" }).click();
-  await expect(page.getByRole("heading", { name: "Which Trick?" })).toBeVisible();
-  for (let k = 1; k <= 5; k++) {
-    await expect(page.locator(".map-sub")).toHaveText(`${k} of 5`);
-    await expect(page.getByRole("button", { name: k === 5 ? "Finish" : "Next" })).toHaveCount(0); // answer first
+test("Which trick? in Today: the statement alone, then why and the trick, and it counts as evidence; old links land on Today @phone", async ({ page }) => {
+  await page.addInitScript(() => {
+    if (sessionStorage.getItem("seeded")) return;
+    sessionStorage.setItem("seeded", "1");
+    // One review due, so there's a session, which ends with Which trick? items.
+    localStorage.setItem("pillow.evidence", JSON.stringify([{ at: Date.now() - 20 * 86_400_000, task: "recall", problem: "review", concepts: ["graphs"], correct: true, detail: "seed" }]));
+  });
+  await page.goto("drill");
+  await expect(page).toHaveURL(/\/today$/);
+  await page.locator(".choice").first().click();
+  await page.getByRole("button", { name: "Continue" }).click();
+  let k = 0;
+  while (await page.locator(".map-sub").innerText().then((t) => t.includes("Which trick?"))) {
     await expect(page.getByText("This was")).toHaveCount(0); // the title can name the trick: hidden until answered
     await page.locator(".ss-options .choice").first().click();
     await expect(page.locator(".pl-explain")).toContainText("Reach for it when:");
     await expect(page.locator(".drill-links")).toContainText("This was");
-    await page.getByRole("button", { name: k === 5 ? "Finish" : "Next" }).click();
+    await page.getByRole("button", { name: /^(Next|Finish)$/ }).click();
+    k++;
   }
-  await expect(page.getByRole("heading", { name: /of 5 spotted/ })).toBeVisible();
   const drills = await evidence(page).then((log) => log.filter((e) => e.task === "drill"));
-  expect(drills).toHaveLength(5);
-  expect(new Set(drills.map((e) => (e as { problem?: string }).problem)).size).toBe(5);
+  expect(drills).toHaveLength(k);
+  expect(new Set(drills.map((e) => (e as { problem?: string }).problem)).size).toBe(k);
 });
 
-test("the map leads with interview readiness: patterns you can solve, your week, problems solved", async ({ page }) => {
-  await page.goto("map");
-  await expect(page.getByRole("heading", { name: /^You can solve 0 of \d+ core patterns$/ })).toBeVisible();
-  await expect(page.locator(".ready-sub")).toHaveText("Week 1 of 16 · 0 of 205 problems learned");
-  const first = page.locator(".ready-chip").first();
-  await expect(first).toContainText("unlocks");
-  await first.click();
+test("Your path names the week until a pattern is met, then shows readiness; Concepts are ordered by week", async ({ page }) => {
+  await page.goto("./");
+  await expect(page.locator(".yp-ready")).toHaveText("Week 1: arrays and hashing. First problem: Two Sum");
+  await page.getByRole("button", { name: "Concepts", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Concepts", level: 1 })).toBeVisible();
+  await expect(page.locator(".cl-group h2").first()).toContainText("Week 1: Arrays and hashing");
+  await page.locator(".cl-row").first().click();
   await expect(page.locator(".concept")).toBeVisible(); // its reference card opens
+  // Once a pattern is understood (clean answers from different tasks, hours apart), readiness appears.
+  await page.evaluate(() => {
+    const H = 3_600_000, now = Date.now();
+    const e = (at: number, task: string) => ({ at: now - at * H, task, problem: "two-sum", concepts: ["hash-map"], correct: true, detail: "seed" });
+    localStorage.setItem("pillow.evidence", JSON.stringify([e(30, "predict"), e(20, "recall"), e(19, "implement")]));
+  });
+  await page.goto("./");
+  await expect(page.locator(".yp-ready")).toHaveText(/^1 of \d+ patterns · week 1 of 16$/);
 });
 
 test("the editor keeps up with fast typing: Enter, indentation and all", async ({ page }) => {

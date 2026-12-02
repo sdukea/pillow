@@ -626,7 +626,7 @@ svg .solid { fill: currentColor; stroke: none; }
 .pl-card { background: var(--surface); border-radius: 22px; padding: 22px 24px; }
 .pl-second { font-size: 13px; font-weight: 600; color: var(--chg); }
 .pl-after { display: grid; gap: 10px; justify-items: start; }
-.pl-explain { font-size: 17px; line-height: 1.45; }
+.pl-explain, .drill-trick { font-size: 17px; line-height: 1.45; }
 .pl-skip { justify-self: start; color: var(--muted); }
 .pl-result { background: var(--surface); border-radius: 22px; padding: 28px 24px; display: grid; gap: 10px; }
 .pl-result h2 { font-size: clamp(26px, 4vw, 34px); font-weight: 700; letter-spacing: -0.02em; }

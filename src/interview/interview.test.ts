@@ -133,6 +133,17 @@ describe("choosing interviews, and readiness", () => {
     expect(nextInterview([], INTERVIEWS.map((q) => report(q.slug, true)), 16)).toBeNull();
   });
 
+  it("a drill or a placement answer doesn't use a problem up: only a lesson or an interview does", () => {
+    const glimpsed: Evidence[] = [
+      { at: 0, task: "drill", problem: "contains-duplicate", concepts: ["hash-set"], correct: true, detail: "" },
+      { at: 0, task: "diagnostic", problem: "contains-duplicate", concepts: ["hash-set"], correct: true, detail: "" },
+      { at: 0, task: "recall", problem: "contains-duplicate", concepts: ["hash-set"], correct: true, review: true, detail: "" },
+    ];
+    expect(nextInterview(glimpsed, [], 1)?.slug).toBe("contains-duplicate");
+    const interviewed: Evidence[] = [{ at: 0, task: "interview", problem: "contains-duplicate", concepts: ["hash-set"], correct: false, detail: "" }];
+    expect(nextInterview(interviewed, [], 1)?.slug).not.toBe("contains-duplicate");
+  });
+
   it("readiness counts passes among the last five", () => {
     const rs = [true, false, true, true, false, false].map((ok, i) => report(`x${i}`, ok, i));
     expect(readiness(rs)).toEqual({ passed: 2, of: 5 });

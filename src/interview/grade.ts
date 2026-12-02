@@ -2,7 +2,7 @@
 // supplies the choices, the code's test results and its measured growth.
 import type { GrowthClass } from "../../engine/analysis/growth";
 import { introWeek } from "../curriculum/weeks";
-import type { Evidence } from "../knowledge/evidence";
+import { type Evidence, learnedProblems } from "../knowledge/evidence";
 import { asGoodAs, type CaseResult, type Growth } from "../solve/check";
 import { INTERVIEWS, type InterviewProblem, type Time, TIMES } from "./problems";
 
@@ -89,11 +89,12 @@ export interface Report { slug: string; at: number; stages: Record<Stage, Graded
 export const weekOf = (p: InterviewProblem) => Math.max(...p.concepts.map((c) => introWeek.get(c) ?? 16));
 
 /**
- * The next interview: a problem the student hasn't met (no evidence on it, no earlier interview).
+ * The next interview: a problem the student hasn't met (no lesson or interview on it).
  * Prefer the latest one their roadmap week has reached; otherwise the earliest one left.
  */
 export function nextInterview(log: Evidence[], reports: Report[], week: number): InterviewProblem | null {
-  const met = new Set([...log.map((e) => e.problem), ...reports.map((r) => r.slug)]);
+  // Only a lesson or an interview uses a problem up. A drill shows just its statement, so it stays unseen.
+  const met = new Set([...learnedProblems(log), ...log.filter((e) => e.task === "interview").map((e) => e.problem), ...reports.map((r) => r.slug)]);
   const fresh = INTERVIEWS.filter((p) => !met.has(p.slug));
   const reached = fresh.filter((p) => weekOf(p) <= week).sort((a, b) => weekOf(b) - weekOf(a));
   return reached[0] ?? [...fresh].sort((a, b) => weekOf(a) - weekOf(b))[0] ?? null;

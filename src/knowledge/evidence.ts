@@ -46,6 +46,17 @@ export interface Evidence {
  *  questions about the concept itself ("review") don't count as using it somewhere else. */
 export const inAProblem = (e: Evidence) => e.task !== "diagnostic" && e.problem !== "review";
 
+/** Tasks that happen inside a lesson. Drills, placement, reviews and interviews are elsewhere. */
+const LESSON_TASKS = new Set<Task>(["exposure", "predict", "complexity", "recall", "reason", "implement"]);
+
+/**
+ * The problems a student has actually worked through: evidence from inside the lesson, not a review
+ * of it. Reading a statement in the drill or answering a placement question doesn't count.
+ */
+export function learnedProblems(log: Evidence[]): Set<string> {
+  return new Set(log.filter((e) => LESSON_TASKS.has(e.task) && !e.review && e.problem !== "review").map((e) => e.problem));
+}
+
 const KEY = "pillow.evidence";
 const MAX = 5000;
 const listeners = new Set<() => void>();

@@ -53,9 +53,14 @@ test("a first visit is a calm welcome: one sentence, one button to try a problem
   await expect(page.getByRole("button", { name: "Continue Two Sum" })).toBeVisible();
 });
 
-test("after a first finished lesson, home is Your Pillow: Today, the shelf and the path @phone", async ({ page }) => {
+test("a returning student gets the same calm home, with their next step, and Your Pillow one link away @phone", async ({ page }) => {
   await page.addInitScript((n) => localStorage.setItem("pillow.notes", n), JSON.stringify([{ slug: "two-sum", title: "Two Sum", trick: "Remember each number you pass. Then ask: is my partner already here?", recognize: "A pair that adds up to a target? Look up the partner.", pattern: "Complement lookup", savedAt: 0, recalls: 0 }]));
   await page.goto("./");
+  await expect(page.getByRole("heading", { name: "Pillow", level: 1 })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Next problem" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Your shelf" })).toHaveCount(0);
+  await page.getByRole("button", { name: "Your Pillow: your shelf and your path" }).click();
+  await expect(page).toHaveURL(/\/pillow$/);
   await expect(page.getByRole("heading", { name: "Your Pillow", level: 1 })).toBeVisible();
   await expect(page.locator(".yp-today")).toContainText("Next:");
   await expect(page.locator(".yp-card")).toContainText("Two Sum");
@@ -168,8 +173,10 @@ test("Today: a due review, then Which trick? items; a miss shows the refresher, 
     localStorage.setItem("pillow.evidence", JSON.stringify([{ at: now - 20 * D, task: "recall", problem: "review", concepts: ["graphs"], correct: true, detail: "seed" }]));
     localStorage.setItem("pillow.notes", JSON.stringify([{ slug: "two-sum", title: "Two Sum", trick: "Remember each number you pass. Then ask: is my partner already here?", recognize: "A pair that adds up to a target? Look up the partner.", pattern: "Complement lookup", savedAt: 0, recalls: 0 }]));
   });
-  await page.goto("./");
+  // Something's due, so home's one button is today's session; Your Pillow's card says what's in it.
+  await page.goto("pillow");
   await expect(page.locator(".yp-today")).toContainText("1 to review, and a few Which trick?");
+  await page.goto("./");
   await page.getByRole("button", { name: "Start today’s session" }).click();
   await expect(page).toHaveURL(/\/today$/);
   await expect(page.locator(".map-sub")).toHaveText(/^1 of \d+ · Review$/);

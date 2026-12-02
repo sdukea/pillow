@@ -56,7 +56,7 @@ export function Explain({ query, onOpen, onHome }: { query: string; onOpen: (slu
 
   return (
     <main className="explain">
-      <button type="button" className="glass-circle explain-back" onClick={onHome} aria-label="Back to Your Pillow">
+      <button type="button" className="glass-circle explain-back" onClick={onHome} aria-label="Back to Pillow">
         <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M12.5 4.5 7 10l5.5 5.5" /></svg>
       </button>
       <section className="explain-body" aria-live="polite">

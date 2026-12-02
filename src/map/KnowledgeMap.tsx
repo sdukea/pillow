@@ -34,7 +34,7 @@ export function KnowledgeMap({ onOpen, onHome, initial }: Props) {
   return (
     <main className="kmap">
       <header className="map-top">
-        <button type="button" className="glass-circle" onClick={onHome} aria-label="Back to Your Pillow">
+        <button type="button" className="glass-circle" onClick={onHome} aria-label="Back">
           <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M12.5 4.5 7 10l5.5 5.5" /></svg>
         </button>
         <div>

@@ -61,7 +61,7 @@ export function Slideshow({ problem, onHome, onOpen }: Props) {
   return (
     <div className={`slideshow kind-${slide.kind}`}>
       <header className="ss-top">
-        <button type="button" className="glass-circle" onClick={onHome} aria-label="Back to Your Pillow">
+        <button type="button" className="glass-circle" onClick={onHome} aria-label="Back to Pillow">
           <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M12.5 4.5 7 10l5.5 5.5" /></svg>
         </button>
         <ol className="ss-dots" aria-label={`Slide ${at + 1} of ${slides.length}`}>

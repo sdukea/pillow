@@ -21,7 +21,7 @@ export function Stats({ onHome }: { onHome: () => void }) {
   return (
     <main className="review stats">
       <header className="map-top">
-        <button type="button" className="glass-circle" onClick={onHome} aria-label="Back to Your Pillow">
+        <button type="button" className="glass-circle" onClick={onHome} aria-label="Back to Pillow">
           <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M12.5 4.5 7 10l5.5 5.5" /></svg>
         </button>
         <div><h1>Stats</h1><p className="map-sub">From this browser only. Nothing is sent anywhere.</p></div>

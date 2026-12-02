@@ -44,10 +44,9 @@ test("a beginner starts at week 1 with Two Sum, and their first answers come bac
     const log = JSON.parse(localStorage.getItem("pillow.evidence") ?? "[]").map((e: { at: number }) => ({ ...e, at: e.at - week }));
     localStorage.setItem("pillow.evidence", JSON.stringify(log));
   });
-  // The lesson isn't finished yet, so home stays the welcome and offers to carry on; the answer is due in Today.
+  // A week on, the answer is due: home's one button is today's session.
   await page.goto("./");
-  await expect(page.getByRole("button", { name: "Continue Two Sum" })).toBeVisible();
-  await page.goto("today");
+  await page.getByRole("button", { name: "Start today’s session" }).click();
   await expect(page.locator(".map-sub")).toHaveText(/^1 of \d+ · Review$/);
 });
 

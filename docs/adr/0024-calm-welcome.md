@@ -1,34 +1,41 @@
-# ADR 0024: A calm welcome until the first lesson is finished
+# ADR 0024: A calm home for everyone; Your Pillow one link away
 
 **Status:** accepted, 2026-12-03. Refines ADR 0023.
 
 ## Context
 
-ADR 0023 made Your Pillow (Today, the shelf, the path) the home for
-everyone. The product owner found it intimidating as a first screen: a new
-student meets empty boxes and a 16-week plan before doing anything, which
-mostly says "this is a lot of work".
+ADR 0023 made Your Pillow (Today, the shelf, the path) the home. The product
+owner found it intimidating: a new student meets empty boxes and a 16-week
+plan before doing anything. A first fix showed a welcome only until the first
+finished lesson. The product owner then asked for the calm home for
+everyone.
 
 ## Decision
 
-Home has two faces:
-- **Until the first lesson is finished: a calm welcome.**
-  - "Pillow" and one sentence: "Understand interview problems, one idea at
-    a time."
-  - One button: "Try your first problem". It opens the next problem on the
-    student's path, which is Two Sum for a beginner, or the lesson for the
-    week placement put them in.
-  - If a lesson is already under way, the button reads "Continue <problem>".
-  - A quiet link for students who already know some DSA: "Find your level".
-  - The search box, below.
-- **After the first finished lesson: Your Pillow.**
+1. **Home (`/`) is the same calm screen for every student:**
+   - "Pillow" and one sentence: "Understand interview problems, one idea at
+     a time."
+   - One button for the one next step.
+   - One quiet link.
+   - The search box, below.
+2. **The button is whatever comes next,** in this order:
+   - "Start today's session" when something is due (weak concepts or FSRS
+     reviews);
+   - "Continue <problem>" for a lesson under way;
+   - "Next problem" for a returning student;
+   - "Try your first problem" for a new one.
 
-Placement ends with "Start your first problem", which goes straight to that
-problem.
+   Next and first problems come from the student's path, so placement
+   counts.
+3. **The link:**
+   - A new student sees "Already know some? Find your level".
+   - A returning student sees "Your Pillow: your shelf and your path",
+     which opens `/pillow`.
+4. **Your Pillow lives at `/pillow`.** Today and the recap return there.
+   Placement ends with "Start your first problem".
 
 ## Consequences
 
-- **A student who started a lesson without finishing it** keeps the welcome.
-  Anything due is still waiting in `/today`.
-- **Your Pillow's first-visit wording is gone,** since it can no longer
-  appear ("Start here", "First problem").
+- **Students never land on a dashboard.** The shelf, path and readiness are
+  there when they want them.
+- **Due reviews aren't hidden:** they become home's one button.

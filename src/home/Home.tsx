@@ -1,15 +1,16 @@
-import { lazy, Suspense, useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { PROBLEMS, type Problem } from "../content/problems";
 import { useEvidence, workedProblems } from "../knowledge/evidence";
+import { assess } from "../knowledge/model";
+import { dueForReview } from "../review/queue";
 import { matchProblems } from "../lib/match";
 import { migrateOld, useFinished } from "../lib/notes";
 import { serverStatus } from "../lib/remote";
 
-// Home has two faces (ADR 0024). Until a student finishes their first lesson, it's a calm welcome:
-// one sentence, one button to try a problem, and a quiet search. After that it's Your Pillow
-// (ADR 0023): search, then Today, the shelf and the path.
-
-const YourPillow = lazy(() => import("./YourPillow"));
+// Home is a calm welcome for everyone (ADR 0024): one sentence, one button for the one next step,
+// and a quiet search. The button is whatever comes next: today's session when something's due, the
+// lesson under way, the next problem, or a first problem. Your Pillow (Today, the shelf and the
+// path, ADR 0023) is its own page, one quiet link away.
 
 interface Props {
   onOpen: (slug: string) => void;
@@ -22,9 +23,16 @@ interface Props {
 export function Home({ onOpen, onExplain, onGo, onStart }: Props) {
   const finished = useFinished();
   const log = useEvidence();
-  const welcome = finished.size === 0;
-  // A lesson already begun is the one to go back to.
-  const started = welcome ? PROBLEMS.find((p) => workedProblems(log).has(p.slug)) : undefined;
+  const states = useMemo(() => assess(log), [log]);
+  const returning = finished.size > 0;
+  // What's due: up to three weak concepts, and the reviews FSRS has scheduled.
+  const due = Math.min(3, [...states.values()].filter((st) => st.state === "shaky").length) + dueForReview(states).length;
+  // A lesson already begun, and not finished, is the one to go back to.
+  const started = PROBLEMS.find((p) => workedProblems(log).has(p.slug) && !finished.has(p.slug));
+  const next = due > 0 ? { label: "Start today’s session", go: () => onGo("/today") }
+    : started ? { label: `Continue ${started.title}`, go: () => onOpen(started.slug) }
+    : returning ? { label: "Next problem", go: onStart }
+    : { label: "Try your first problem", go: onStart };
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
   const [canExplain, setCanExplain] = useState(false);
@@ -38,7 +46,7 @@ export function Home({ onOpen, onExplain, onGo, onStart }: Props) {
   const listId = useId();
 
   useEffect(() => {
-    document.title = welcome ? "Pillow" : "Your Pillow";
+    document.title = "Pillow";
     migrateOld(PROBLEMS);
     // "Explain" a problem that isn't built in only when a server can actually do it. Static builds
     // (GitHub Pages) have no server, so they don't even ask; set VITE_EXPLAIN=1 where one runs.
@@ -46,7 +54,7 @@ export function Home({ onOpen, onExplain, onGo, onStart }: Props) {
     let live = true;
     serverStatus().then((s) => { if (live) setCanExplain(s.explain); });
     return () => { live = false; };
-  }, [welcome]);
+  }, []);
 
   const typed = query.trim();
   const matches = matchProblems(query);
@@ -113,27 +121,15 @@ export function Home({ onOpen, onExplain, onGo, onStart }: Props) {
       </form>
   );
 
-  if (welcome) {
-    return (
-      <main className="home welcome">
-        <h1 className="wordmark">Pillow</h1>
-        <p className="welcome-line">Understand interview problems, one idea at a time.</p>
-        <button type="button" className="btn-filled welcome-start" onClick={() => (started ? onOpen(started.slug) : onStart())}>
-          {started ? `Continue ${started.title}` : "Try your first problem"}
-        </button>
-        <button type="button" className="link welcome-alt" onClick={() => onGo("/placement")}>Already know some? Find your level</button>
-        {search}
-      </main>
-    );
-  }
-
   return (
-    <main className="home your-pillow">
-      <h1 className="yp-title">Your Pillow</h1>
+    <main className="home welcome">
+      <h1 className="wordmark">Pillow</h1>
+      <p className="welcome-line">Understand interview problems, one idea at a time.</p>
+      <button type="button" className="btn-filled welcome-start" onClick={next.go}>{next.label}</button>
+      {returning
+        ? <button type="button" className="link welcome-alt" onClick={() => onGo("/pillow")}>Your Pillow: your shelf and your path</button>
+        : <button type="button" className="link welcome-alt" onClick={() => onGo("/placement")}>Already know some? Find your level</button>}
       {search}
-      <Suspense fallback={<div className="yp-loading" aria-busy="true" />}>
-        <YourPillow onOpen={onOpen} onToday={() => onGo("/today")} onRecap={(slug) => onGo(`/p/${slug}/recap`)} onGo={onGo} />
-      </Suspense>
     </main>
   );
 }

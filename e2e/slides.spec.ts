@@ -236,7 +236,7 @@ test("Which trick? in Today: the statement alone, then why and the trick, and it
 
 test("Your path names the week until a pattern is met, then shows readiness; Concepts are ordered by week", async ({ page }) => {
   await page.addInitScript((n) => localStorage.setItem("pillow.notes", n), JSON.stringify([{ slug: "two-sum", title: "Two Sum", trick: "Remember each number you pass. Then ask: is my partner already here?", recognize: "A pair that adds up to a target? Look up the partner.", pattern: "Complement lookup", savedAt: 0, recalls: 0 }]));
-  await page.goto("./");
+  await page.goto("pillow");
   await expect(page.locator(".yp-ready")).toHaveText("Week 1: arrays and hashing");
   await page.getByRole("button", { name: "Concepts", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Concepts", level: 1 })).toBeVisible();
@@ -249,7 +249,7 @@ test("Your path names the week until a pattern is met, then shows readiness; Con
     const e = (at: number, task: string) => ({ at: now - at * H, task, problem: "two-sum", concepts: ["hash-map"], correct: true, detail: "seed" });
     localStorage.setItem("pillow.evidence", JSON.stringify([e(30, "predict"), e(20, "recall"), e(19, "implement")]));
   });
-  await page.goto("./");
+  await page.goto("pillow");
   await expect(page.locator(".yp-ready")).toHaveText(/^1 of \d+ patterns · week 1 of 16$/);
 });
 

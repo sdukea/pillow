@@ -15,6 +15,7 @@ const Roadmap = lazy(() => import("./roadmap/Roadmap").then((m) => ({ default: m
 const Interview = lazy(() => import("./interview/Interview").then((m) => ({ default: m.Interview })));
 const Planned = lazy(() => import("./planned/Planned").then((m) => ({ default: m.Planned })));
 const Stats = lazy(() => import("./stats/Stats").then((m) => ({ default: m.Stats })));
+const PillowPage = lazy(() => import("./home/PillowPage").then((m) => ({ default: m.PillowPage })));
 const Recap = lazy(() => import("./shelf/Recap").then((m) => ({ default: m.Recap })));
 const Today = lazy(() => import("./today/Today").then((m) => ({ default: m.Today })));
 // Development only: compiled out of production builds.
@@ -22,7 +23,8 @@ const Lab = import.meta.env.DEV ? lazy(() => import("./lab/Lab").then((m) => ({ 
 const Placement = lazy(() => import("./diagnostic/Placement").then((m) => ({ default: m.Placement })));
 
 // Routes:
-//   /                      Your Pillow: search, Today, your shelf, your path
+//   /                      a calm welcome: one sentence, the one next step, and search
+//   /pillow                Your Pillow: Today, your shelf, your path
 //   /p/<slug>              the problem as a slideshow: one screen, one aha per slide
 //   /p/<slug>/recap        a 60-second recap from the shelf: the trick, a key frame, your words
 //   /p/<slug>/play, /lesson  old addresses: they open the slideshow
@@ -53,7 +55,7 @@ function Screens() {
     // The playground and the full lesson were folded into the slideshow; old links still land.
     if (m[2] === "/recap") {
       const p = PROBLEMS.find((x) => x.slug === m[1]);
-      if (p?.lesson) return <WithData key={p.slug} problem={p}><Recap problem={p} onLesson={() => go(`/p/${p.slug}`)} onHome={home} /></WithData>;
+      if (p?.lesson) return <WithData key={p.slug} problem={p}><Recap problem={p} onLesson={() => go(`/p/${p.slug}`)} onHome={() => go("/pillow")} /></WithData>;
     }
     if (m[2]) return <Redirect to={`/p/${m[1]}`} go={go} />;
     const show = (problem: Problem) => <Slideshow key={problem.slug} problem={problem} onHome={home} onOpen={(slug) => go(`/p/${slug}`)} />;
@@ -83,10 +85,13 @@ function Screens() {
   if (route.path === "/stats") {
     return <Stats onHome={home} />;
   }
+  if (route.path === "/pillow") {
+    return <PillowPage onOpen={(slug) => go(`/p/${slug}`)} onGo={(path) => go(path)} onHome={home} />;
+  }
   if (route.path === "/today") {
     return (
       <Suspense fallback={<main className="review" aria-busy="true" />}>
-        <Today onOpen={(slug) => go(`/p/${slug}`)} onConcept={(id) => go(`/map?c=${id}`)} onHome={home} />
+        <Today onOpen={(slug) => go(`/p/${slug}`)} onConcept={(id) => go(`/map?c=${id}`)} onHome={() => go("/pillow")} />
       </Suspense>
     );
   }

@@ -46,6 +46,14 @@ For **Understood**, all of these must hold:
 
 Each records `correct`, `hinted` and `misconception`.
 
+## Which problems a student has learned (Brief 2, A)
+
+`learnedProblems()` in `src/knowledge/evidence.ts`: problems with evidence
+from inside a lesson (exposure, predict, complexity, recall, reason,
+implement), not counting reviews. Reviews only ask about these problems, and
+only these or interviews use a problem up for mock interviews. A drill or a
+placement answer shows a statement, not the lesson, so it doesn't count.
+
 ## Built: six dimensions (P4, `src/knowledge/dimensions.ts`)
 
 One state hides real differences: a student can recognise a sliding window

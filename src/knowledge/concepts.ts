@@ -80,6 +80,30 @@ export const CONCEPTS = [
   { id: "math", kind: "foundation", name: "Number tricks", term: "math", means: "Arithmetic facts that replace loops: digits, remainders, powers.", requires: ["loops"], facts: ["n % 10 is the last digit; n // 10 drops it.", "Fast power squares the base and halves the exponent: O(log n).", "In Python, % of a negative number is never negative: -7 % 3 is 2."], useWhen: "Digits, powers, repeating sequences, geometry on a grid." },
 ] as const satisfies readonly Concept[];
 
+/**
+ * Patterns students genuinely mix up, as pairs (the order doesn't matter). "Which trick?" draws its
+ * wrong options from these first, so a wrong answer is a real confusion, not a random name.
+ */
+export const CONFUSIONS: [ConceptId, ConceptId][] = [
+  ["hash-set", "sorting"], ["hash-set", "hash-map"], ["hash-map", "counting"], ["counting", "sorting"],
+  ["sliding-window", "two-pointers"], ["sliding-window", "prefix-sum"], ["two-pointers", "binary-search"],
+  ["prefix-sum", "kadane"], ["kadane", "dynamic-programming"], ["kadane", "sliding-window"],
+  ["stack", "monotonic-stack"], ["matching", "monotonic-stack"], ["stack", "queue"],
+  ["binary-search", "bst"], ["binary-search", "sorting"],
+  ["fast-slow", "two-pointers"], ["fast-slow", "hash-set"], ["pointer-rewiring", "two-pointers"], ["pointer-rewiring", "stack"],
+  ["bfs", "tree-recursion"], ["tree-recursion", "divide-conquer"], ["bst", "tree-recursion"], ["trie", "hash-map"], ["trie", "backtracking"],
+  ["heap", "sorting"], ["heap", "quickselect"], ["quickselect", "sorting"], ["intervals", "sorting"], ["intervals", "greedy"], ["intervals", "heap"],
+  ["backtracking", "dynamic-programming"], ["backtracking", "graph-traversal"],
+  ["graph-traversal", "bfs"], ["graph-traversal", "union-find"], ["graph-traversal", "topological-sort"], ["topological-sort", "union-find"],
+  ["shortest-path", "bfs"], ["shortest-path", "dynamic-programming"], ["mst", "union-find"], ["mst", "shortest-path"],
+  ["memoization", "dynamic-programming"], ["dynamic-programming", "greedy"], ["dynamic-programming", "dp-2d"], ["knapsack", "dynamic-programming"], ["knapsack", "backtracking"],
+  ["dp-2d", "graph-traversal"], ["greedy", "sorting"], ["bit-manipulation", "math"], ["bit-manipulation", "hash-set"], ["math", "hash-set"],
+  ["design", "hash-map"], ["design", "heap"], ["grid", "graph-traversal"],
+];
+
+/** Whether two concepts are a known confusion. */
+export const confused = (a: ConceptId, b: ConceptId) => CONFUSIONS.some(([x, y]) => (x === a && y === b) || (x === b && y === a));
+
 export type ConceptId = (typeof CONCEPTS)[number]["id"];
 
 export const conceptById = new Map<string, Concept>(CONCEPTS.map((c) => [c.id, c]));

@@ -3,7 +3,10 @@ import { CURRICULUM } from "../curriculum/curriculum";
 import sources from "../curriculum/sources.json";
 import type { Evidence } from "../knowledge/evidence";
 import { assess } from "../knowledge/model";
-import { drillable, drillQuestion, pickDrills } from "./pick";
+import { confused } from "../knowledge/concepts";
+import { introWeek } from "../curriculum/weeks";
+import { ALSO_FAIR } from "./fair";
+import { drillable, drillQuestion, pickDrills, titleGivesAway } from "./pick";
 import { STATEMENTS } from "./statements";
 
 describe("the Which trick? drill", () => {
@@ -20,10 +23,40 @@ describe("the Which trick? drill", () => {
       const q = drillQuestion(p, CURRICULUM);
       expect(q.choices).toHaveLength(4);
       expect(q.choices.filter((c) => c.correct).map((c) => c.concept)).toEqual([p.primary]);
-      for (const c of q.choices.filter((x) => !x.correct)) expect(p.concepts, p.slug).not.toContain(c.concept);
+      for (const c of q.choices.filter((x) => !x.correct)) {
+        expect(p.concepts, p.slug).not.toContain(c.concept);
+        expect(ALSO_FAIR[p.slug] ?? [], p.slug).not.toContain(c.concept);
+        expect(["arrays", "strings", "loops"], p.slug).not.toContain(c.concept);
+      }
       expect(new Set(q.choices.map((c) => c.label)).size).toBe(4);
       expect(q.why).toContain("Reach for it when:");
     }
+  });
+
+  it("offers wrong options a student could really confuse: a known mix-up or the same week, at least 80% of the time", () => {
+    let near = 0, total = 0;
+    for (const p of drillable(CURRICULUM)) {
+      for (const c of drillQuestion(p, CURRICULUM).choices.filter((x) => !x.correct)) {
+        total++;
+        if (confused(p.primary, c.concept) || introWeek.get(c.concept) === p.week) near++;
+      }
+    }
+    expect(near / total).toBeGreaterThanOrEqual(0.8);
+  });
+
+  it("lists fair alternatives only for real roadmap problems, never the main technique itself", () => {
+    for (const [slug, cs] of Object.entries(ALSO_FAIR)) {
+      const p = CURRICULUM.find((x) => x.slug === slug);
+      expect(p, slug).toBeTruthy();
+      expect(cs, slug).not.toContain(p!.primary);
+    }
+  });
+
+  it("never drills a problem whose name is its technique", () => {
+    const bs = CURRICULUM.find((p) => p.slug === "binary-search")!;
+    expect(titleGivesAway(bs)).toBe(true);
+    expect(drillable(CURRICULUM).map((p) => p.slug)).not.toContain("binary-search");
+    expect(titleGivesAway(CURRICULUM.find((p) => p.slug === "two-sum")!)).toBe(false);
   });
 
   it("drills what's due first, then what the roadmap has reached, never repeating a problem", () => {

@@ -48,7 +48,7 @@ export function Drill({ onHome }: { onHome: () => void }) {
         </section>
       ) : (
         <section className="ask-card pl-card" aria-label="Which trick?">
-          <p className="rv-kind">{q.title}</p>
+          {/* The title can name the trick, so the statement stands alone until the answer is in. */}
           <p className="ask-prompt">{q.statement}</p>
           <p className="drill-ask">Which technique solves it?</p>
           <div className="ss-options">
@@ -62,7 +62,7 @@ export function Drill({ onHome }: { onHome: () => void }) {
             <div className="pl-after" role="status">
               <p className={`ask-verdict ${chosen.correct ? "right" : "wrong"}`}>{chosen.correct ? "Spotted." : "Not this one."}</p>
               <p className="pl-explain">{q.why}</p>
-              <p className="drill-links"><a href={q.url} target="_blank" rel="noreferrer">Try it on LeetCode ↗</a></p>
+              <p className="drill-links">This was <strong>{q.title}</strong>. <a href={q.url} target="_blank" rel="noreferrer">Try it on LeetCode ↗</a></p>
               <button type="button" className="btn-filled" onClick={next}>{i === session.length - 1 ? "Finish" : "Next"}</button>
             </div>
           )}

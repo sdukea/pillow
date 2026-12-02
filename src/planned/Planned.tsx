@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { CURRICULUM, relatedProblems } from "../curriculum/curriculum";
-import { drillQuestion } from "../drill/pick";
+import { drillQuestion, titleGivesAway } from "../drill/pick";
 import { STATEMENTS } from "../drill/statements";
 import { conceptById, displayName } from "../knowledge/concepts";
 import { record } from "../knowledge/evidence";
@@ -14,7 +14,8 @@ interface Props { slug: string; onOpen: (slug: string) => void; onHome: () => vo
 export function Planned({ slug, onOpen, onHome, notFound }: Props) {
   const p = CURRICULUM.find((x) => x.slug === slug);
   const statement = STATEMENTS[slug];
-  const q = useMemo(() => (p && statement ? drillQuestion(p, CURRICULUM) : null), [p, statement]);
+  // Asking "which trick?" on a page titled "Binary Search" tests nothing, so those just show it.
+  const q = useMemo(() => (p && statement && !titleGivesAway(p) ? drillQuestion(p, CURRICULUM) : null), [p, statement]);
   const [picked, setPicked] = useState<number | null>(null);
   const shown = useRef(Date.now());
   useEffect(() => { if (p) document.title = `${p.title} · Pillow`; }, [p]);

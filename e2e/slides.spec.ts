@@ -217,8 +217,10 @@ test("Which trick?: name the technique from the statement alone, see why, and it
   for (let k = 1; k <= 5; k++) {
     await expect(page.locator(".map-sub")).toHaveText(`${k} of 5`);
     await expect(page.getByRole("button", { name: k === 5 ? "Finish" : "Next" })).toHaveCount(0); // answer first
+    await expect(page.getByText("This was")).toHaveCount(0); // the title can name the trick: hidden until answered
     await page.locator(".ss-options .choice").first().click();
     await expect(page.locator(".pl-explain")).toContainText("Reach for it when:");
+    await expect(page.locator(".drill-links")).toContainText("This was");
     await page.getByRole("button", { name: k === 5 ? "Finish" : "Next" }).click();
   }
   await expect(page.getByRole("heading", { name: /of 5 spotted/ })).toBeVisible();

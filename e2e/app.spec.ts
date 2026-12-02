@@ -161,8 +161,10 @@ test("reviews: the menu shows what's due, a miss shows the refresher, and answer
   await page.goto("./");
   await page.getByRole("button", { name: "Menu" }).click();
   await page.getByRole("menuitem", { name: /^Review.*1 due/ }).click();
-  await expect(page.getByText("Graphs · When to use it")).toBeVisible();
+  // The concept's name is the answer here, so only the kind of question shows until it's answered.
+  await expect(page.locator(".rv-kind")).toHaveText("When to use it");
   await page.locator(".choice").filter({ hasNotText: /^Graphs$/ }).first().click(); // any wrong one
+  await expect(page.locator(".rv-kind")).toHaveText("Graphs · When to use it");
   await expect(page.getByText("Not this time. Here’s the refresher:")).toBeVisible();
   await expect(page.locator(".rv-refresh .facts li").first()).toBeVisible();
   await page.getByRole("button", { name: "Continue" }).click();

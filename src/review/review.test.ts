@@ -4,12 +4,13 @@ import { PROBLEMS, type Problem } from "../content/problems";
 import { CONCEPTS, displayName } from "../knowledge/concepts";
 import type { Evidence } from "../knowledge/evidence";
 import { assess } from "../knowledge/model";
-import { conceptQuestion, reconstructQuestion, reviewOptions, reviewQuestion } from "./questions";
+import { conceptQuestion, patternQuestion, reconstructQuestion, reviewOptions, reviewQuestion, shownBefore, titleNamesTechnique } from "./questions";
 import { dueForReview, reviewHistory } from "./queue";
 
 const DAY = 86_400_000;
 const sourceOf = (p: Problem) => readFileSync(`engine/tracer/fixtures/${p.approaches.at(-1)!.solution}.py`, "utf8");
 const twoSum = PROBLEMS.find((p) => p.slug === "two-sum")!;
+const ALL = new Set(PROBLEMS.map((p) => p.slug));
 const ev = (over: Partial<Evidence>): Evidence => ({ at: 0, task: "predict", problem: "two-sum", concepts: ["hash-map"], detail: "x", correct: true, ...over });
 
 describe("review questions", () => {
@@ -40,20 +41,57 @@ describe("review questions", () => {
 
   it("offers every kind for a concept with a lesson, and rotates through them review by review", () => {
     const teaching = [twoSum];
-    const kinds = reviewOptions("complement", teaching, PROBLEMS, sourceOf, 0).map((q) => q.kind);
+    const kinds = reviewOptions("complement", teaching, PROBLEMS, sourceOf, 0, ALL).map((q) => q.kind);
     expect(kinds).toEqual(["concept", "pattern", "reconstruct", "complexity"]);
-    const asked = [0, 1, 2, 3].map((n) => reviewQuestion("complement", n, teaching, PROBLEMS, sourceOf).kind);
+    const asked = [0, 1, 2, 3].map((n) => reviewQuestion("complement", n, teaching, PROBLEMS, sourceOf, ALL).kind);
     expect(new Set(asked).size).toBe(4);
-    expect(reviewOptions("graphs", [], PROBLEMS, sourceOf, 0).map((q) => q.kind)).toEqual(["concept"]);
+    expect(reviewOptions("graphs", [], PROBLEMS, sourceOf, 0, ALL).map((q) => q.kind)).toEqual(["concept"]);
   });
 
   it("every built problem yields valid questions with exactly one right answer", () => {
     for (const p of PROBLEMS) {
-      for (const q of reviewOptions("arrays", [p], PROBLEMS, sourceOf, 1)) {
+      for (const q of reviewOptions("arrays", [p], PROBLEMS, sourceOf, 1, ALL)) {
         expect(q.choices.filter((c) => c.correct), `${p.slug} ${q.kind}`).toHaveLength(1);
         expect(q.choices.length).toBeGreaterThanOrEqual(3);
       }
     }
+  });
+});
+
+describe("review questions are honest (Brief 2, A1–A3)", () => {
+  const every = () => {
+    const out = [];
+    for (const c of CONCEPTS) for (let seed = 0; seed < 4; seed++) out.push(...reviewOptions(c.id, PROBLEMS, PROBLEMS, sourceOf, seed, ALL));
+    return out;
+  };
+
+  it("never shows the right answer before the student answers", () => {
+    for (const q of every()) {
+      const right = q.choices.find((c) => c.correct)!.label;
+      expect(shownBefore(q).toLowerCase(), `${q.kind} ${q.concept}: "${right}"`).not.toContain(right.toLowerCase());
+    }
+  });
+
+  it("only asks about problems the student has learned", () => {
+    const onlyTwoSum = new Set(["two-sum"]);
+    for (const c of CONCEPTS) for (let seed = 0; seed < 6; seed++) {
+      for (const q of reviewOptions(c.id, PROBLEMS, PROBLEMS, sourceOf, seed, onlyTwoSum)) expect(["review", "two-sum"]).toContain(q.problem);
+    }
+    expect(reviewOptions("binary-search", PROBLEMS, PROBLEMS, sourceOf, 0, new Set()).map((q) => q.kind)).toEqual(["concept"]);
+  });
+
+  it("never asks which trick solves a problem whose name is the trick", () => {
+    const bs = PROBLEMS.find((p) => p.slug === "binary-search")!;
+    expect(titleNamesTechnique(bs)).toBe(true);
+    expect(titleNamesTechnique(twoSum)).toBe(false);
+    expect(patternQuestion("binary-search", bs, PROBLEMS, 0)).toBeNull();
+  });
+
+  it("the refresher is about what was asked: a missed trick shows the problem's trick and how to spot it", () => {
+    const q = patternQuestion("complement", twoSum, PROBLEMS, 0)!;
+    expect(q.refresher.lines).toEqual([twoSum.lesson!.card.trick, `Spot it: ${twoSum.lesson!.card.recognize}`]);
+    const cx = reviewOptions("complement", [twoSum], PROBLEMS, sourceOf, 0, ALL).find((x) => x.kind === "complexity")!;
+    expect(cx.refresher.lines.join(" ")).toContain(twoSum.lesson!.approaches[twoSum.approaches.at(-1)!.id].complexity.timeWhy);
   });
 });
 

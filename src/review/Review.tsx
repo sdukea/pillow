@@ -1,18 +1,17 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { PROBLEMS, type Problem } from "../content/problems";
 import { conceptById, type ConceptId, displayName } from "../knowledge/concepts";
-import { allEvidence, record, useEvidence } from "../knowledge/evidence";
+import { allEvidence, learnedProblems, record, useEvidence } from "../knowledge/evidence";
 import { assess } from "../knowledge/model";
 import { shuffledIndices } from "../lib/shuffle";
 import { sourceOf } from "../lib/data";
 import { conceptsOf } from "../map/KnowledgeMap";
-import { reviewQuestion, type ReviewKind, type ReviewQuestion } from "./questions";
+import { KIND_LABEL, reviewQuestion, type ReviewQuestion } from "./questions";
 import { dueForReview, reviewHistory } from "./queue";
 
 // Today's reviews: each due concept asked one question, its kind rotating review by review. A miss
 // shows the concept's key facts straight away, and the concept comes back sooner (FSRS).
 
-const KIND_LABEL: Record<ReviewKind, string> = { concept: "When to use it", pattern: "The trick", reconstruct: "Rebuild the solution", complexity: "How it grows" };
 const solutionSource = (p: Problem) => sourceOf(p.approaches.at(-1)!);
 const fmtDate = (t: number) => new Date(t).toLocaleDateString(undefined, { day: "numeric", month: "short" });
 
@@ -22,10 +21,12 @@ export function Review({ onOpen, onConcept, onHome }: Props) {
   const log = useEvidence();
   // The session is fixed when it starts, so answering doesn't reshuffle what's left.
   const [session] = useState(() => {
-    const states = assess(allEvidence());
+    const log = allEvidence();
+    const states = assess(log);
+    const learned = learnedProblems(log);
     return dueForReview(states).map((s) => {
       const teaching = PROBLEMS.filter((p) => conceptsOf(p).includes(s.id));
-      return reviewQuestion(s.id, s.memory?.reviews ?? 0, teaching, PROBLEMS, solutionSource);
+      return reviewQuestion(s.id, s.memory?.reviews ?? 0, teaching, PROBLEMS, solutionSource, learned);
     });
   });
   const [i, setI] = useState(0);
@@ -99,7 +100,8 @@ function Question({ q, picked, onPick, onNext, onOpen, onConcept }: {
   const practise = PROBLEMS.find((p) => conceptsOf(p).includes(q.concept as ConceptId));
   return (
     <section className="ask-card pl-card" aria-label="Review question">
-      <p className="rv-kind">{displayName(c)} · {KIND_LABEL[q.kind]}</p>
+      {/* The concept's name is often the answer, so it appears only once the question is answered. */}
+      <p className="rv-kind">{answered ? `${displayName(c)} · ${KIND_LABEL[q.kind]}` : KIND_LABEL[q.kind]}</p>
       <p className="ask-prompt">{q.prompt}</p>
       {q.code && <pre className="rv-code" aria-label="The solution so far"><code>{q.code.join("\n")}</code></pre>}
       <div className={`ask-choices ${q.code ? "rv-lines" : ""}`} role="group">
@@ -116,8 +118,8 @@ function Question({ q, picked, onPick, onNext, onOpen, onConcept }: {
           <p className={`ask-verdict ${correct ? "right" : "wrong"}`}>{correct ? "Remembered." : "Not this time. Here’s the refresher:"}</p>
           {!correct && (
             <div className="rv-refresh">
-              <p className="rv-means">{displayName(c)}: {c.means}</p>
-              <ul className="facts">{c.facts.map((f) => <li key={f}>{f}</li>)}</ul>
+              <p className="rv-means">{q.refresher.title}</p>
+              <ul className="facts">{q.refresher.lines.map((f) => <li key={f}>{f}</li>)}</ul>
               <p className="rv-actions">
                 <button type="button" className="link" onClick={() => onConcept(c.id)}>Open its card</button>
                 {practise && <> · <button type="button" className="link" onClick={() => onOpen(practise.slug)}>Practise with {practise.title}</button></>}

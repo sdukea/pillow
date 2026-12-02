@@ -62,6 +62,9 @@ export function useNotes(): Note[] {
   return useSyncExternalStore((l) => { listeners.add(l); return () => listeners.delete(l); }, read, () => []);
 }
 
+/** The finished lessons, outside React (for navigation). */
+export const finishedNow = (): ReadonlySet<string> => new Set(read().map((n) => n.slug));
+
 /** The problems whose lessons a student has finished: each finished lesson saves its note. */
 export function useFinished(): ReadonlySet<string> {
   const notes = useNotes();

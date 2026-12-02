@@ -11,7 +11,7 @@ import { type Note, useFinished, useNotes } from "../lib/notes";
 import { useWords, type Words } from "../shelf/words";
 import { dueCount, weakConcepts } from "../today/session";
 
-// Your Pillow (Brief 2, B): below the search, the three things a student comes back for. Today is
+// Your Pillow (Brief 2, B; shown once a first lesson is finished, ADR 0024): below the search, the three things a student comes back for. Today is
 // the one thing to do; the shelf is what they've learned, in their own words; the path is where they
 // are on the way to interview-ready. Loaded after the search box, since it needs the curriculum.
 
@@ -68,8 +68,8 @@ function TodayCard({ states, log, finished, onToday, onOpen }: {
   return (
     <section className="yp-today" aria-labelledby="yp-today-title">
       <p className="eyebrow">Today</p>
-      <h2 id="yp-today-title">{finished.size ? "Next" : "Start here"}: {next.title}</h2>
-      <p className="yp-sub">Week {next.week}: {week.title.toLowerCase()}. Nothing to review yet{finished.size ? "" : ": what you answer comes back here to keep"}.</p>
+      <h2 id="yp-today-title">Next: {next.title}</h2>
+      <p className="yp-sub">Week {next.week}: {week.title.toLowerCase()}. Nothing to review right now.</p>
       <button type="button" className="btn-filled" onClick={() => onOpen(next.slug)}>Start the lesson</button>
     </section>
   );
@@ -106,7 +106,7 @@ function ShelfCard({ note, words, log, states, onRecap }: { note: Note; words: W
   const mistake = missed ? misconceptionById.get(missed.misconception!) : undefined;
   return (
     <li>
-      <button type="button" className="yp-card" onClick={() => onRecap(note.slug)} aria-label={`${note.title}: recap`}>
+      <button type="button" className="yp-card" onClick={() => onRecap(note.slug)}>
         <span className="yp-card-top">
           <span className="yp-card-title">{note.title}</span>
           <span className={`yp-recall ${status.tone}`}>{status.label}</span>
@@ -125,14 +125,13 @@ function Path({ ready, log, finished, onOpen, onGo }: {
   ready: ReturnType<typeof readiness>; log: Evidence[]; finished: ReadonlySet<string>; onOpen: (slug: string) => void; onGo: (path: string) => void;
 }) {
   const [open, setOpen] = useState<number>(ready.week);
-  const first = CURRICULUM.find((p) => p.lesson === "built");
   return (
     <section className="yp-path" aria-labelledby="yp-path-title">
       <h2 id="yp-path-title" className="yp-h">Your path</h2>
       {ready.canSolve > 0 ? (
         <p className="yp-ready">{ready.canSolve} of {ready.patterns.length} patterns · week {ready.week} of {WEEKS.length}</p>
       ) : (
-        <p className="yp-ready">Week {ready.week}: {WEEKS[ready.week - 1].title.toLowerCase()}{ready.week === 1 && first && !finished.size ? `. First problem: ${first.title}` : ""}</p>
+        <p className="yp-ready">Week {ready.week}: {WEEKS[ready.week - 1].title.toLowerCase()}</p>
       )}
       <ol className="yp-weeks">
         {WEEKS.map((w) => {

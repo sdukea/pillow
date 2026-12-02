@@ -5,7 +5,8 @@ import { expect, test } from "@playwright/test";
 // Automated checks catch roughly a third of problems; keyboard and screen-reader passes cover more.
 
 const SCREENS = [
-  ["home", "./"],
+  ["welcome", "./"],
+  ["your pillow", "./?returning"],
   ["roadmap", "roadmap"],
   ["map", "map"],
   ["concept card", "map?c=hash-map"],
@@ -21,6 +22,8 @@ for (const scheme of ["light", "dark"] as const) {
     test.use({ colorScheme: scheme });
     for (const [name, path] of SCREENS) {
       test(`${name} has no WCAG A/AA violations`, async ({ page }) => {
+        // A finished lesson turns the welcome into Your Pillow.
+        if (path.includes("returning")) await page.addInitScript((n) => localStorage.setItem("pillow.notes", n), JSON.stringify([{ slug: "two-sum", title: "Two Sum", trick: "Remember each number you pass. Then ask: is my partner already here?", recognize: "A pair that adds up to a target? Look up the partner.", pattern: "Complement lookup", savedAt: 0, recalls: 0 }]));
         await page.goto(path);
         // Wait until the screen has rendered and nothing is still loading.
         await page.waitForFunction(() => !!document.querySelector("#root")?.children.length && !document.querySelector("[aria-busy='true']"));

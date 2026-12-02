@@ -1,6 +1,6 @@
 # ADR 0023: Your Pillow is the home
 
-**Status:** accepted, 2026-12-02 (Brief 2, Phase B). Supersedes ADR 0020's
+**Status:** accepted, 2026-12-02 (Brief 2, Phase B); shown only after a first finished lesson since ADR 0024. Supersedes ADR 0020's
 first two decisions: "Home is search only" and the menu, and the "friendly
 name, then the DSA term" naming.
 

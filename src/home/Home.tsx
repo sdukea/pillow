@@ -1,11 +1,13 @@
 import { lazy, Suspense, useEffect, useId, useRef, useState } from "react";
 import { PROBLEMS, type Problem } from "../content/problems";
+import { useEvidence, workedProblems } from "../knowledge/evidence";
 import { matchProblems } from "../lib/match";
-import { migrateOld } from "../lib/notes";
+import { migrateOld, useFinished } from "../lib/notes";
 import { serverStatus } from "../lib/remote";
 
-// Home is Your Pillow (ADR 0023): search at the top, then Today, your shelf and your path. No menu:
-// everything a student needs is on this one page or one tap from it.
+// Home has two faces (ADR 0024). Until a student finishes their first lesson, it's a calm welcome:
+// one sentence, one button to try a problem, and a quiet search. After that it's Your Pillow
+// (ADR 0023): search, then Today, the shelf and the path.
 
 const YourPillow = lazy(() => import("./YourPillow"));
 
@@ -13,9 +15,16 @@ interface Props {
   onOpen: (slug: string) => void;
   onExplain: (query: string) => void;
   onGo: (path: string) => void;
+  /** Open the next problem on the student's path (the first one, for a new student). */
+  onStart: () => void;
 }
 
-export function Home({ onOpen, onExplain, onGo }: Props) {
+export function Home({ onOpen, onExplain, onGo, onStart }: Props) {
+  const finished = useFinished();
+  const log = useEvidence();
+  const welcome = finished.size === 0;
+  // A lesson already begun is the one to go back to.
+  const started = welcome ? PROBLEMS.find((p) => workedProblems(log).has(p.slug)) : undefined;
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
   const [canExplain, setCanExplain] = useState(false);
@@ -29,7 +38,7 @@ export function Home({ onOpen, onExplain, onGo }: Props) {
   const listId = useId();
 
   useEffect(() => {
-    document.title = "Your Pillow";
+    document.title = welcome ? "Pillow" : "Your Pillow";
     migrateOld(PROBLEMS);
     // "Explain" a problem that isn't built in only when a server can actually do it. Static builds
     // (GitHub Pages) have no server, so they don't even ask; set VITE_EXPLAIN=1 where one runs.
@@ -37,7 +46,7 @@ export function Home({ onOpen, onExplain, onGo }: Props) {
     let live = true;
     serverStatus().then((s) => { if (live) setCanExplain(s.explain); });
     return () => { live = false; };
-  }, []);
+  }, [welcome]);
 
   const typed = query.trim();
   const matches = matchProblems(query);
@@ -56,10 +65,8 @@ export function Home({ onOpen, onExplain, onGo }: Props) {
     else onExplain(typed);
   };
 
-  return (
-    <main className="home your-pillow">
-      <h1 className="yp-title">Your Pillow</h1>
-      <form className="ask" role="search" onSubmit={(e) => { e.preventDefault(); choose(active); }}>
+  const search = (
+    <form className="ask" role="search" onSubmit={(e) => { e.preventDefault(); choose(active); }}>
         <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" /><path d="m13 13 4 4" /></svg>
         <input
           ref={input}
@@ -104,6 +111,26 @@ export function Home({ onOpen, onExplain, onGo }: Props) {
           </ul>
         )}
       </form>
+  );
+
+  if (welcome) {
+    return (
+      <main className="home welcome">
+        <h1 className="wordmark">Pillow</h1>
+        <p className="welcome-line">Understand interview problems, one idea at a time.</p>
+        <button type="button" className="btn-filled welcome-start" onClick={() => (started ? onOpen(started.slug) : onStart())}>
+          {started ? `Continue ${started.title}` : "Try your first problem"}
+        </button>
+        <button type="button" className="link welcome-alt" onClick={() => onGo("/placement")}>Already know some? Find your level</button>
+        {search}
+      </main>
+    );
+  }
+
+  return (
+    <main className="home your-pillow">
+      <h1 className="yp-title">Your Pillow</h1>
+      {search}
       <Suspense fallback={<div className="yp-loading" aria-busy="true" />}>
         <YourPillow onOpen={onOpen} onToday={() => onGo("/today")} onRecap={(slug) => onGo(`/p/${slug}/recap`)} onGo={onGo} />
       </Suspense>

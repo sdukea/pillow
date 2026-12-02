@@ -93,12 +93,21 @@ function Screens() {
   if (route.path === "/placement") {
     return (
       <Suspense fallback={<main className="placement" aria-busy="true" />}>
-        <Placement onRoadmap={() => go("/", { replace: true })} onHome={home} />
+        <Placement onRoadmap={() => startNext(go, true)} onHome={home} />
       </Suspense>
     );
   }
   if (route.path !== "/") return <NotFound onHome={home} message="There’s nothing at this address." />;
-  return <Home onOpen={(slug) => go(`/p/${slug}`)} onExplain={(q) => go(`/explain?q=${encodeURIComponent(q)}`)} onGo={(path) => go(path)} />;
+  return <Home onOpen={(slug) => go(`/p/${slug}`)} onExplain={(q) => go(`/explain?q=${encodeURIComponent(q)}`)} onGo={(path) => go(path)} onStart={() => startNext(go)} />;
+}
+
+/** Open the next problem on the student's path: the first lesson from their week that isn't finished. */
+async function startNext(go: (path: string, o?: { replace?: boolean }) => void, replace = false) {
+  const [{ nextProblem }, { assess }, { allEvidence }, { finishedNow }] = await Promise.all([
+    import("./curriculum/roadmap"), import("./knowledge/model"), import("./knowledge/evidence"), import("./lib/notes"),
+  ]);
+  const log = allEvidence();
+  go(`/p/${nextProblem(assess(log), log, finishedNow())?.slug ?? "two-sum"}`, { replace });
 }
 
 function Redirect({ to, go }: { to: string; go: (path: string, o?: { replace?: boolean }) => void }) {

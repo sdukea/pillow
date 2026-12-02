@@ -15,10 +15,6 @@ function watchErrors(page: Page) {
   return errors;
 }
 
-/** Follow one of the links under Your path. */
-async function link(page: Page, name: string) {
-  await page.getByRole("button", { name, exact: true }).click();
-}
 
 
 
@@ -40,22 +36,36 @@ test("stepping through a run shows each step's explanation, one at a time", asyn
   await expect(count).toHaveText(before);
 });
 
-test("Your Pillow: search on top, then Today, the shelf and the path; a new student sees the one thing to do, with no menu @phone", async ({ page }) => {
+test("a first visit is a calm welcome: one sentence, one button to try a problem, and a quiet search @phone", async ({ page }) => {
   await page.goto("./");
-  await expect(page.getByRole("heading", { name: "Your Pillow", level: 1 })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Pillow", level: 1 })).toBeVisible();
+  await expect(page.getByText("Understand interview problems, one idea at a time.")).toBeVisible();
   await expect(page.getByRole("combobox")).toBeVisible();
-  await expect(page.getByRole("button", { name: "Menu" })).toHaveCount(0);
-  await expect(page.locator(".yp-today")).toContainText("Start here: Two Sum");
-  await expect(page.getByRole("heading", { name: "Your shelf" })).toBeVisible();
-  await expect(page.locator(".yp-empty").first()).toContainText("Finish a lesson");
-  // Before any pattern is met, the path names the week and its first problem, not "0 of 27".
-  await expect(page.locator(".yp-ready")).toHaveText("Week 1: arrays and hashing. First problem: Two Sum");
-  const week1 = page.locator(".yp-week.now");
-  await expect(week1.locator(".yp-checkpoints li").first()).toBeVisible(); // its patterns, as checkpoints
-  await expect(week1.locator(".yp-problem").first()).toContainText("Not yet");
-  await page.getByRole("button", { name: "Start the lesson" }).click();
+  // None of the dashboard yet: no Today, shelf or 16-week path to take in before doing anything.
+  await expect(page.getByRole("heading", { name: "Your shelf" })).toHaveCount(0);
+  await expect(page.locator(".yp-weeks")).toHaveCount(0);
+  await page.getByRole("button", { name: "Try your first problem" }).click();
   await expect(page).toHaveURL(/\/p\/two-sum$/);
   await expect(page.getByRole("heading", { level: 1 })).toContainText("add up to a target");
+  // Having started (an answer on the slow run), home offers to carry on.
+  await toSlide(page, 3);
+  await page.goto("./");
+  await expect(page.getByRole("button", { name: "Continue Two Sum" })).toBeVisible();
+});
+
+test("after a first finished lesson, home is Your Pillow: Today, the shelf and the path @phone", async ({ page }) => {
+  await page.addInitScript((n) => localStorage.setItem("pillow.notes", n), JSON.stringify([{ slug: "two-sum", title: "Two Sum", trick: "Remember each number you pass. Then ask: is my partner already here?", recognize: "A pair that adds up to a target? Look up the partner.", pattern: "Complement lookup", savedAt: 0, recalls: 0 }]));
+  await page.goto("./");
+  await expect(page.getByRole("heading", { name: "Your Pillow", level: 1 })).toBeVisible();
+  await expect(page.locator(".yp-today")).toContainText("Next:");
+  await expect(page.locator(".yp-card")).toContainText("Two Sum");
+  await expect(page.locator(".yp-ready")).toHaveText("Week 1: arrays and hashing");
+  const week1 = page.locator(".yp-week.now");
+  await expect(week1.locator(".yp-checkpoints li").first()).toBeVisible(); // its patterns, as checkpoints
+  await expect(week1.locator(".yp-problem").filter({ hasText: "Two Sum" })).toContainText("Learned");
+  await page.locator(".yp-card").click();
+  await expect(page).toHaveURL(/\/p\/two-sum\/recap$/);
+  await expect(page.locator(".recap-trick")).toBeVisible();
 });
 
 test("search makes no false promise: an unknown problem says so, and Explain needs the server", async ({ page }) => {
@@ -78,8 +88,7 @@ test("an unknown address says so and links home", async ({ page }) => {
 });
 
 test("the roadmap starts at week 1, opens built lessons, and links planned problems to LeetCode @phone", async ({ page }) => {
-  await page.goto("./");
-  await link(page, "All 205 problems");
+  await page.goto("roadmap");
   await expect(page.getByRole("heading", { name: "Roadmap" })).toBeVisible();
   await expect(page.getByText(/Week 1 of 16 · 205 problems/)).toBeVisible();
   const week1 = page.locator(".rm-week.now");
@@ -121,7 +130,7 @@ test("a concept's card shows what you've shown, one dimension at a time @phone",
 test("the placement check finds a starting week from right answers only, and the roadmap starts there @phone", async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto("./");
-  await link(page, "Find your starting week");
+  await page.getByRole("button", { name: "Already know some? Find your level" }).click();
   await expect(page.getByRole("heading", { name: "Find your starting week" })).toBeVisible();
   const answer = async (text: string, verdict: string) => {
     await page.getByRole("button", { name: text }).click();
@@ -136,9 +145,8 @@ test("the placement check finds a starting week from right answers only, and the
   await expect(page.getByRole("heading", { name: "Week 3: Sliding windows and running totals" })).toBeVisible();
   const recorded = await page.evaluate(() => JSON.parse(localStorage.getItem("pillow.evidence") ?? "[]").map((e: { task: string; week: number }) => `${e.task}:${e.week}`));
   expect(recorded).toEqual(["diagnostic:1", "diagnostic:2"]);
-  await page.getByRole("button", { name: "Open Your Pillow" }).click();
-  await expect(page.locator(".yp-ready")).toHaveText("Week 3: sliding windows and running totals");
-  await expect(page.locator(".yp-today")).toContainText("Longest Substring Without Repeating Characters");
+  await page.getByRole("button", { name: "Start your first problem" }).click();
+  await expect(page).toHaveURL(/\/p\/longest-substring-without-repeating-characters$/);
 
   expect(errors).toEqual([]);
 });
@@ -158,6 +166,7 @@ test("Today: a due review, then Which trick? items; a miss shows the refresher, 
     const D = 86_400_000, now = Date.now();
     // Graphs, learnt 20 days ago and never reviewed: due. It has no lesson, so its review asks when to use it.
     localStorage.setItem("pillow.evidence", JSON.stringify([{ at: now - 20 * D, task: "recall", problem: "review", concepts: ["graphs"], correct: true, detail: "seed" }]));
+    localStorage.setItem("pillow.notes", JSON.stringify([{ slug: "two-sum", title: "Two Sum", trick: "Remember each number you pass. Then ask: is my partner already here?", recognize: "A pair that adds up to a target? Look up the partner.", pattern: "Complement lookup", savedAt: 0, recalls: 0 }]));
   });
   await page.goto("./");
   await expect(page.locator(".yp-today")).toContainText("1 to review, and a few Which trick?");
@@ -187,15 +196,14 @@ test("Today: a due review, then Which trick? items; a miss shows the refresher, 
   expect(recorded[0]).toMatchObject({ task: "recall", problem: "review", concepts: ["graphs"], correct: false });
   // Answered just now, so nothing is due: Today points to the next lesson instead.
   await page.locator(".pl-actions").getByRole("button", { name: "Back to Your Pillow" }).click();
-  await expect(page.locator(".yp-today")).toContainText("Two Sum");
+  await expect(page.locator(".yp-today")).toContainText("Next:");
   expect(errors).toEqual([]);
 });
 
 test("a mock interview on an unseen problem: five stages, hidden tests, then a report that becomes evidence @phone", async ({ page }) => {
   test.setTimeout(120_000);
   const errors = watchErrors(page);
-  await page.goto("./");
-  await link(page, "Mock interview");
+  await page.goto("interview");
   await page.getByRole("button", { name: "Start the Interview" }).click();
   await expect(page.getByText("Given a list of integers")).toBeVisible();
   // Clarify: the three that matter.

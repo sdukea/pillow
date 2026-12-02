@@ -86,6 +86,12 @@ svg .solid { fill: currentColor; stroke: none; }
 .home { max-width: 680px; margin: 0 auto; min-height: 100vh; padding: max(14vh, 72px) 20px 80px; display: flex; flex-direction: column; gap: 36px; }
 .home-sub { font-size: 21px; line-height: 1.4; color: var(--muted); margin-top: 10px; letter-spacing: 0.006em; }
 .wordmark { font-size: clamp(48px, 9vw, 80px); font-weight: 700; letter-spacing: -0.03em; line-height: 1.02; }
+.welcome { justify-content: center; align-items: center; text-align: center; min-height: 100dvh; padding-top: 0; padding-bottom: 14vh; gap: 18px; }
+.welcome-line { font-size: clamp(19px, 2.6vw, 23px); line-height: 1.4; color: var(--muted); max-width: 30ch; margin-bottom: 10px; text-wrap: balance; }
+.welcome-start { font-size: 18px; padding: 15px 30px; }
+.welcome-alt { font-size: 15px; }
+.welcome .ask { width: 100%; margin-top: 36px; box-shadow: none; background: var(--surface); text-align: left; }
+.welcome .ask:focus-within { box-shadow: 0 0 0 4px var(--accent-soft); }
 .your-pillow { padding-top: max(28px, env(safe-area-inset-top)); gap: 28px; }
 .yp-title { font-size: clamp(34px, 6vw, 48px); font-weight: 700; letter-spacing: -0.025em; line-height: 1.05; }
 .yp-loading { min-height: 40vh; }

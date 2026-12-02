@@ -29,12 +29,10 @@ async function placement(page: Page, stopAt: number) {
 
 test("a beginner starts at week 1 with Two Sum, and their first answers come back for review @phone", async ({ page }) => {
   await page.goto("./");
-  await page.getByRole("button", { name: "Find your starting week" }).click();
+  await page.getByRole("button", { name: "Already know some? Find your level" }).click();
   await page.getByRole("button", { name: "I haven’t learned this yet" }).click();
   await expect(page.getByRole("heading", { name: "Week 1: Arrays and hashing" })).toBeVisible();
-  await page.getByRole("button", { name: "Open Your Pillow" }).click();
-  await expect(page.locator(".yp-today")).toContainText("Start here: Two Sum");
-  await page.getByRole("button", { name: "Start the lesson" }).click();
+  await page.getByRole("button", { name: "Start your first problem" }).click();
   await expect(page).toHaveURL(/\/p\/two-sum$/);
   await expect(page.getByRole("list", { name: "Slide 1 of 8" })).toBeVisible();
   // On the aha slide, find the trick: a right answer is evidence. A week later it's due for review.
@@ -46,26 +44,25 @@ test("a beginner starts at week 1 with Two Sum, and their first answers come bac
     const log = JSON.parse(localStorage.getItem("pillow.evidence") ?? "[]").map((e: { at: number }) => ({ ...e, at: e.at - week }));
     localStorage.setItem("pillow.evidence", JSON.stringify(log));
   });
+  // The lesson isn't finished yet, so home stays the welcome and offers to carry on; the answer is due in Today.
   await page.goto("./");
-  await expect(page.locator(".yp-today")).toContainText("to review");
-  await expect(page.getByRole("button", { name: "Start today’s session" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Continue Two Sum" })).toBeVisible();
+  await page.goto("today");
+  await expect(page.locator(".map-sub")).toHaveText(/^1 of \d+ · Review$/);
 });
 
 test("an intermediate student who knows weeks 1–3 starts at week 4, on Valid Parentheses", async ({ page }) => {
   await placement(page, 4);
   await expect(page.getByRole("heading", { name: "Week 4: Stacks" })).toBeVisible();
-  await page.getByRole("button", { name: "Open Your Pillow" }).click();
-  await expect(page.locator(".yp-ready")).toHaveText("Week 4: stacks");
-  await expect(page.locator(".yp-today")).toContainText("Valid Parentheses");
+  await page.getByRole("button", { name: "Start your first problem" }).click();
+  await expect(page).toHaveURL(/\/p\/valid-parentheses$/);
 
 });
 
 test("an advanced student who passes every week lands on review and mock interviews, and can start one", async ({ page }) => {
   await placement(page, 16);
   await expect(page.getByRole("heading", { name: "Week 16: Review and mock interviews" })).toBeVisible();
-  await page.getByRole("button", { name: "Open Your Pillow" }).click();
-  await expect(page.locator(".yp-ready")).toHaveText("Week 16: review and mock interviews");
-  await page.getByRole("button", { name: "Mock interview", exact: true }).click();
+  await page.goto("interview");
   await page.getByRole("button", { name: "Start the Interview" }).click();
   await expect(page.locator(".iv-statement")).toBeVisible();
   await expect(page.getByText("What would you ask before starting?")).toBeVisible();

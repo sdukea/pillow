@@ -187,7 +187,7 @@ function WeekDetail({ week, patterns, log, finished, onOpen }: { week: number; p
               <li key={p.slug}>
                 <button type="button" className="yp-problem" onClick={() => onOpen(p.slug)}>
                   <span className="yp-p-title">{p.title}</span>
-                  <span className={`yp-state ${progress}`}>{PROGRESS[progress]}{p.lesson === "built" || progress !== "new" ? "" : " · lesson coming"}</span>
+                  <span className={`yp-state ${progress}`}>{PROGRESS[progress]}</span>
                 </button>
               </li>
             );

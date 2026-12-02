@@ -117,7 +117,7 @@ const HANDWRITTEN: Problem[] = [
     ],
     approaches: [
       { id: "check-every", name: "Check every number", solution: "binary_search_linear", entry: "search", spec: specs.binarySearchLinear },
-      { id: "halving", name: "Halving", solution: "binary_search", entry: "search", spec: specs.binarySearch },
+      { id: "halving", name: "Binary search", solution: "binary_search", entry: "search", spec: specs.binarySearch },
     ],
     lesson: binarySearch,
   },
@@ -161,7 +161,7 @@ const HANDWRITTEN: Problem[] = [
     exampleLabel: "root = [3, 9, 20, null, null, 15, 7]",
     inputs: [{ name: "root", type: "tree", max: 15, hint: "Level by level, as on LeetCode; null for a missing child" }],
     approaches: [
-      { id: "level-by-level", name: "Level by level", solution: "max_depth_bfs", entry: "max_depth", spec: specs.maxDepthBfs },
+      { id: "level-by-level", name: "BFS", solution: "max_depth_bfs", entry: "max_depth", spec: specs.maxDepthBfs },
       { id: "recursion", name: "Recursion", solution: "max_depth", entry: "max_depth", spec: specs.maxDepth },
     ],
     lesson: maximumDepth,

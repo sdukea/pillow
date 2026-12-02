@@ -113,13 +113,14 @@ describe("related problems", () => {
 });
 
 describe("concept names", () => {
-  it("show the friendly name, then the DSA term, and never repeat themselves", async () => {
+  it("use one name each, the one students meet in interviews, never two in brackets (Brief 2)", async () => {
     const { CONCEPTS, displayName } = await import("../knowledge/concepts");
-    const all: readonly import("../knowledge/concepts").Concept[] = CONCEPTS;
-    expect(displayName("binary-search")).toBe("Halving (binary search)");
+    expect(displayName("nested-loops")).toBe("Brute force");
+    expect(displayName("binary-search")).toBe("Binary search");
     expect(displayName("stack")).toBe("Stacks");
-    for (const c of all) {
-      if (c.term) expect(c.name.toLowerCase(), c.id).not.toBe(c.term.toLowerCase());
-    }
+    expect(displayName("fast-slow")).toBe("Fast and slow pointers");
+    const names = CONCEPTS.map((c) => displayName(c));
+    for (const n of names) expect(n, n).not.toMatch(/ \(/); // "O(1) lookup" is fine; "Halving (binary search)" isn't
+    expect(new Set(names).size).toBe(names.length);
   });
 });

@@ -46,7 +46,7 @@ test("the aha slide asks before it tells: a wrong answer explains itself, names 
   expect(log).toContainEqual(expect.objectContaining({ task: "reason", correct: false, misconception: "lookup-scans" }));
   await page.goto("map");
   await expect(page.locator(".next-row")).toContainText("Fix");
-  await page.getByRole("button", { name: /^Instant lookup \(O\(1\) lookup\) \(Needs work\)/ }).click();
+  await page.getByRole("button", { name: /^O\(1\) lookup \(Needs work\)/ }).click();
   await expect(page.locator(".concept")).toContainText("looking something up in a hash map means scanning every key");
 });
 
@@ -168,9 +168,9 @@ test("a hash lookup is shown, not asserted: key, hash % size, bucket", async ({ 
 test("the first slide says what it builds on without giving the trick away; the last recaps what it taught", async ({ page }) => {
   await page.goto("p/two-sum");
   await expect(page.locator(".ss-builds")).toHaveText(/^Builds on: /);
-  await expect(page.locator(".ss-builds")).not.toContainText("Look for what you need");
+  await expect(page.locator(".ss-builds")).not.toContainText("Complement lookup");
   await toSlide(page, 8);
-  await expect(page.locator(".ss-learned")).toContainText("Look for what you need (complement)");
+  await expect(page.locator(".ss-learned")).toContainText("Complement lookup");
 });
 
 test("question slides can't be skipped: Next, the dots and the arrow keys stop until it's answered", async ({ page }) => {

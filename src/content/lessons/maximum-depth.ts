@@ -202,7 +202,7 @@ export const maximumDepth: Lesson = {
       "Recursion isn’t free: the call stack uses memory in proportion to the height.",
     ],
     pattern: {
-      name: "Recursion on trees (depth-first)",
+      name: "DFS",
       recognize: "The answer for a node can be built from its children’s answers: height, size, sum, whether it’s balanced, whether two trees match.",
       alsoUsedIn: ["Same Tree", "Invert Binary Tree", "Diameter of Binary Tree", "Balanced Binary Tree"],
     },

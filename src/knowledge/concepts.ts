@@ -51,7 +51,7 @@ export const CONCEPTS = [
   // The rest of the interview syllabus (added with the curriculum, P2).
   { id: "counting", kind: "technique", name: "Counting", term: "frequency count", means: "Count how often each value appears, then answer from the counts.", requires: ["hash-map"], facts: ["collections.Counter(nums) counts every value in one pass: O(n).", "When values fall in a small range, an array of counts replaces sorting.", "Counts can index buckets: bucket[f] holds the values seen f times."], useWhen: "The answer depends on how often things appear: anagrams, most frequent, majority." },
   { id: "sorting", kind: "technique", name: "Sorting", means: "Put the data in order first, so the rest is easy.", requires: ["arrays", "complexity"], facts: ["sorted() and list.sort() take O(n log n).", "sort(key=...) orders by any rule: by start time, by length.", "After sorting, equal and close values sit next to each other."], useWhen: "Order would make it easy: pairs, duplicates, intervals, greedy choices." },
-  { id: "grid", kind: "structure", name: "Grids", term: "matrix", means: "A table of values reached by row and column.", requires: ["arrays", "loops"], facts: ["grid[r][c] is row r, column c.", "Visiting every cell of an r × c grid takes O(r·c).", "A cell's neighbours are (r ± 1, c) and (r, c ± 1): check the bounds first."], useWhen: "The input is a matrix or a board." },
+  { id: "grid", kind: "structure", name: "Grids", term: "matrix", means: "A table of values reached by row and column.", requires: ["arrays", "loops"], facts: ["grid[r][c] is row r, column c.", "Visiting every cell of an r × c grid takes O(r·c).", "A cell's neighbours are (r ± 1, c) and (r, c ± 1): check the bounds first."], useWhen: "The input is a table of rows and columns, or a board." },
   { id: "prefix-sum", kind: "technique", name: "Running totals", term: "prefix sum", means: "Running totals give any range's sum in one step.", requires: ["arrays", "loops"], facts: ["prefix[i] is the sum of the first i items, and prefix[0] = 0.", "The sum of nums[i..j] is prefix[j + 1] − prefix[i].", "Keep running totals in a hash map to count ranges that hit a target."], useWhen: "Many questions about sums of ranges, or subarrays that add up to k." },
   { id: "kadane", kind: "technique", name: "Best run so far", term: "Kadane’s algorithm", means: "The best run ending here either extends the previous run or starts fresh.", requires: ["loops", "invariant"], facts: ["cur = max(x, cur + x): extend the run, or start again at x.", "best keeps the largest cur seen so far.", "One pass: O(n) time, O(1) memory."], useWhen: "The largest sum (or product) of a contiguous subarray." },
   { id: "deque", kind: "structure", name: "Double-ended queues", term: "deque", means: "A queue you can add to and take from at both ends.", requires: ["queue"], facts: ["Add and remove at either end, one step each.", "collections.deque: append, appendleft, pop, popleft.", "A deque kept in decreasing order gives a sliding window’s maximum in O(n) overall."], useWhen: "You need both ends: a window’s maximum or minimum." },
@@ -112,10 +112,26 @@ export const conceptById = new Map<string, Concept>(CONCEPTS.map((c) => [c.id, c
  * How a concept is named on screen: the friendly name, then the DSA term, so it resonates and
  * sticks ("Halving (binary search)"). When the friendly name already is the term, just the name.
  */
+/**
+ * Where the interview name isn't simply the term capitalised: the name students will hear and
+ * search for. Everything else uses its standard term, or its name when it has none.
+ */
+const LABEL: Partial<Record<string, string>> = {
+  loops: "Loops", "hash-set": "Hash sets", complement: "Complement lookup", deque: "Deques", "fast-slow": "Fast and slow pointers",
+  bst: "Binary search trees", trie: "Tries", heap: "Heaps", "union-find": "Union-find", mst: "Minimum spanning trees",
+};
+
+/**
+ * One name per concept in everything a student reads (Brief 2): the standard DSA term, so it's the
+ * name they'll meet in interviews ("Brute force", not "Every pair (brute force)"). The plain-English
+ * line (`means`) goes underneath where there's room.
+ */
 export function displayName(c: Concept | string): string {
   const concept = typeof c === "string" ? conceptById.get(c) : c;
   if (!concept) return String(c);
-  return concept.term ? `${concept.name} (${concept.term})` : concept.name;
+  const label = LABEL[concept.id];
+  if (label) return label;
+  return concept.term ? concept.term[0].toUpperCase() + concept.term.slice(1) : concept.name;
 }
 
 /** Depth in the prerequisite graph: 0 for concepts with no prerequisites. */

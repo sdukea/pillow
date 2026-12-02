@@ -172,7 +172,7 @@ function WeekDetail({ week, patterns, log, finished, onOpen }: { week: number; p
         <ul className="yp-checkpoints" aria-label="Patterns this week">
           {patterns.map((pt) => (
             <li key={pt.concept} className={pt.state === "understood" ? "met" : ""}>
-              <i className={`yp-check ${pt.state === "understood" ? "met" : ""}`} aria-label={pt.state === "understood" ? "met" : "not yet"} />
+              <i role="img" className={`yp-check ${pt.state === "understood" ? "met" : ""}`} aria-label={pt.state === "understood" ? "met" : "not yet"} />
               <span className="yp-cp-name">{displayName(pt.concept)}</span>
               <span className="yp-cp-means">{conceptById.get(pt.concept)!.means}</span>
             </li>

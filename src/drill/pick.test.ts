@@ -3,7 +3,8 @@ import { CURRICULUM } from "../curriculum/curriculum";
 import sources from "../curriculum/sources.json";
 import type { Evidence } from "../knowledge/evidence";
 import { assess } from "../knowledge/model";
-import { confused } from "../knowledge/concepts";
+import { confused, displayName } from "../knowledge/concepts";
+import { TRICKS } from "./tricks";
 import { introWeek } from "../curriculum/weeks";
 import { ALSO_FAIR } from "./fair";
 import { drillable, drillQuestion, pickDrills, titleGivesAway } from "./pick";
@@ -50,6 +51,19 @@ describe("the Which trick? drill", () => {
       expect(p, slug).toBeTruthy();
       expect(cs, slug).not.toContain(p!.primary);
     }
+  });
+
+  it("has a one-sentence trick for every core problem: the insight, not the technique's name", () => {
+    const slugs = new Set(sources.problems.map((p) => p.slug));
+    for (const [slug, t] of Object.entries(TRICKS)) {
+      expect(slugs.has(slug), slug).toBe(true);
+      expect(t.length, slug).toBeGreaterThanOrEqual(40);
+      expect(t.length, slug).toBeLessThanOrEqual(160);
+      expect(t.endsWith("."), slug).toBe(true);
+      const p = CURRICULUM.find((x) => x.slug === slug)!;
+      expect(t.toLowerCase(), slug).not.toBe(displayName(p.primary).toLowerCase());
+    }
+    for (const p of CURRICULUM.filter((x) => x.tier === "core")) expect(TRICKS[p.slug] || p.lesson === "built", p.slug).toBeTruthy();
   });
 
   it("never drills a problem whose name is its technique", () => {

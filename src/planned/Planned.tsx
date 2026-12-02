@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { CURRICULUM, relatedProblems } from "../curriculum/curriculum";
 import { drillQuestion, titleGivesAway } from "../drill/pick";
 import { STATEMENTS } from "../drill/statements";
+import { TRICKS } from "../drill/tricks";
 import { conceptById, displayName } from "../knowledge/concepts";
 import { record } from "../knowledge/evidence";
 
@@ -53,8 +54,19 @@ export function Planned({ slug, onOpen, onHome, notFound }: Props) {
         )}
         {revealed && (
           <div className="planned-reveal" role="status">
-            <p className="planned-label">The trick</p>
-            <p className="planned-trick">{displayName(p.primary)}</p>
+            {/* The trick is the insight, not the technique's name. Where none is written yet, say it's the technique. */}
+            {TRICKS[slug] ? (
+              <>
+                <p className="planned-label">The trick</p>
+                <p className="planned-trick">{TRICKS[slug]}</p>
+                <p className="planned-spot"><strong>Technique:</strong> {displayName(p.primary)}</p>
+              </>
+            ) : (
+              <>
+                <p className="planned-label">The technique</p>
+                <p className="planned-trick">{displayName(p.primary)}</p>
+              </>
+            )}
             <p className="planned-spot"><strong>Spot it when:</strong> {concept.useWhen}</p>
           </div>
         )}

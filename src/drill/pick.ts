@@ -8,6 +8,7 @@ import type { Evidence } from "../knowledge/evidence";
 import type { ConceptState } from "../knowledge/model";
 import { ALSO_FAIR } from "./fair";
 import { STATEMENTS } from "./statements";
+import { TRICKS } from "./tricks";
 
 export interface DrillQuestion {
   slug: string;
@@ -18,6 +19,8 @@ export interface DrillQuestion {
   choices: { concept: ConceptId; label: string; correct: boolean }[];
   /** Why, in one line: when to reach for the technique. */
   why: string;
+  /** The insight that solves it, when one is written. */
+  trick?: string;
 }
 
 function shuffle<T>(xs: T[], seed: string): T[] {
@@ -69,6 +72,7 @@ export function drillQuestion(p: CurriculumProblem, all: CurriculumProblem[], se
   return {
     slug: p.slug, title: p.title, url: p.url, statement: STATEMENTS[p.slug], concept: p.primary, choices,
     why: `${displayName(p.primary)}. Reach for it when: ${conceptById.get(p.primary)!.useWhen}`,
+    trick: TRICKS[p.slug],
   };
 }
 

@@ -10,8 +10,9 @@
 
  BROWSER (static site on GitHub Pages; no server needed)
    React 19 screens
-     Home (search) ─ Slideshow (problem → slow → waste → aha → fast → compare + race → try → keep)
-          ─ Roadmap ─ Map ─ Review ─ Which trick? ─ Interview ─ Planned problem pages
+     Your Pillow (search · Today · shelf · path) ─ Slideshow (problem → slow → waste → aha → fast
+          → compare + race → try → keep) ─ Today session ─ Recap ─ Concepts ─ Roadmap ─ Interview
+          ─ Planned problem pages
    engine/interpreter   traces → moments → VizSpec view models → src/views
    Pyodide worker       the same tracer.py: live inputs, students' own code (step-limited)
    src/knowledge        concepts · misconceptions · evidence log · model · questions · recommend

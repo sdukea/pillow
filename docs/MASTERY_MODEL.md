@@ -48,7 +48,7 @@ Each records `correct`, `hinted` and `misconception`.
 
 ## Which problems a student has learned (Brief 2, A)
 
-`learnedProblems()` in `src/knowledge/evidence.ts`: problems with evidence
+`workedProblems()` in `src/knowledge/evidence.ts`: problems with evidence
 from inside a lesson (exposure, predict, complexity, recall, reason,
 implement), not counting reviews. Reviews only ask about these problems, and
 only these or interviews use a problem up for mock interviews. A drill or a

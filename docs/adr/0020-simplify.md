@@ -1,6 +1,6 @@
 # ADR 0020: Simplify: search, one menu, and problems as slideshows
 
-**Status:** accepted, 2026-11-29
+**Status:** accepted, 2026-11-29. Decisions 1 (search-only Home and the menu) and 4 (friendly name, then the term) are superseded by ADR 0023.
 
 ## Context
 

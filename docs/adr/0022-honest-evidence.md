@@ -21,7 +21,7 @@ it had to be fixed first.
 
 ## Decisions
 
-1. **"Learned a problem" means lesson evidence.** `learnedProblems()`
+1. **"Learned a problem" means lesson evidence.** `workedProblems()`
    counts only tasks done inside a lesson (exposure, predict, complexity,
    recall, reason, implement), and not a review of them. A drill, a placement
    answer or a review doesn't count.

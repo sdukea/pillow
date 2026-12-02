@@ -38,9 +38,11 @@ interview by **April 2027**.
 
 ## Core journeys
 
-1. **First visit:** Home → Roadmap → Week 1 → Two Sum lesson. Built.
-2. **Daily session:** Home shows Fix, Review or Next; do it; evidence updates
-   the map and the roadmap. Built (single dimension).
+1. **First visit:** Your Pillow says "Start here: Two Sum" → the lesson → its
+   card lands on the shelf. Built.
+2. **Daily session:** Your Pillow's Today card runs one ~10-minute session
+   (fixes, FSRS reviews, Which trick?), or points to the next lesson when
+   nothing is due. Built.
 3. **Placement:** a short check (one to 15 questions) places a student who
    already knows the basics. Built.
 4. **Weekly:** finish the week's core problems; the roadmap moves when the

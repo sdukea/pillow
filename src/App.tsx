@@ -14,24 +14,24 @@ const Explain = lazy(() => import("./explain/Explain").then((m) => ({ default: m
 const Roadmap = lazy(() => import("./roadmap/Roadmap").then((m) => ({ default: m.Roadmap })));
 const Interview = lazy(() => import("./interview/Interview").then((m) => ({ default: m.Interview })));
 const Planned = lazy(() => import("./planned/Planned").then((m) => ({ default: m.Planned })));
-const Drill = lazy(() => import("./drill/Drill").then((m) => ({ default: m.Drill })));
 const Stats = lazy(() => import("./stats/Stats").then((m) => ({ default: m.Stats })));
-const Review = lazy(() => import("./review/Review").then((m) => ({ default: m.Review })));
+const Recap = lazy(() => import("./shelf/Recap").then((m) => ({ default: m.Recap })));
+const Today = lazy(() => import("./today/Today").then((m) => ({ default: m.Today })));
 // Development only: compiled out of production builds.
 const Lab = import.meta.env.DEV ? lazy(() => import("./lab/Lab").then((m) => ({ default: m.Lab }))) : null;
 const Placement = lazy(() => import("./diagnostic/Placement").then((m) => ({ default: m.Placement })));
 
 // Routes:
-//   /                      search, and your notes
+//   /                      Your Pillow: search, Today, your shelf, your path
 //   /p/<slug>              the problem as a slideshow: one screen, one aha per slide
+//   /p/<slug>/recap        a 60-second recap from the shelf: the trick, a key frame, your words
 //   /p/<slug>/play, /lesson  old addresses: they open the slideshow
 //   /explain?q=…           a problem that isn't in the library yet
 //   /map                   your knowledge map, from the evidence of what you've answered
 //   /roadmap               the 16-week plan, and where you are in it
 //   /placement             a few questions to find your starting week
-//   /drill                 "Which trick?": name the technique from a problem's statement
 //   /stats                 hidden: understanding rate, drop-off and guess rate, from this browser
-//   /review                today's reviews, scheduled by FSRS, and past reviews
+//   /today                 today's session: weak concepts, FSRS reviews, Which trick? (/review, /drill redirect)
 //   /interview             a mock interview on an unseen problem, and past reports
 export function App() {
   return (
@@ -43,7 +43,7 @@ export function App() {
 
 function Screens() {
   const [route, go] = useRoute();
-  const m = route.path.match(/^\/p\/([\w-]+)(\/lesson|\/play)?\/?$/);
+  const m = route.path.match(/^\/p\/([\w-]+)(\/lesson|\/play|\/recap)?\/?$/);
   const home = () => go("/");
 
   if (route.path === "/explain") {
@@ -51,6 +51,10 @@ function Screens() {
   }
   if (m) {
     // The playground and the full lesson were folded into the slideshow; old links still land.
+    if (m[2] === "/recap") {
+      const p = PROBLEMS.find((x) => x.slug === m[1]);
+      if (p?.lesson) return <WithData key={p.slug} problem={p}><Recap problem={p} onLesson={() => go(`/p/${p.slug}`)} onHome={home} /></WithData>;
+    }
     if (m[2]) return <Redirect to={`/p/${m[1]}`} go={go} />;
     const show = (problem: Problem) => <Slideshow key={problem.slug} problem={problem} onHome={home} onOpen={(slug) => go(`/p/${slug}`)} />;
     const builtIn = PROBLEMS.find((p) => p.slug === m[1]);
@@ -74,16 +78,15 @@ function Screens() {
   if (route.path === "/interview") {
     return <Suspense fallback={<main className="interview" aria-busy="true" />}><Interview onHome={home} onConcept={(id) => go(`/map?c=${id}`)} /></Suspense>;
   }
-  if (route.path === "/drill") {
-    return <Drill onHome={home} />;
-  }
+  // Review and Which trick? were merged into Today (Brief 2); old links still land.
+  if (route.path === "/review" || route.path === "/drill") return <Redirect to="/today" go={go} />;
   if (route.path === "/stats") {
     return <Stats onHome={home} />;
   }
-  if (route.path === "/review") {
+  if (route.path === "/today") {
     return (
       <Suspense fallback={<main className="review" aria-busy="true" />}>
-        <Review onOpen={(slug) => go(`/p/${slug}`)} onConcept={(id) => go(`/map?c=${id}`)} onHome={home} />
+        <Today onOpen={(slug) => go(`/p/${slug}`)} onConcept={(id) => go(`/map?c=${id}`)} onHome={home} />
       </Suspense>
     );
   }
@@ -95,7 +98,7 @@ function Screens() {
     );
   }
   if (route.path !== "/") return <NotFound onHome={home} message="There’s nothing at this address." />;
-  return <Home onOpen={(slug) => go(`/p/${slug}`)} onExplain={(q) => go(`/explain?q=${encodeURIComponent(q)}`)} onMap={() => go("/map")} onRoadmap={() => go("/roadmap")} onReview={() => go("/review")} onInterview={() => go("/interview")} onDrill={() => go("/drill")} />;
+  return <Home onOpen={(slug) => go(`/p/${slug}`)} onExplain={(q) => go(`/explain?q=${encodeURIComponent(q)}`)} onGo={(path) => go(path)} />;
 }
 
 function Redirect({ to, go }: { to: string; go: (path: string, o?: { replace?: boolean }) => void }) {

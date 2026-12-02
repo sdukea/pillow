@@ -1,24 +1,21 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useId, useRef, useState } from "react";
 import { PROBLEMS, type Problem } from "../content/problems";
-import { useEvidence } from "../knowledge/evidence";
-import { assess, summarize } from "../knowledge/model";
 import { matchProblems } from "../lib/match";
 import { migrateOld } from "../lib/notes";
 import { serverStatus } from "../lib/remote";
 
-// Home is a search box, and nothing else (ADR 0020). Everything else is one quiet menu away.
+// Home is Your Pillow (ADR 0023): search at the top, then Today, your shelf and your path. No menu:
+// everything a student needs is on this one page or one tap from it.
+
+const YourPillow = lazy(() => import("./YourPillow"));
 
 interface Props {
   onOpen: (slug: string) => void;
   onExplain: (query: string) => void;
-  onMap: () => void;
-  onRoadmap: () => void;
-  onReview: () => void;
-  onInterview: () => void;
-  onDrill: () => void;
+  onGo: (path: string) => void;
 }
 
-export function Home({ onOpen, onExplain, onMap, onRoadmap, onReview, onInterview, onDrill }: Props) {
+export function Home({ onOpen, onExplain, onGo }: Props) {
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
   const [canExplain, setCanExplain] = useState(false);
@@ -32,9 +29,8 @@ export function Home({ onOpen, onExplain, onMap, onRoadmap, onReview, onIntervie
   const listId = useId();
 
   useEffect(() => {
-    document.title = "Pillow";
+    document.title = "Your Pillow";
     migrateOld(PROBLEMS);
-    input.current?.focus();
     // "Explain" a problem that isn't built in only when a server can actually do it. Static builds
     // (GitHub Pages) have no server, so they don't even ask; set VITE_EXPLAIN=1 where one runs.
     if (!import.meta.env.VITE_EXPLAIN) return;
@@ -61,9 +57,8 @@ export function Home({ onOpen, onExplain, onMap, onRoadmap, onReview, onIntervie
   };
 
   return (
-    <main className="home home-search">
-      <Menu onRoadmap={onRoadmap} onReview={onReview} onInterview={onInterview} onMap={onMap} onDrill={onDrill} />
-      <h1 className="wordmark">Pillow</h1>
+    <main className="home your-pillow">
+      <h1 className="yp-title">Your Pillow</h1>
       <form className="ask" role="search" onSubmit={(e) => { e.preventDefault(); choose(active); }}>
         <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" /><path d="m13 13 4 4" /></svg>
         <input
@@ -109,49 +104,9 @@ export function Home({ onOpen, onExplain, onMap, onRoadmap, onReview, onIntervie
           </ul>
         )}
       </form>
+      <Suspense fallback={<div className="yp-loading" aria-busy="true" />}>
+        <YourPillow onOpen={onOpen} onToday={() => onGo("/today")} onRecap={(slug) => onGo(`/p/${slug}/recap`)} onGo={onGo} />
+      </Suspense>
     </main>
-  );
-}
-
-/** One quiet button in the corner: the rest of Pillow, out of the way until wanted. */
-function Menu({ onRoadmap, onReview, onInterview, onMap, onDrill }: { onRoadmap: () => void; onReview: () => void; onInterview: () => void; onMap: () => void; onDrill: () => void }) {
-  const [open, setOpen] = useState(false);
-  const ref = useRef<HTMLDivElement>(null);
-  const due = summarize(assess(useEvidence())).due;
-  useEffect(() => {
-    if (!open) return;
-    const close = (e: MouseEvent | KeyboardEvent) => {
-      if (e instanceof KeyboardEvent ? e.key === "Escape" : !ref.current?.contains(e.target as Node)) setOpen(false);
-    };
-    document.addEventListener("mousedown", close);
-    document.addEventListener("keydown", close);
-    return () => { document.removeEventListener("mousedown", close); document.removeEventListener("keydown", close); };
-  }, [open]);
-  const items: [string, () => void, string?][] = [
-    ["Roadmap", onRoadmap],
-    ["Review", onReview, due ? String(due) : undefined],
-    ["Which trick?", onDrill],
-    ["Mock interview", onInterview],
-    ["Your map", onMap],
-  ];
-  return (
-    <div className="menu" ref={ref}>
-      <button type="button" className="menu-button" aria-label="Menu" aria-expanded={open} onClick={() => setOpen(!open)}>
-        <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M3.5 6h13M3.5 10h13M3.5 14h13" /></svg>
-        {due > 0 && !open && <span className="menu-dot" aria-hidden="true" />}
-      </button>
-      {open && (
-        <ul className="menu-list" role="menu">
-          {items.map(([label, go, badge]) => (
-            <li key={label} role="none">
-              <button type="button" role="menuitem" onClick={() => { setOpen(false); go(); }}>
-                <span>{label}</span>
-                {badge && <span className="menu-badge" aria-label={`${badge} due`}>{badge}</span>}
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
-    </div>
   );
 }

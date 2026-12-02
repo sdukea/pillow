@@ -1,4 +1,3 @@
-import { useFinished } from "../lib/notes";
 import { useEffect, useMemo, useState } from "react";
 import { PROBLEMS, type Problem } from "../content/problems";
 import { CONCEPTS, type ConceptId, conceptById, depthOf, displayName } from "../knowledge/concepts";
@@ -8,7 +7,7 @@ import { useEvidence } from "../knowledge/evidence";
 import { assess, type ConceptState, type State, summarize } from "../knowledge/model";
 import { recommend } from "../knowledge/recommend";
 import { currentWeek } from "../curriculum/progress";
-import { readiness } from "../curriculum/readiness";
+import { WEEKS } from "../curriculum/weeks";
 
 // The student's knowledge map: every concept, laid out by what it builds on, coloured by what the
 // evidence shows. Tap a concept to see why it's in that state and what to practise.
@@ -30,37 +29,19 @@ export function KnowledgeMap({ onOpen, onHome, initial }: Props) {
   useEffect(() => { try { localStorage.setItem("pillow.mapMode", mode); } catch { /* a convenience */ } }, [mode]);
   useEffect(() => { if (selected) document.querySelector(".concept")?.scrollIntoView({ block: "nearest" }); }, [selected]);
   const recs = useMemo(() => recommend(PROBLEMS, states, currentWeek(states, log)), [states, log]);
-  useEffect(() => { document.title = "Your Map · Pillow"; }, []);
-  const finished = useFinished();
-  const ready = useMemo(() => readiness(states, log, finished), [states, log, finished]);
+  useEffect(() => { document.title = "Concepts · Pillow"; }, []);
 
   return (
     <main className="kmap">
       <header className="map-top">
-        <button type="button" className="glass-circle" onClick={onHome} aria-label="Back to search">
+        <button type="button" className="glass-circle" onClick={onHome} aria-label="Back to Your Pillow">
           <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M12.5 4.5 7 10l5.5 5.5" /></svg>
         </button>
         <div>
-          <h1>Your Map</h1>
+          <h1>Concepts</h1>
           <p className="map-sub">{counts.understood} understood · {counts.learning} learning · {counts.shaky} shaky{counts.due ? ` · ${counts.due} to review` : ""}</p>
         </div>
       </header>
-
-      <section className="ready" aria-labelledby="ready-title">
-        <h2 id="ready-title" className="ready-head">You can solve {ready.canSolve} of {ready.patterns.length} core patterns</h2>
-        <p className="ready-sub">Week {ready.week} of 16 · {ready.learned} of {ready.total} problems learned</p>
-        <ul className="ready-grid">
-          {ready.patterns.map((pt) => (
-            <li key={pt.concept}>
-              <button type="button" className="ready-chip" onClick={() => setSelected(pt.concept)}>
-                <i className={`dot ${pt.state}`} aria-hidden="true" />
-                <span className="ready-name">{displayName(pt.concept)}</span>
-                <span className="ready-meta">{STATE_LABEL[pt.state]} · unlocks {pt.problems.length} problem{pt.problems.length === 1 ? "" : "s"}</span>
-              </button>
-            </li>
-          ))}
-        </ul>
-      </section>
 
       <div className="map-modes" role="tablist" aria-label="View">
         <button type="button" role="tab" aria-selected={mode === "list"} className={mode === "list" ? "on" : ""} onClick={() => setMode("list")}>List</button>
@@ -88,10 +69,10 @@ export function KnowledgeMap({ onOpen, onHome, initial }: Props) {
             const s = states.get(c.id)!;
             return (
               <g key={c.id} className={`map-node ${s.state} ${s.due && s.state === "understood" ? "due" : ""} ${selected === c.id ? "selected" : ""}`} transform={`translate(${p.x} ${p.y})`}
-                role="button" tabIndex={0} aria-label={`${c.name}: ${STATE_LABEL[s.state]}${s.due && s.state === "understood" ? ", review due" : ""}`}
+                role="button" tabIndex={0} aria-label={`${displayName(c)}: ${STATE_LABEL[s.state]}${s.due && s.state === "understood" ? ", review due" : ""}`}
                 onClick={() => setSelected(c.id)} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setSelected(c.id); } }}>
                 <circle r="9" />
-                <text x="16" dy="4">{c.name}</text>
+                <text x="16" dy="4">{displayName(c)}</text>
               </g>
             );
           })}
@@ -120,17 +101,12 @@ export function KnowledgeMap({ onOpen, onHome, initial }: Props) {
   );
 }
 
-/** Every concept, grouped by where you stand: what needs work comes first. */
+/** Every concept, in the order the roadmap teaches it: week by week, with where you stand on each. */
 function ConceptList({ states, selected, onPick }: { states: Map<ConceptId, ConceptState>; selected: ConceptId | null; onPick: (id: ConceptId) => void }) {
-  const groups: { title: string; ids: ConceptId[] }[] = [
-    { title: "Needs work", ids: [] }, { title: "Review", ids: [] }, { title: "Learning", ids: [] },
-    { title: "Understood", ids: [] }, { title: "Seen", ids: [] }, { title: "Not met yet", ids: [] },
-  ];
-  for (const c of CONCEPTS) {
-    const s = states.get(c.id)!;
-    const g = s.state === "shaky" ? 0 : s.state === "understood" ? (s.due ? 1 : 3) : s.state === "learning" ? 2 : s.state === "seen" ? 4 : 5;
-    groups[g].ids.push(c.id);
-  }
+  const groups = WEEKS.filter((w) => w.introduces.length).map((w) => ({ title: `Week ${w.week}: ${w.title}`, ids: w.introduces.filter((id) => states.has(id)) }));
+  const placed = new Set(groups.flatMap((g) => g.ids));
+  const rest = CONCEPTS.map((c) => c.id).filter((id) => !placed.has(id));
+  if (rest.length) groups.push({ title: "Also", ids: rest });
   return (
     <div className="concept-list">
       {groups.filter((g) => g.ids.length).map((g) => (

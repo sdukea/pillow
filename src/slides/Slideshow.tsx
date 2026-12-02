@@ -9,6 +9,7 @@ import { shuffledIndices } from "../lib/shuffle";
 import { inputPicture } from "./pace";
 import { growthOf, preparedFor, sourceOf } from "../lib/data";
 import { saveNote } from "../lib/notes";
+import { saveWords } from "../shelf/words";
 import { pythonReady, traceLive } from "../lib/live";
 import { asGoodAs, buildCases, checkableOf, checkSolution, measureGrowth, type Runner, starter } from "../solve/check";
 import { Editor } from "../solve/Solve";
@@ -60,7 +61,7 @@ export function Slideshow({ problem, onHome, onOpen }: Props) {
   return (
     <div className={`slideshow kind-${slide.kind}`}>
       <header className="ss-top">
-        <button type="button" className="glass-circle" onClick={onHome} aria-label="Back to search">
+        <button type="button" className="glass-circle" onClick={onHome} aria-label="Back to Your Pillow">
           <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M12.5 4.5 7 10l5.5 5.5" /></svg>
         </button>
         <ol className="ss-dots" aria-label={`Slide ${at + 1} of ${slides.length}`}>
@@ -281,7 +282,7 @@ function KeyLine({ problem, onDone }: { problem: Problem; onDone: () => void }) 
   };
   const check = () => {
     const g = gradeRecall(rc, typed);
-    if (g.ok) { finish("right"); return; }
+    if (g.ok) { saveWords(problem.slug, { keyLine: `${rc.prefix} ${typed.trim()}` }); finish("right"); return; }
     if (g.reason !== "wrong") { setFeedback(g.reason === "unknown" ? `${g.message}. Use the names in the code.` : "That isn’t a complete expression yet."); return; }
     setMisses((m) => m + 1);
     setFeedback(`Not yet. ${rc.hint}`);

@@ -30,7 +30,7 @@ export function Roadmap({ onOpen, onConcept, onHome, onPlacement }: Props) {
   return (
     <main className="roadmap">
       <header className="map-top">
-        <button type="button" className="glass-circle" onClick={onHome} aria-label="Back to search">
+        <button type="button" className="glass-circle" onClick={onHome} aria-label="Back to Your Pillow">
           <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M12.5 4.5 7 10l5.5 5.5" /></svg>
         </button>
         <div>

@@ -10,8 +10,9 @@
 
  BROWSER (static site on GitHub Pages; no server needed)
    React 19 screens
-     Your Pillow (search · Today · shelf · path) ─ Slideshow (problem → slow → waste → aha → fast
-          → compare + race → try → keep) ─ Today session ─ Recap ─ Concepts ─ Roadmap ─ Interview
+     Home (a calm welcome) ─ Your Pillow (Today · shelf · path) ─ Slideshow (problem + try it first
+          → slow + growth → aha → fast → try → say it back → twin) ─ Today session ─ Recap ─ Concepts
+          ─ Roadmap ─ Interview
           ─ Planned problem pages
    engine/interpreter   traces → moments → VizSpec view models → src/views
    Pyodide worker       the same tracer.py: live inputs, students' own code (step-limited)

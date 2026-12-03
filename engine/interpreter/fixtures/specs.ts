@@ -167,6 +167,8 @@ export const maxDepth: VizSpec = {
 
 export const validParenthesesDelete: VizSpec = {
   views: [
+    // The input stays on screen from the first step; chars is the copy that pairs get deleted from.
+    { kind: "array", id: "s", of: "s", label: "s (the input)" },
     { kind: "array", id: "chars", of: "chars", pointers: ["i"], label: "chars (pairs get deleted)" },
     { kind: "vars", id: "vars", show: ["removed"] },
   ],

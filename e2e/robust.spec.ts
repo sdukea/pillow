@@ -29,10 +29,9 @@ test("the Content Security Policy is in place and blocks nothing Pillow needs, i
   await page.addInitScript(() => { try { localStorage.setItem("pillow.speed", "40"); } catch { /* storage may be unavailable */ } });
   await page.goto("p/two-sum");
   expect(await page.locator('meta[http-equiv="Content-Security-Policy"]').getAttribute("content")).toContain("script-src 'self' 'wasm-unsafe-eval'");
-  await toSlide(page, 6); // compare: the race runs a typed input in Python
-  await page.getByLabel("Input nums").fill("[4, 9, 1, 6, 5]");
-  await page.getByLabel("Input target").fill("11");
-  await page.getByRole("button", { name: "Race", exact: true }).click();
-  await expect(page.locator(".race-done").first()).toContainText("[3, 4]", { timeout: 45_000 });
+  await toSlide(page, 5); // your turn: the student's code runs in Python in the browser
+  await page.getByRole("button", { name: "Show a solution" }).click();
+  await page.getByRole("button", { name: "Run", exact: true }).click();
+  await expect(page.locator(".ss-verdict")).toContainText("That’s the fast way.", { timeout: 60_000 });
   expect(violations).toEqual([]);
 });

@@ -12,15 +12,15 @@ test.beforeEach(async ({ page }) => {
 const evidence = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getItem("pillow.evidence") ?? "[]") as { task: string; correct?: boolean; misconception?: string; concepts: string[] }[]);
 const noScroll = (page: Page) => page.evaluate(() => document.documentElement.scrollHeight <= window.innerHeight + 1);
 
-test("every problem is eight slides that never scroll, each with questions that answer @phone", async ({ page }) => {
+test("every problem is seven slides that never scroll, each with questions that answer @phone", async ({ page }) => {
   test.setTimeout(240_000);
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
   for (const p of PROBLEMS.filter((x) => x.lesson)) {
     await page.goto(`p/${p.slug}`);
-    for (let n = 1; n <= 8; n++) {
-      await expect(page.getByRole("list", { name: `Slide ${n} of 8` }), `${p.slug} slide ${n}`).toBeVisible();
+    for (let n = 1; n <= 7; n++) {
+      await expect(page.getByRole("list", { name: `Slide ${n} of 7` }), `${p.slug} slide ${n}`).toBeVisible();
       expect(await noScroll(page), `${p.slug} slide ${n} scrolls`).toBe(true);
       const chips = page.locator(".ss-chip").filter({ hasNotText: /↗/ });
       const q = (await chips.first().innerText()).trim();
@@ -28,16 +28,16 @@ test("every problem is eight slides that never scroll, each with questions that 
       await expect(page.locator(".ss-answer-q")).toHaveText(q);
       await expect(page.locator(".ss-answer-a")).not.toBeEmpty();
       expect(await noScroll(page), `${p.slug} slide ${n} scrolls with an answer open`).toBe(true);
-      if (n < 8) await toSlide(page, n + 1);
+      if (n < 7) await toSlide(page, n + 1);
     }
-    await expect(page.getByRole("button", { name: "Done" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Answer First" })).toBeVisible(); // the twin's questions come before Done
   }
   expect(errors).toEqual([]);
 });
 
 test("the aha slide asks before it tells: a wrong answer explains itself, names the misconception, and reaches the map", async ({ page }) => {
   await page.goto("p/two-sum");
-  await toSlide(page, 4);
+  await toSlide(page, 3);
   await expect(page.getByText("The trick")).toHaveCount(0);
   await page.getByRole("button", { name: "A hash map wouldn’t help: it has to check all its keys too." }).click();
   await expect(page.locator(".ss-reply")).toContainText("Not quite.");
@@ -62,7 +62,8 @@ test("a run plays on its slide, steps on request, and counts as watched, never a
   await page.getByRole("button", { name: "Step forward" }).click();
   await expect(count).not.toHaveText(before);
   await page.getByRole("button", { name: "Play" }).click();
-  await expect(page.getByRole("button", { name: "Replay" })).toBeVisible({ timeout: 30_000 });
+  // When the run ends, the slide moves on to how its work grows.
+  await expect(page.getByRole("button", { name: "Watch it run again" })).toBeVisible({ timeout: 30_000 });
   const log = await evidence(page);
   expect(log.some((e) => e.task === "exposure")).toBe(true);
   expect(log.filter((e) => e.task === "exposure").every((e) => e.correct === undefined)).toBe(true);
@@ -71,7 +72,7 @@ test("a run plays on its slide, steps on request, and counts as watched, never a
 test("write it yourself on a slide: a wrong solution shows the failing case; a right one is checked for speed @phone", async ({ page }) => {
   test.setTimeout(120_000);
   await page.goto("p/two-sum");
-  await toSlide(page, 7);
+  await toSlide(page, 5);
   const editor = page.getByLabel("Your solution, in Python");
   await editor.fill("def two_sum(nums, target):\n    return [0, 1]\n");
   await page.getByRole("button", { name: "Run" }).click();
@@ -84,27 +85,68 @@ test("write it yourself on a slide: a wrong solution shows the failing case; a r
   expect(log).toContainEqual(expect.objectContaining({ task: "implement", correct: true }));
 });
 
-test("the last slide keeps the trick, how to spot it, and what to practise next; Done goes home", async ({ page }) => {
-  await page.goto("p/binary-search");
-  await toSlide(page, 8);
+test("try it first: tap the pair by hand, then say how; never graded, and Next isn't held back @phone", async ({ page }) => {
+  await page.goto("p/two-sum");
+  await expect(page.locator(".ss-nav .btn-filled")).toHaveText("Next"); // it never blocks
+  await expect(page.getByText("Find the pair by hand: tap two numbers that add up to 9.")).toBeVisible();
+  await page.getByRole("button", { name: "2", exact: true }).click();
+  await page.getByRole("button", { name: "7", exact: true }).click();
+  await expect(page.locator(".ss-tf-reveal")).toHaveText("That’s it. 2 + 7 = 9.");
+  await page.getByRole("button", { name: "I tried pairs one by one" }).click();
+  await expect(page.locator(".ss-tf-next")).toBeVisible();
+  expect(await noScroll(page)).toBe(true);
+  expect(await evidence(page)).toEqual([]); // nothing graded
+});
+
+test("say it back: one sentence, shown next to the trick, self-rated and kept on the shelf card @phone", async ({ page }) => {
+  await page.goto("p/two-sum");
+  await toSlide(page, 6);
+  await expect(page.locator(".ss-nav .btn-filled")).toHaveText("Next"); // self-rated, so it never blocks
+  await page.getByLabel("Your explanation, in one sentence").fill("Instead of trying every partner, I remember what I've seen and look up the one I need.");
+  await page.getByRole("button", { name: "Compare with the trick" }).click();
+  await expect(page.locator(".ss-say-trick")).toContainText("Remember each number you pass");
+  await page.getByRole("button", { name: "Same idea" }).click();
   await expect(page.getByText("Spot it when")).toBeVisible();
-  await expect(page.locator(".ss-next .ss-chip")).toHaveCount(3);
+  expect(await noScroll(page)).toBe(true);
+  const words = await page.evaluate(() => JSON.parse(localStorage.getItem("pillow.words") ?? "{}"));
+  expect(words["two-sum"]).toMatchObject({ explanation: expect.stringContaining("look up the one I need"), rating: "same" });
+  // Finishing the lesson (reaching the twin) puts its card on the shelf, in their words.
+  await page.getByRole("button", { name: "Next", exact: true }).click();
+  await expect(page.getByRole("list", { name: "Slide 7 of 7" })).toBeVisible();
+  await page.goto("pillow");
+  await expect(page.locator(".yp-card")).toContainText("In your words: Instead of trying every partner");
+});
+
+test("the twin: a problem never seen, its technique and its key line, as transfer evidence; Done goes home @phone", async ({ page }) => {
+  await page.goto("p/two-sum");
+  await toSlide(page, 7);
+  await expect(page.locator(".ss-twin-statement")).toHaveText(/say whether any value appears more than once/);
+  await expect(page.locator(".ss-nav .btn-filled")).toHaveText("Answer First"); // its questions come first
+  await expect(page.locator(".ss-nav .btn-filled")).toBeDisabled();
+  await page.getByRole("button", { name: "Hash sets", exact: true }).click();
+  await expect(page.locator(".ss-reply")).toContainText("Yes.");
+  await page.getByRole("button", { name: "if x in seen: return True" }).click();
+  await expect(page.locator(".ss-twin-after")).toContainText("Two Sum is on your shelf");
+  expect(await noScroll(page)).toBe(true);
+  const log = await evidence(page);
+  expect(log).toContainEqual(expect.objectContaining({ task: "drill", problem: "contains-duplicate", correct: true }));
+  expect(log).toContainEqual(expect.objectContaining({ task: "recall", problem: "contains-duplicate", correct: true }));
   await page.getByRole("button", { name: "Done" }).click();
   await expect(page.getByRole("combobox")).toBeVisible();
 });
 
 test("arrow keys move between slides", async ({ page }) => {
   await page.goto("p/two-sum");
-  await expect(page.getByRole("list", { name: "Slide 1 of 8" })).toBeVisible(); // loaded first
+  await expect(page.getByRole("list", { name: "Slide 1 of 7" })).toBeVisible(); // loaded first
   await page.keyboard.press("ArrowRight");
-  await expect(page.getByRole("list", { name: "Slide 2 of 8" })).toBeVisible();
+  await expect(page.getByRole("list", { name: "Slide 2 of 7" })).toBeVisible();
   await page.keyboard.press("ArrowLeft");
-  await expect(page.getByRole("list", { name: "Slide 1 of 8" })).toBeVisible();
+  await expect(page.getByRole("list", { name: "Slide 1 of 7" })).toBeVisible();
 });
 
 test("the hidden stats page measures understanding, drop-off and guessing, from this browser only", async ({ page }) => {
   await page.goto("p/two-sum");
-  await toSlide(page, 4);
+  await toSlide(page, 3);
   await page.getByRole("button", { name: "Scan back through the numbers you’ve passed." }).click();
   const log = await page.evaluate(() => JSON.parse(localStorage.getItem("pillow.evidence") ?? "[]"));
   expect(typeof log.at(-1).ms).toBe("number");
@@ -118,7 +160,7 @@ test("the hidden stats page measures understanding, drop-off and guessing, from 
 
 test("a run stops at a question about meaning; a wrong answer waits on its explanation until Continue @phone", async ({ page }) => {
   await page.goto("p/two-sum");
-  await toSlide(page, 5);
+  await toSlide(page, 4);
   await expect(page.locator(".run-ask-q")).toHaveText("8 is next. What does it look up, and is it there?", { timeout: 30_000 });
   await expect(page.getByRole("button", { name: "Step forward" })).toHaveCount(0); // can't step past it
   await page.getByRole("button", { name: "It looks up 1. Yes: 1 is in the map" }).click();
@@ -129,19 +171,23 @@ test("a run stops at a question about meaning; a wrong answer waits on its expla
   expect(log.at(-1)).toMatchObject({ task: "predict", correct: false, concepts: ["complement", "hash-lookup"] });
   await page.getByRole("button", { name: "Continue" }).click();
   await expect(page.locator(".run-say")).toBeVisible();
-  await expect(page.locator(".run-cost")).toHaveText("O(n) time · O(n) extra space");
+  // Its cost, against the obvious way's: what the compare slide used to say, in one line.
+  await expect(page.locator(".run-cost")).toHaveText("O(n) time · O(n) extra space, against O(n²) time the obvious way");
 });
 
-test("growth is asked before it's shown, and the answer comes in Big-O", async ({ page }) => {
+test("the obvious way runs, then asks how its work grows, and answers in Big-O for time and space", async ({ page }) => {
   await page.goto("p/two-sum");
-  await toSlide(page, 3);
+  await toSlide(page, 2);
+  await expect(page.locator(".run-cost")).toHaveCount(0); // the slow run doesn't give the growth answer away
+  await page.locator(".run-ask .choice").first().click({ timeout: 30_000 });
+  await page.getByRole("button", { name: "Continue" }).click();
+  await expect(page.locator(".ss-nav .btn-filled")).toHaveText("Answer First"); // the growth question is still to come
+  await expect(page.getByRole("button", { name: /four times as many/i })).toBeVisible({ timeout: 30_000 });
   await expect(page.locator(".ss-bar")).toHaveCount(0);
   await page.getByRole("button", { name: /four times as many/i }).click();
-  await expect(page.locator(".ss-reply")).toContainText("→ O(n²) time");
+  await expect(page.locator(".ss-reply")).toContainText("→ O(n²) time · O(1) extra space");
   await expect(page.locator(".ss-bar")).toHaveCount(5);
-  await page.getByRole("button", { name: "Back", exact: true }).click(); // back to the slow run
-  await expect(page.getByRole("list", { name: "Slide 2 of 8" })).toBeVisible();
-  await expect(page.locator(".run-cost")).toHaveCount(0); // the slow run doesn't give the growth answer away
+  await expect(page.locator(".ss-nav .btn-filled")).toHaveText("Next");
 });
 
 test("the slow run sums up its repeated passes, and can show every step", async ({ page }) => {
@@ -159,7 +205,7 @@ test("the slow run sums up its repeated passes, and can show every step", async 
 
 test("a hash lookup is shown, not asserted: key, hash % size, bucket", async ({ page }) => {
   await page.goto("p/two-sum");
-  await toSlide(page, 5);
+  await toSlide(page, 4);
   await page.getByRole("button", { name: "How can a lookup take one step?" }).click();
   await expect(page.getByLabel("How 11 finds its bucket")).toContainText("hash(11) % 8 = 3");
   expect(await noScroll(page)).toBe(true);
@@ -169,30 +215,33 @@ test("the first slide says what it builds on without giving the trick away; the 
   await page.goto("p/two-sum");
   await expect(page.locator(".ss-builds")).toHaveText(/^Builds on: /);
   await expect(page.locator(".ss-builds")).not.toContainText("Complement lookup");
-  await toSlide(page, 8);
+  await toSlide(page, 6);
+  await page.getByRole("button", { name: "Skip: show me the trick" }).click();
   await expect(page.locator(".ss-learned")).toContainText("Complement lookup");
 });
 
 test("question slides can't be skipped: Next, the dots and the arrow keys stop until it's answered", async ({ page }) => {
   await page.goto("p/two-sum");
   await page.getByRole("button", { name: "Next", exact: true }).click();
-  await expect(page.getByRole("list", { name: "Slide 2 of 8" })).toBeVisible();
+  await expect(page.getByRole("list", { name: "Slide 2 of 7" })).toBeVisible();
   const next = page.locator(".ss-nav .btn-filled");
   await expect(next).toHaveText("Answer First");
   await expect(next).toBeDisabled();
-  await expect(page.getByRole("button", { name: /^Slide 5:/ })).toBeDisabled();
+  await expect(page.getByRole("button", { name: /^Slide 4:/ })).toBeDisabled();
   await page.keyboard.press("ArrowRight");
-  await expect(page.getByRole("list", { name: "Slide 2 of 8" })).toBeVisible();
+  await expect(page.getByRole("list", { name: "Slide 2 of 7" })).toBeVisible();
   await page.locator(".run-ask .choice").first().click({ timeout: 30_000 });
+  await page.getByRole("button", { name: "Continue" }).click();
+  await page.getByRole("button", { name: /four times as many/i }).click({ timeout: 30_000 });
   await expect(next).toHaveText("Next");
   await expect(next).toBeEnabled();
   await page.keyboard.press("ArrowLeft");
-  await expect(page.getByRole("list", { name: "Slide 1 of 8" })).toBeVisible(); // back always works
+  await expect(page.getByRole("list", { name: "Slide 1 of 7" })).toBeVisible(); // back always works
 });
 
 test("after the aha, the student writes the key line: equivalent forms pass, misses get a hint, then the answer @phone", async ({ page }) => {
   await page.goto("p/two-sum");
-  await toSlide(page, 4);
+  await toSlide(page, 3);
   await page.getByRole("button", { name: "Remember every number you pass in a hash map, and look the partner up." }).click();
   await expect(page.locator(".ss-nav .btn-filled")).toBeDisabled(); // the key line is still to write
   const input = page.getByLabel("Now write it: the partner that x needs.");
@@ -255,7 +304,7 @@ test("Your path names the week until a pattern is met, then shows readiness; Con
 
 test("the editor keeps up with fast typing: Enter, indentation and all", async ({ page }) => {
   await page.goto("p/two-sum");
-  await toSlide(page, 7);
+  await toSlide(page, 5);
   const editor = page.getByLabel("Your solution, in Python");
   await editor.fill("");
   await editor.focus();
@@ -269,7 +318,7 @@ test("the editor keeps up with fast typing: Enter, indentation and all", async (
 test("Your turn can't be skipped: Run is the main action, and not writing it opens the ordering version instead", async ({ page }) => {
   test.setTimeout(120_000);
   await page.goto("p/binary-search");
-  await toSlide(page, 7);
+  await toSlide(page, 5);
   await expect(page.locator(".ss-nav .btn-filled")).toBeDisabled();
   await page.getByRole("button", { name: "Not ready to write it? Put the lines in order" }).click();
   const skip = (await evidence(page)).at(-1);
@@ -286,7 +335,7 @@ test("Your turn can't be skipped: Run is the main action, and not writing it ope
 test("a failing solution names the likely bug", async ({ page }) => {
   test.setTimeout(120_000);
   await page.goto("p/two-sum");
-  await toSlide(page, 7);
+  await toSlide(page, 5);
   await page.getByLabel("Your solution, in Python").fill("def two_sum(nums, target):\n    seen = {}\n    for i, x in enumerate(nums):\n        seen[x] = i\n        if target - x in seen:\n            return [seen[target - x], i]\n    return []\n");
   await page.getByRole("button", { name: "Run", exact: true }).click();
   await expect(page.locator(".ss-diagnosis")).toContainText("so it found itself", { timeout: 60_000 });
@@ -316,33 +365,7 @@ test("a roadmap problem with no statement yet still shows its technique, how to 
   await expect(page.getByRole("link", { name: /on LeetCode/ })).toHaveAttribute("href", "https://leetcode.com/problems/palindrome-number/");
 });
 
-test("compare: race both approaches on your own input, in real Python; bad input says why @phone", async ({ page }) => {
-  const errors: string[] = [];
-  page.on("pageerror", (e) => errors.push(e.message));
-  await page.goto("p/two-sum");
-  await toSlide(page, 6);
-  const lanes = page.locator(".race-lane");
-  await expect(lanes).toHaveCount(2);
-  await page.getByLabel("Input nums").fill("[4, 9, 1, 6, 5]");
-  await page.getByLabel("Input target").fill("11");
-  await page.getByRole("button", { name: "Race", exact: true }).click();
-  // Both finish with the real answer, and the fast one has run fewer lines.
-  await expect(lanes.nth(0).locator(".race-done")).toContainText("[3, 4]", { timeout: 45_000 });
-  await expect(lanes.nth(1).locator(".race-done")).toContainText("[3, 4]");
-  const count = async (i: number) => Number(await lanes.nth(i).locator(".race-count strong").innerText());
-  expect(await count(1)).toBeLessThan(await count(0));
-  await page.getByLabel("Input nums").fill("[1, x]");
-  await page.getByRole("button", { name: "Race", exact: true }).click();
-  await expect(page.locator(".race-note.bad")).toBeVisible();
-  expect(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)).toBeLessThanOrEqual(1);
-  expect(errors).toEqual([]);
-});
-
-test("an edge case races in one tap, and old playground and lesson links open the slideshow", async ({ page }) => {
-  await page.goto("p/maximum-depth-of-binary-tree");
-  await toSlide(page, 6);
-  await page.getByRole("button", { name: "root = []" }).click();
-  await expect(page.locator(".race-done").first()).toContainText("0", { timeout: 45_000 });
+test("old playground and lesson links open the slideshow", async ({ page }) => {
   for (const old of ["p/two-sum/play", "p/two-sum/lesson?chapter=hash-map"]) {
     await page.goto(old);
     await expect(page).toHaveURL(/\/p\/two-sum$/);

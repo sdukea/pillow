@@ -164,28 +164,38 @@ svg .solid { fill: currentColor; stroke: none; }
 .tool:hover:not(:disabled) { background: var(--surface-2); color: var(--text); }
 .tool:disabled { opacity: 0.3; }
 
-/* ------------------------------------------------------------------ the race, on the compare slide */
-.ss-compare-wrap { margin: auto 0; display: grid; gap: 22px; }
-.ss-compare-wrap .ss-bars { margin: 0; }
-.race { display: grid; gap: 10px; padding-top: 18px; border-top: 0.5px solid var(--hair); }
-.race-input { display: flex; align-items: flex-end; gap: 10px; }
-.race-input .btn-filled { flex: none; }
-.race-field { display: grid; gap: 4px; flex: 1 1 0; min-width: 0; }
-.race-field span { font-family: var(--mono); font-size: 13px; color: var(--muted); }
-.race-field input { min-width: 0; width: 100%; min-height: 44px; padding: 0 12px; border: 0; border-radius: 12px; background: var(--surface-2); color: var(--text); font-family: var(--mono); font-size: 15px; }
-.race-field input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
-.race-lanes { display: grid; gap: 8px; transition: opacity 0.2s var(--ease); }
-.race-lanes.busy { opacity: 0.5; }
-.race-lane { display: grid; grid-template-columns: 92px minmax(0, 1fr) minmax(0, 170px); align-items: center; gap: 10px; }
-.race-name { font-size: 14px; color: var(--muted); }
-.race-count { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.race-count strong { font-size: 16px; color: var(--text); }
-.race-done { color: var(--add); font-weight: 600; }
-.race-edges { font-size: 13px; color: var(--muted); display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-.race-edge { min-height: 32px; padding: 4px 12px; border: 0; border-radius: 999px; background: var(--surface-2); color: var(--accent-ink); font-family: var(--mono); font-size: 13px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.race-note { font-size: 13px; color: var(--muted); min-height: 1.3em; }
-.race-note.bad { color: var(--del); }
-@media (max-width: 560px) { .race-lane { grid-template-columns: 64px minmax(0, 1fr) minmax(0, 116px); } .race-count { white-space: normal; line-height: 1.25; } .race-name { font-size: 13px; } }
+/* ------------------------------------------------------------------ try it first, say it back, the twin (Brief 2, C) */
+.ss-tryfirst { display: grid; gap: 10px; margin-top: 4px; }
+.ss-tf-ask { font-size: 17px; font-weight: 600; line-height: 1.35; }
+.ss-tf-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.ss-tf-chip { min-width: 44px; min-height: 44px; padding: 0 12px; border: 0; border-radius: 12px; background: var(--surface-2); color: var(--text); font-family: var(--mono); font-size: 17px; font-weight: 600; }
+.ss-tf-chip:hover:not(:disabled) { box-shadow: inset 0 0 0 2px var(--accent-soft); }
+.ss-tf-chip.on { background: var(--accent-soft); box-shadow: inset 0 0 0 2px var(--accent); }
+.ss-tf-chip.right { background: rgba(48, 209, 88, 0.18); box-shadow: inset 0 0 0 2px var(--add); }
+.ss-tf-chip:disabled { cursor: default; }
+.ss-tf-cell { display: inline-flex; align-items: center; gap: 8px; }
+.ss-tf-arrow { color: var(--faint); font-size: 18px; }
+.ss-options.ss-tf-choices { display: flex; gap: 8px; }
+.ss-options.ss-tf-choices .choice { flex: 1; text-align: center; }
+.ss-tf-rest { font-family: var(--mono); font-size: 15px; color: var(--muted); margin-left: 4px; }
+.ss-tf-after { display: grid; gap: 8px; }
+.ss-tf-reveal { font-size: 16px; line-height: 1.4; }
+.ss-tf-strategies { display: flex; flex-wrap: wrap; gap: 8px; }
+.ss-tf-next { font-size: 15px; color: var(--muted); }
+.ss-tf-skip { justify-self: start; font-size: 14px; }
+.ss-say { display: grid; gap: 12px; }
+.ss-say-input { width: 100%; min-height: 64px; resize: none; border: 0; border-radius: 14px; background: var(--surface-2); color: var(--text); font: inherit; font-size: 17px; line-height: 1.4; padding: 12px 14px; }
+.ss-say-input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.ss-say-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
+.ss-say-yours, .ss-say-trick { font-size: 17px; line-height: 1.4; display: grid; gap: 2px; }
+.ss-say-yours span, .ss-say-trick span { font-size: 13px; font-weight: 600; color: var(--muted); }
+.ss-say-trick span { color: var(--add); }
+.ss-say-rate { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 15px; color: var(--muted); }
+.ss-twin { display: grid; gap: 10px; }
+.ss-twin-statement { font-size: 18px; line-height: 1.4; font-weight: 600; }
+.ss-twin-lines code { font-family: var(--mono); font-size: 14px; }
+.ss-twin-after { display: grid; gap: 8px; }
+.ss-again { justify-self: start; font-size: 14px; margin-top: 8px; }
 
 /* ------------------------------------------------------------------ explaining a new problem */
 .explain { max-width: 760px; margin: 0 auto; min-height: 100vh; padding: max(12vh, 88px) 20px 80px; }

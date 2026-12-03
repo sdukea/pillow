@@ -4,9 +4,9 @@ import { buildSlides } from "./slides";
 
 describe("problem slideshows", () => {
   for (const p of PROBLEMS.filter((x) => x.lesson)) {
-    it(`${p.slug}: eight slides, one idea each, with real questions to ask`, () => {
+    it(`${p.slug}: seven slides, one idea each, with real questions to ask`, () => {
       const slides = buildSlides(p);
-      expect(slides.map((s) => s.kind)).toEqual(["problem", "slow", "waste", "aha", "fast", "compare", "try", "keep"]);
+      expect(slides.map((s) => s.kind)).toEqual(["problem", "slow", "aha", "fast", "try", "say", "twin"]);
       for (const s of slides) {
         expect(s.title.trim().length, `${s.kind} title`).toBeGreaterThan(0);
         // Short enough to fit a slide: one idea, not a paragraph.

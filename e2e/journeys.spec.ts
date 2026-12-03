@@ -34,9 +34,9 @@ test("a beginner starts at week 1 with Two Sum, and their first answers come bac
   await expect(page.getByRole("heading", { name: "Week 1: Arrays and hashing" })).toBeVisible();
   await page.getByRole("button", { name: "Start your first problem" }).click();
   await expect(page).toHaveURL(/\/p\/two-sum$/);
-  await expect(page.getByRole("list", { name: "Slide 1 of 8" })).toBeVisible();
+  await expect(page.getByRole("list", { name: "Slide 1 of 7" })).toBeVisible();
   // On the aha slide, find the trick: a right answer is evidence. A week later it's due for review.
-  await toSlide(page, 4);
+  await toSlide(page, 3);
   await page.getByRole("button", { name: "Remember every number you pass in a hash map, and look the partner up." }).click();
   await expect(page.locator(".ss-reply")).toContainText("Yes.");
   await page.evaluate(() => {

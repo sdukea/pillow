@@ -90,6 +90,8 @@ export interface Draft {
   followUps?: Lesson["followUps"];
   recall?: Lesson["recall"];
   diagnoses?: Lesson["diagnoses"];
+  tryFirst?: Lesson["tryFirst"];
+  twin?: Lesson["twin"];
 }
 
 export interface LibraryEntry {
@@ -173,6 +175,8 @@ export function toProblem(brief: Brief, draft: Draft, growthInputs: Record<strin
     followUps: draft.followUps,
     recall: draft.recall,
     diagnoses: draft.diagnoses,
+    tryFirst: draft.tryFirst,
+    twin: draft.twin,
   };
   return {
     slug: brief.slug,

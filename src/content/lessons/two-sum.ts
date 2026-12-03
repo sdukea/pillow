@@ -210,6 +210,16 @@ export const twoSum: Lesson = {
     describe: "n numbers where the only pair that works is the last two",
   },
 
+  tryFirst: {
+    ask: "Find the pair by hand: tap two numbers that add up to 9.",
+    tap: [4, 5],
+    reveal: "2 + 7 = 9.",
+    strategies: ["I tried pairs one by one", "For each number, I looked for the one it needed", "I started from the biggest numbers"],
+  },
+  twin: {
+    slug: "contains-duplicate",
+    keyLine: { ask: "Which line spots the duplicate?", right: "if x in seen: return True", wrong: ["if target - x in seen:", "seen[x] = seen.get(x, 0)"] },
+  },
   recall: {
     ask: "Now write it: the partner that x needs.",
     prefix: "need =",

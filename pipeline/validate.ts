@@ -56,6 +56,8 @@ export async function validateDraft(brief: Brief, raw: unknown, sandbox: Sandbox
   if (!draft.followUps?.length) shape.push("give 1 to 3 follow-up questions");
   for (const a of draft.approaches) if (!a.predict) shape.push(`${a.name}: ask one question during its run (predict)`);
   if (!draft.recall) shape.push("give the key line to write after the aha (recall)");
+  if (!draft.tryFirst) shape.push("give a try-it-first action on the example (tryFirst)");
+  if (!draft.twin) shape.push("name a twin problem with its key line (twin)");
   const sizes = draft.growth.sizes;
   if (sizes.length < 5) shape.push("growth needs at least 5 sizes");
   if (sizes.some((n, i) => i > 0 && n < 1.8 * sizes[i - 1])) shape.push("growth sizes should roughly double");

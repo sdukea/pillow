@@ -8,6 +8,10 @@ import { parse } from "../../engine/interpreter/expr";
 import { conceptById } from "../knowledge/concepts";
 import { misconceptionById } from "../knowledge/misconceptions";
 import type { Problem } from "./problems";
+import sources from "../curriculum/sources.json";
+import { STATEMENTS } from "../drill/statements";
+
+const ROADMAP = new Set(sources.problems.map((p) => p.slug));
 
 export interface Measured {
   sizes: number[];
@@ -72,6 +76,36 @@ export function validateLesson(problem: Problem, measured: Measured): string[] {
     if (!rc.hint.trim() || !rc.why.trim()) out.push("recall: needs a hint and a why");
     for (const k of rc.concepts) if (!conceptById.has(k)) out.push(`recall: unknown concept "${k}"`);
     if (!gradeRecall(rc, rc.answer).ok) out.push(`recall: its own answer "${rc.answer}" doesn't evaluate on every case`);
+  }
+
+  // Try it first: one action on the example, then three ways of having done it (Brief 2, C).
+  const tf = lesson.tryFirst;
+  if (!tf) out.push("give a try-it-first action on the example (tryFirst)");
+  else {
+    const first = problem.example[0];
+    const size = first?.kind === "value" ? (typeof first.value === "string" ? first.value.length : Array.isArray(first.value) ? first.value.length : 0)
+      : first?.kind === "linked_list" ? first.values.length : 0;
+    if (!tf.ask.trim() || !tf.reveal.trim()) out.push("tryFirst: needs an ask and a reveal");
+    if (tf.strategies.length !== 3) out.push(`tryFirst: give exactly 3 strategies (has ${tf.strategies.length})`);
+    if (tf.tap) {
+      if (!size) out.push("tryFirst: tapping needs a list, string or linked list as the first input");
+      for (const i of tf.tap) if (i < 0 || i >= size) out.push(`tryFirst: tap index ${i} is outside the example`);
+    } else if (!tf.choices || tf.choices.length < 2 || tf.answer === undefined || !tf.choices[tf.answer]) {
+      out.push("tryFirst: give indices to tap, or choices with the right answer's index");
+    }
+  }
+
+  // The twin: a real roadmap problem with a statement, and a key line to pick (Brief 2, C).
+  const tw = lesson.twin;
+  if (!tw) out.push("name a twin problem to use the trick on straight away (twin)");
+  else {
+    if (tw.slug === problem.slug) out.push("twin: must be a different problem");
+    if (!ROADMAP.has(tw.slug)) out.push(`twin: "${tw.slug}" isn't a roadmap problem`);
+    if (!STATEMENTS[tw.slug]) out.push(`twin: "${tw.slug}" needs a statement in Pillow's words (src/drill/statements.ts)`);
+    const k = tw.keyLine;
+    if (!k.ask.trim() || !k.right.trim() || k.wrong.length < 2) out.push("twin: give the key-line question, its right line and at least 2 wrong ones");
+    const longestWrong = Math.max(...k.wrong.map((w) => w.length));
+    if (k.right.length > longestWrong * 1.3) out.push(`twin: the right line is much longer than the wrong ones, which gives it away`);
   }
 
   // Bug diagnoses must at least parse.

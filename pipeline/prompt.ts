@@ -28,6 +28,8 @@ If anything fails you'll get the failures and must return the complete corrected
 - The better approach's insight must say what was slow, which work was repeated, the key observation, the technique, why it works, and the trade-off.
 - The better approach also says why it's correct: \`correctness.invariant\` (what's true every time round the loop, or for every call), \`whyCorrect\` (why that makes the answer right) and \`ends\` (why it stops, and in how many steps).
 - Every approach asks one question during its run (\`predict\`): about what the code means or will do ("How many pairs will it check?", "8 is next: what does it look up, and is it there?"), never just where a pointer moves. Anchor it with \`line\` (and \`when\`) before the answer is visible, give three choices with one correct, a \`why\`, and the concepts it tests.
+- Start with \`tryFirst\`: one action the student does by hand on the example before any method (tap the answer's elements, or pick a short answer), what to reveal after, and three ways they might have done it, the obvious way first. It's never graded.
+- End with a \`twin\`: a near-identical roadmap problem solved by the same trick, with a question about its key line, the right line and two plausible wrong ones about as long.
 - Give one to three \`followUps\`: questions an interviewer asks next ("What if the input were sorted?"), each with what changes and its new cost, tagged with concepts.
 - Notes explain one line each: what it does, why it's needed, what it changes (affects, only if it changes something), and what goes wrong without it or with a tempting variation (ifRemoved).
 - Narration is shown after a line runs. Keep each narration to one short sentence, filled in from real values.

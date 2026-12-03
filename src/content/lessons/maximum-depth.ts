@@ -216,6 +216,17 @@ export const maximumDepth: Lesson = {
     describe: "a complete tree of n nodes, with every level full",
   },
 
+  tryFirst: {
+    ask: "How deep is this tree? Count the nodes on its longest path from the top.",
+    choices: ["2", "3", "4"],
+    answer: 1,
+    reveal: "3: 3 → 20 → 15 (or 7).",
+    strategies: ["I followed the longest path down", "I counted the levels one by one", "I counted every node"],
+  },
+  twin: {
+    slug: "balanced-binary-tree",
+    keyLine: { ask: "Which check decides whether a node is balanced?", right: "abs(left - right) <= 1", wrong: ["left == right", "left + right <= 1"] },
+  },
   recall: {
     ask: "Now write it: left and right are the children’s depths. What does this node return?",
     prefix: "return",

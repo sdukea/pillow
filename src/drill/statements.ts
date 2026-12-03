@@ -76,5 +76,9 @@ export const STATEMENTS: Record<string, string> = {
   "number-of-1-bits": "Count how many 1s a number has in binary.",
   "reverse-bits": "Reverse the order of the 32 bits of a number.",
   "jump-game": "Each value says how far you may jump from there. Decide whether you can reach the last position.",
+  // Twins of the built lessons (Brief 2, C): asked at the end of each lesson.
+  "asteroid-collision": "Asteroids move along a line, each left or right; when two meet, the smaller explodes. Say which survive.",
+  "search-insert-position": "In a sorted list, find a target's position, or where it would go if it isn't there, in logarithmic time.",
+  "balanced-binary-tree": "Decide whether, at every node of a binary tree, the two subtrees' heights differ by at most one.",
   "sum-of-two-integers": "Add two integers without using + or −.",
 };

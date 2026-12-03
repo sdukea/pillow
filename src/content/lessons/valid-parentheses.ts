@@ -220,6 +220,16 @@ export const validParentheses: Lesson = {
     describe: "n brackets nested as deeply as they go, like `((()))`",
   },
 
+  tryFirst: {
+    ask: "Which bracket closes the very first one? Tap it.",
+    tap: [5],
+    reveal: "The } at index 5: everything opened after the { has to close first.",
+    strategies: ["I counted the brackets of each kind", "I matched each closer with the last opener still open", "I worked in from both ends"],
+  },
+  twin: {
+    slug: "asteroid-collision",
+    keyLine: { ask: "Which line decides that two asteroids crash?", right: "while stack and a < 0 < stack[-1]:", wrong: ["if stack and stack[0] == a:", "for a in sorted(asteroids):"] },
+  },
   recall: {
     ask: "Now write it: a closer ch arrives. Which opener must be on top of the stack?",
     prefix: "stack[-1] must be",

@@ -215,6 +215,16 @@ export const reverseLinkedList: Lesson = {
     describe: "a linked list of n nodes",
   },
 
+  tryFirst: {
+    ask: "After reversing, which node comes first? Tap it.",
+    tap: [3],
+    reveal: "4: the last node becomes the head.",
+    strategies: ["I rebuilt the list from the end", "I turned each arrow around as I walked along", "I swapped the first and last values"],
+  },
+  twin: {
+    slug: "reorder-list",
+    keyLine: { ask: "Which line reverses the second half, one node at a time?", right: "cur.next = prev", wrong: ["cur = cur.next.next", "head.next = None"] },
+  },
   recall: {
     ask: "Now write it: after saving nxt, where should cur.next point?",
     prefix: "cur.next =",

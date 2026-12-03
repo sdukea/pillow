@@ -213,4 +213,33 @@ export interface Lesson {
    * `expected` and the inputs, e.g. "len(got) == 2 and got[0] == got[1]"; `say` explains the cause.
    */
   diagnoses?: { when: string; say: string }[];
+  /** Before any method: the student does it by hand on the example (Brief 2, C). Required. */
+  tryFirst?: TryFirst;
+  /** A near-identical roadmap problem to use the trick on straight away (Brief 2, C). Required. */
+  twin?: Twin;
+}
+
+/**
+ * Try it first: one action on the example, then "how did you do it?". Never graded: it's there so
+ * the obvious way answers a question the student already has. Either tap elements of the first
+ * input (`tap`: the indices that answer it) or pick from `choices` (`answer`: the right index).
+ */
+export interface TryFirst {
+  ask: string;
+  tap?: number[];
+  choices?: string[];
+  answer?: number;
+  /** Shown after the attempt: the answer, briefly. */
+  reveal: string;
+  /** Three ways a student might have done it, in plain words. The first is the obvious way. */
+  strategies: string[];
+}
+
+/**
+ * The twin: a roadmap problem solved by the same trick. The student names its technique (as in
+ * Which trick?) and picks its key line. Right answers are transfer evidence.
+ */
+export interface Twin {
+  slug: string;
+  keyLine: { ask: string; right: string; wrong: string[] };
 }

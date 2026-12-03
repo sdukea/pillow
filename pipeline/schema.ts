@@ -154,6 +154,21 @@ export const DraftSchema = z.object({
     when: text.describe("A symptom, as an expression over got, expected and the inputs, e.g. \"len(got) == 2 and got[0] == got[1]\"."),
     say: text.describe("The likely cause, and how to fix it."),
   })).optional().describe("Common bugs, matched by symptom."),
+  tryFirst: z.object({
+    ask: text.describe("One action on the example before any method, e.g. \"Find the pair by hand: tap two numbers that add up to 9.\""),
+    tap: z.array(z.number().int()).optional().describe("Indices of the first input to tap that answer it, if it's a list, string or linked list."),
+    choices: z.array(text).optional().describe("Otherwise, short answers to pick from."),
+    answer: z.number().int().optional().describe("The index of the right choice."),
+    reveal: text.describe("The answer, briefly, shown after the attempt."),
+    strategies: z.array(text).length(3).describe("Three ways a student might have done it by hand; the first is the obvious way."),
+  }).optional().describe("Required: try it first, never graded."),
+  twin: z.object({
+    slug: text.describe("A near-identical roadmap problem solved by the same trick (its LeetCode slug)."),
+    keyLine: z.object({
+      ask: text.describe("A question about its key line, e.g. \"Which line spots the duplicate?\""),
+      right: text, wrong: z.array(text).min(2).describe("Plausible lines, about as long as the right one."),
+    }),
+  }).optional().describe("Required: a twin problem to use the trick on straight away."),
 });
 
 const Field = z.object({

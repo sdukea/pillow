@@ -213,6 +213,16 @@ export const binarySearch: Lesson = {
     describe: "n sorted numbers and a target that isn’t there",
   },
 
+  tryFirst: {
+    ask: "The list is sorted. Find 19 and tap it.",
+    tap: [9],
+    reveal: "19 is at index 9.",
+    strategies: ["I scanned from the left", "I jumped to about where 19 should be", "I looked at the middle, then the half it must be in"],
+  },
+  twin: {
+    slug: "search-insert-position",
+    keyLine: { ask: "When the loop ends without finding the target, what's returned?", right: "return lo", wrong: ["return mid", "return -1"] },
+  },
   recall: {
     ask: "Now write it: nums[mid] is smaller than the target. Where does the search continue?",
     prefix: "lo =",

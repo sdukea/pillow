@@ -215,6 +215,17 @@ export const longestSubstring: Lesson = {
     describe: "a string of n characters with no repeats",
   },
 
+  tryFirst: {
+    ask: "How long is the longest stretch with no repeated letter?",
+    choices: ["2", "3", "4"],
+    answer: 1,
+    reveal: "3: “abc”. One more letter and something repeats.",
+    strategies: ["I checked every stretch", "I slid along, dropping letters from the left when one repeated", "I counted how often each letter appears"],
+  },
+  twin: {
+    slug: "longest-repeating-character-replacement",
+    keyLine: { ask: "Which line says the window has broken the rule?", right: "while (r - l + 1) - top > k:", wrong: ["while s[r] in window and l < r:", "if len(set(s[l:r])) > k + 1:"] },
+  },
   recall: {
     ask: "Now write it: ch was last seen inside the window, at last_seen[ch]. Where does the window start now?",
     prefix: "left =",

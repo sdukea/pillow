@@ -57,6 +57,8 @@ export function problemToDraft(problem: Problem, sourceOf: (solution: string) =>
     ...(lesson.followUps ? { followUps: lesson.followUps } : {}),
     ...(lesson.recall ? { recall: lesson.recall } : {}),
     ...(lesson.diagnoses ? { diagnoses: lesson.diagnoses } : {}),
+    ...(lesson.tryFirst ? { tryFirst: lesson.tryFirst } : {}),
+    ...(lesson.twin ? { twin: lesson.twin } : {}),
   };
 }
 

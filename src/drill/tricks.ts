@@ -76,5 +76,8 @@ export const TRICKS: Record<string, string> = {
   "number-of-1-bits": "n & (n − 1) clears the lowest 1 bit; count how many times you can do it before n is zero.",
   "reverse-bits": "Take the lowest bit of n 32 times, shifting it onto the result from the other end each time.",
   "jump-game": "Keep the furthest position you can reach so far; if you ever stand beyond it, you're stuck.",
+  "asteroid-collision": "Keep the survivors on a stack; a left-mover crashes into right-movers on top until it explodes or nothing's left to hit.",
+  "search-insert-position": "Binary search as usual; if the target isn't found, lo has stopped exactly where it would be inserted.",
+  "balanced-binary-tree": "Return each subtree's height, checking at every node that the two heights differ by at most one.",
   "sum-of-two-integers": "XOR adds without carrying, and AND shifted left by one gives the carries; repeat until there's nothing left to carry.",
 };

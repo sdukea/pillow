@@ -14,6 +14,11 @@ export interface InterviewProblem extends Checkable {
   url: string;
   difficulty: "Easy" | "Medium" | "Hard";
   concepts: ConceptId[];
+  /**
+   * The pattern it relies on, as taught by a lesson (Brief 2, D): it's only offered once a finished
+   * lesson has taught this concept, so the problem is unseen but the pattern is familiar.
+   */
+  pattern: ConceptId;
   /** The problem, restated in our own words. */
   statement: string;
   /** File in engine/tracer/fixtures, without .py. */
@@ -35,7 +40,7 @@ const url = (slug: string) => `https://leetcode.com/problems/${slug}/`;
 
 export const INTERVIEWS: InterviewProblem[] = [
   {
-    slug: "contains-duplicate", title: "Contains Duplicate", url: url("contains-duplicate"), difficulty: "Easy", concepts: ["hash-set", "hash-lookup"],
+    slug: "contains-duplicate", pattern: "hash-lookup", title: "Contains Duplicate", url: url("contains-duplicate"), difficulty: "Easy", concepts: ["hash-set", "hash-lookup"],
     statement: "Given a list of integers, return True if any value appears at least twice, and False if every value is different.",
     solution: "contains_duplicate", entry: "contains_duplicate", params: ["nums"],
     example: [v([1, 2, 3, 1])], exampleLabel: "nums = [1, 2, 3, 1] → True",
@@ -65,7 +70,155 @@ export const INTERVIEWS: InterviewProblem[] = [
     },
   },
   {
-    slug: "climbing-stairs", title: "Climbing Stairs", url: url("climbing-stairs"), difficulty: "Easy", concepts: ["dynamic-programming", "memoization"],
+    slug: "valid-anagram", pattern: "hash-map", title: "Valid Anagram", url: url("valid-anagram"), difficulty: "Easy", concepts: ["counting", "hash-map"],
+    statement: "Given two strings, return True if one is a rearrangement of the other (the same letters, each the same number of times), and False otherwise.",
+    solution: "valid_anagram", entry: "is_anagram", params: ["s", "t"],
+    example: [v("anagram"), v("nagaram")], exampleLabel: "s = \"anagram\", t = \"nagaram\" → True",
+    edgeCases: [[v("rat"), v("car")], [v("a"), v("ab")], [v("aab"), v("abb")]],
+    inputs: [{ name: "s", type: "string", min: 1, max: 12 }, { name: "t", type: "string", min: 1, max: 12 }],
+    growth: { sizes: [16, 32, 64, 128, 256], input: (n) => { const s = Array.from({ length: n }, (_, i) => "abcdefghij"[i % 10]).join(""); return [v(s), v([...s].reverse().join(""))]; }, target: "n" },
+    lowerBound: "n",
+    clarify: [
+      { ask: "Are the strings only lowercase letters?", matters: true, answer: "Yes, a to z only. (Any character at all would need a map of counts rather than 26 slots.)" },
+      { ask: "Can the two strings have different lengths?", matters: true, answer: "Yes. Then the answer is False straight away." },
+      { ask: "How long can they be?", matters: true, answer: "Up to 50,000 characters: comparing letter against letter would be too slow." },
+      { ask: "Should I print the answer or return it?", matters: false, answer: "Return it. It doesn’t change the approach." },
+    ],
+    approaches: [
+      { name: "For each letter of s, find it in t and cross it out", time: "n²", works: true, why: "Correct, but each search scans t: about n² steps." },
+      { name: "Sort both strings and compare them", time: "n log n", works: true, why: "Correct and short, but sorting costs O(n log n)." },
+      { name: "Count each letter in s, then count down for t", time: "n", works: true, best: true, why: "One pass over each string, and every count update takes about one step." },
+      { name: "Check that both use the same set of letters", time: "n", works: false, why: "Sets ignore how many times a letter appears: “aab” and “abb” would wrongly match." },
+    ],
+    followUp: {
+      ask: "What if the strings can contain any Unicode character?",
+      choices: [
+        { text: "Keep the counts in a hash map instead of 26 fixed slots", correct: true, why: "A map holds a count for any character that appears. Still O(n)." },
+        { text: "Sorting no longer works, so it needs a new method", why: "Sorting still works; it's just slower. Counting adapts with a map." },
+        { text: "Convert both strings to lowercase first", why: "That changes the problem and doesn't handle other characters." },
+      ],
+    },
+  },
+  {
+    slug: "valid-palindrome", pattern: "two-pointers", title: "Valid Palindrome", url: url("valid-palindrome"), difficulty: "Easy", concepts: ["two-pointers", "strings"],
+    statement: "Ignoring case and anything that isn't a letter or digit, return True if a string reads the same forwards and backwards, and False otherwise.",
+    solution: "valid_palindrome", entry: "is_palindrome", params: ["s"],
+    example: [v("A man, a plan, a canal: Panama")], exampleLabel: "s = \"A man, a plan, a canal: Panama\" → True",
+    edgeCases: [[v("race a car")], [v(" ")], [v("0P")]],
+    inputs: [{ name: "s", type: "string", min: 1, max: 32 }],
+    growth: { sizes: [16, 32, 64, 128, 256], input: (n) => [v("a".repeat(n))], target: "n" },
+    lowerBound: "n",
+    clarify: [
+      { ask: "Do upper and lower case count as the same letter?", matters: true, answer: "Yes: “A” and “a” match." },
+      { ask: "Should spaces and punctuation be ignored?", matters: true, answer: "Yes. Only letters and digits count." },
+      { ask: "What if there are no letters or digits at all?", matters: true, answer: "Then it reads the same both ways: return True." },
+      { ask: "Should I print the answer or return it?", matters: false, answer: "Return it. It doesn’t change the approach." },
+    ],
+    approaches: [
+      { name: "Build a cleaned-up copy, reverse it, and compare", time: "n", works: true, why: "Correct and O(n) time, but the copy takes O(n) extra memory." },
+      { name: "Two pointers moving in from both ends, skipping anything else", time: "n", works: true, best: true, why: "One pass, no copy: O(n) time and O(1) extra memory." },
+      { name: "Check that every letter appears an even number of times", time: "n", works: false, why: "That's about rearranging letters: “aabb” passes it but isn't a palindrome." },
+    ],
+    followUp: {
+      ask: "Now you may delete at most one character. Can the string become a palindrome?",
+      choices: [
+        { text: "At the first mismatch, try skipping the left character or the right one", correct: true, why: "Only that spot can need a deletion, so check both ways once: still O(n)." },
+        { text: "Try deleting each character in turn", why: "It works, but it's O(n²): n deletions, each with an O(n) check." },
+        { text: "Count how often each letter appears", why: "Counts ignore order, which is the whole question." },
+      ],
+    },
+  },
+  {
+    slug: "best-time-to-buy-and-sell-stock", pattern: "sliding-window", title: "Best Time to Buy and Sell Stock", url: url("best-time-to-buy-and-sell-stock"), difficulty: "Easy", concepts: ["sliding-window", "arrays"],
+    statement: "Given a stock's price on each day, return the biggest profit from buying on one day and selling on a later day, or 0 if no trade makes money.",
+    solution: "max_profit", entry: "max_profit", params: ["prices"],
+    example: [v([7, 1, 5, 3, 6, 4])], exampleLabel: "prices = [7, 1, 5, 3, 6, 4] → 5 (buy at 1, sell at 6)",
+    edgeCases: [[v([7, 6, 4, 3, 1])], [v([5])], [v([2, 4, 1])]],
+    inputs: [{ name: "prices", type: "int-list", min: 1, max: 12 }],
+    growth: { sizes: [16, 32, 64, 128, 256], input: (n) => [v(Array.from({ length: n }, (_, i) => (i * 7) % 23))], target: "n" },
+    lowerBound: "n",
+    clarify: [
+      { ask: "Do I have to buy before I sell?", matters: true, answer: "Yes: you sell on a later day than you buy." },
+      { ask: "What if the price only ever falls?", matters: true, answer: "Then don't trade: the answer is 0." },
+      { ask: "How many days can there be?", matters: true, answer: "Up to 100,000: trying every pair of days would be far too slow." },
+      { ask: "Are the prices whole numbers?", matters: false, answer: "Yes, but it doesn't change the approach." },
+    ],
+    approaches: [
+      { name: "Try every buy day with every later sell day", time: "n²", works: true, why: "Correct, but about n²/2 pairs: too slow for 100,000 days." },
+      { name: "Keep the lowest price so far; each day, check today's price minus it", time: "n", works: true, best: true, why: "One pass: the best sale today always pairs with the cheapest day before it." },
+      { name: "Buy at the lowest price overall and sell at the highest", time: "n", works: false, why: "The highest price may come before the lowest one, and you can't sell before buying." },
+      { name: "Sort the prices and subtract the smallest from the largest", time: "n log n", works: false, why: "Sorting loses the order of the days." },
+    ],
+    followUp: {
+      ask: "Now you may buy and sell as many times as you like, holding one share at a time. What's the best profit?",
+      choices: [
+        { text: "Add up every rise from one day to the next", correct: true, why: "Every upward step can be captured by buying the day before: O(n)." },
+        { text: "Still buy once at the lowest and sell once at the highest", why: "That misses profit from separate rises." },
+        { text: "Try every possible set of trades", why: "It works, but there are exponentially many sets." },
+      ],
+    },
+  },
+  {
+    slug: "daily-temperatures", pattern: "stack", title: "Daily Temperatures", url: url("daily-temperatures"), difficulty: "Medium", concepts: ["monotonic-stack", "stack"],
+    statement: "Given daily temperatures, return for each day how many days you'd wait for a warmer one, or 0 if no warmer day comes.",
+    solution: "daily_temperatures", entry: "daily_temperatures", params: ["temperatures"],
+    example: [v([73, 74, 75, 71, 69, 72, 76, 73])], exampleLabel: "temperatures = [73, 74, 75, 71, 69, 72, 76, 73] → [1, 1, 4, 2, 1, 1, 0, 0]",
+    edgeCases: [[v([30, 40, 50, 60])], [v([50, 40, 30])], [v([70, 70, 71])]],
+    inputs: [{ name: "temperatures", type: "int-list", min: 1, max: 12 }],
+    growth: { sizes: [16, 32, 64, 128, 256], input: (n) => [v([...Array.from({ length: n - 1 }, (_, i) => n - i), n + 1])], target: "n" },
+    lowerBound: "n",
+    clarify: [
+      { ask: "If no warmer day ever comes, what's the answer for that day?", matters: true, answer: "0." },
+      { ask: "Does an equal temperature count as warmer?", matters: true, answer: "No: it has to be strictly warmer." },
+      { ask: "How many days can there be?", matters: true, answer: "Up to 100,000: scanning ahead from every day would be too slow." },
+      { ask: "Are the temperatures in Fahrenheit?", matters: false, answer: "Yes, but the units don't change anything." },
+    ],
+    approaches: [
+      { name: "For each day, scan forward until a warmer day", time: "n²", works: true, why: "Correct, but a long cooling stretch makes every day scan far: O(n²)." },
+      { name: "Keep a stack of days still waiting for a warmer one", time: "n", works: true, best: true, why: "Each day is pushed once and popped once, when its warmer day arrives: O(n) in total." },
+      { name: "Sort the days by temperature", time: "n log n", works: false, why: "Sorting loses which day comes after which." },
+    ],
+    followUp: {
+      ask: "What if you wanted the wait for the next colder day instead?",
+      choices: [
+        { text: "The same stack, popping while the new day is colder", correct: true, why: "Flip the comparison; each day is still pushed and popped once." },
+        { text: "Sort the temperatures in descending order", why: "Sorting still loses the order of the days." },
+        { text: "It needs a different data structure", why: "The stack works the same way, with the comparison flipped." },
+      ],
+    },
+  },
+  {
+    slug: "find-minimum-in-rotated-sorted-array", pattern: "binary-search", title: "Find Minimum in Rotated Sorted Array", url: url("find-minimum-in-rotated-sorted-array"), difficulty: "Medium", concepts: ["binary-search", "sorted-order"],
+    statement: "A list of different numbers was sorted, then rotated at an unknown point (moved from the end to the front). Return its smallest value in O(log n) time.",
+    solution: "find_min_rotated", entry: "find_min", params: ["nums"],
+    example: [v([3, 4, 5, 1, 2])], exampleLabel: "nums = [3, 4, 5, 1, 2] → 1",
+    edgeCases: [[v([4, 5, 6, 7, 0, 1, 2])], [v([11, 13, 15, 17])], [v([2, 1])], [v([1])]],
+    inputs: [{ name: "nums", type: "int-list", min: 1, max: 6 }],
+    precondition: "def valid(nums):\n    if len(set(nums)) != len(nums):\n        return False\n    drops = 0\n    for i in range(len(nums)):\n        if nums[i] > nums[(i + 1) % len(nums)]:\n            drops += 1\n    return drops <= 1\n",
+    growth: { sizes: [16, 32, 64, 128, 256, 512], input: (n) => [v([...Array.from({ length: n - Math.floor(n / 3) }, (_, i) => Math.floor(n / 3) + i), ...Array.from({ length: Math.floor(n / 3) }, (_, i) => i)])], target: "log n" },
+    lowerBound: "log n",
+    clarify: [
+      { ask: "Are all the numbers different?", matters: true, answer: "Yes. (With repeats, the worst case would be O(n).)" },
+      { ask: "Was it sorted in increasing order before rotating?", matters: true, answer: "Yes." },
+      { ask: "Does it have to be faster than checking every number?", matters: true, answer: "Yes: it must run in O(log n) time." },
+      { ask: "May I change the list?", matters: false, answer: "You don't need to, so it doesn't matter." },
+    ],
+    approaches: [
+      { name: "Check every number and keep the smallest", time: "n", works: true, why: "Correct, but O(n): the problem asks for O(log n)." },
+      { name: "Binary search: compare the middle with the right end", time: "log n", works: true, best: true, why: "If the middle is bigger than the right end, the drop (and the minimum) is to its right; otherwise it's at the middle or to its left." },
+      { name: "Return the first number", time: "1", works: false, why: "Only right if it wasn't rotated." },
+    ],
+    followUp: {
+      ask: "What if the numbers can repeat?",
+      choices: [
+        { text: "When the middle equals the right end, move the right end in by one", correct: true, why: "You can't tell which side the drop is on, but dropping one copy is safe. Worst case O(n)." },
+        { text: "Nothing changes", why: "With repeats, the middle can equal the right end and the comparison can't decide." },
+        { text: "Sort the list first", why: "Sorting is O(n log n), slower than scanning." },
+      ],
+    },
+  },
+  {
+    slug: "climbing-stairs", pattern: "dynamic-programming", title: "Climbing Stairs", url: url("climbing-stairs"), difficulty: "Easy", concepts: ["dynamic-programming", "memoization"],
     statement: "You climb a staircase of n steps, taking either 1 or 2 steps at a time. In how many different ways can you reach the top?",
     solution: "climbing_stairs", entry: "climb_stairs", params: ["n"],
     example: [v(3)], exampleLabel: "n = 3 → 3 (1+1+1, 1+2, 2+1)",
@@ -94,7 +247,7 @@ export const INTERVIEWS: InterviewProblem[] = [
     },
   },
   {
-    slug: "unique-paths", title: "Unique Paths", url: url("unique-paths"), difficulty: "Medium", concepts: ["dp-2d", "grid"],
+    slug: "unique-paths", pattern: "dp-2d", title: "Unique Paths", url: url("unique-paths"), difficulty: "Medium", concepts: ["dp-2d", "grid"],
     statement: "A robot starts in the top-left corner of an m × n grid and can only move right or down. How many different paths lead to the bottom-right corner?",
     solution: "unique_paths", entry: "unique_paths", params: ["m", "n"],
     example: [v(3), v(7)], exampleLabel: "m = 3, n = 7 → 28",
@@ -124,7 +277,7 @@ export const INTERVIEWS: InterviewProblem[] = [
     },
   },
   {
-    slug: "course-schedule", title: "Course Schedule", url: url("course-schedule"), difficulty: "Medium", concepts: ["topological-sort", "graphs"],
+    slug: "course-schedule", pattern: "topological-sort", title: "Course Schedule", url: url("course-schedule"), difficulty: "Medium", concepts: ["topological-sort", "graphs"],
     statement: "There are num_courses courses, numbered 0 to num_courses − 1. Each pair [a, b] in prerequisites means course b must be taken before course a. Return True if it’s possible to take every course.",
     solution: "course_schedule", entry: "can_finish", params: ["num_courses", "prerequisites"],
     example: [v(4), v([[1, 0], [2, 0], [3, 1], [3, 2]])], exampleLabel: "num_courses = 4, prerequisites = [[1, 0], [2, 0], [3, 1], [3, 2]] → True",
@@ -156,7 +309,7 @@ export const INTERVIEWS: InterviewProblem[] = [
     },
   },
   {
-    slug: "redundant-connection", title: "Redundant Connection", url: url("redundant-connection"), difficulty: "Medium", concepts: ["union-find", "graphs"],
+    slug: "redundant-connection", pattern: "union-find", title: "Redundant Connection", url: url("redundant-connection"), difficulty: "Medium", concepts: ["union-find", "graphs"],
     statement: "A tree of n nodes, numbered 1 to n, had one extra edge added. Given the edges in order, return an edge that can be removed so that a tree remains. If several could, return the one that appears last.",
     solution: "redundant_connection", entry: "find_redundant_connection", params: ["edges"],
     example: [v([[1, 2], [1, 3], [2, 3]])], exampleLabel: "edges = [[1, 2], [1, 3], [2, 3]] → [2, 3]",

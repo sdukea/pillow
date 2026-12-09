@@ -2,6 +2,7 @@
 // supplies the choices, the code's test results and its measured growth.
 import type { GrowthClass } from "../../engine/analysis/growth";
 import { introWeek } from "../curriculum/weeks";
+import type { ConceptId } from "../knowledge/concepts";
 import { type Evidence, workedProblems } from "../knowledge/evidence";
 import { asGoodAs, type CaseResult, type Growth } from "../solve/check";
 import { INTERVIEWS, type InterviewProblem, type Time, TIMES } from "./problems";
@@ -83,19 +84,39 @@ export function passed(stages: Record<Stage, Graded>): boolean {
 
 // ------------------------------------------------------------------ choosing and tracking interviews
 
-export interface Report { slug: string; at: number; stages: Record<Stage, Graded & { seconds: number }>; passed: boolean }
+export interface Report {
+  slug: string; at: number; stages: Record<Stage, Graded & { seconds: number }>; passed: boolean;
+  /** The first question the student typed before seeing the checklist (Brief 2, D). */
+  firstQuestion?: string;
+}
+
+/**
+ * The report in three lines (Brief 2, D): the stage that went best, the one thing to fix (the first
+ * missed stage, else the first partial one), and the concept to practise for it in Today.
+ */
+export function summarize(report: Report, problem: InterviewProblem): { well: string | null; fix: { stage: Stage; why: string; concept: ConceptId } | null } {
+  const order: Stage[] = ["implement", "approach", "complexity", "follow-up", "clarify"];
+  const wellAt = order.find((s) => report.stages[s].level === "pass");
+  const fixAt = STAGES.find((s) => report.stages[s].level === "miss") ?? STAGES.find((s) => report.stages[s].level === "partial");
+  const conceptFor = (s: Stage): ConceptId => (s === "complexity" ? "complexity" : problem.pattern);
+  return {
+    well: wellAt ? report.stages[wellAt].why : null,
+    fix: fixAt ? { stage: fixAt, why: report.stages[fixAt].why, concept: conceptFor(fixAt) } : null,
+  };
+}
 
 /** The roadmap week an interview problem belongs to: when its last concept is taught. */
 export const weekOf = (p: InterviewProblem) => Math.max(...p.concepts.map((c) => introWeek.get(c) ?? 16));
 
 /**
- * The next interview: a problem the student hasn't met (no lesson or interview on it).
- * Prefer the latest one their roadmap week has reached; otherwise the earliest one left.
+ * The next interview: a problem the student hasn't met (no lesson or interview on it), and, when
+ * `familiar` is given, only one whose pattern a finished lesson has taught. Prefer the latest one
+ * their roadmap week has reached; otherwise the earliest one left.
  */
-export function nextInterview(log: Evidence[], reports: Report[], week: number): InterviewProblem | null {
+export function nextInterview(log: Evidence[], reports: Report[], week: number, familiar?: ReadonlySet<ConceptId>): InterviewProblem | null {
   // Only a lesson or an interview uses a problem up. A drill shows just its statement, so it stays unseen.
   const met = new Set([...workedProblems(log), ...log.filter((e) => e.task === "interview").map((e) => e.problem), ...reports.map((r) => r.slug)]);
-  const fresh = INTERVIEWS.filter((p) => !met.has(p.slug));
+  const fresh = INTERVIEWS.filter((p) => !met.has(p.slug) && (!familiar || familiar.has(p.pattern)));
   const reached = fresh.filter((p) => weekOf(p) <= week).sort((a, b) => weekOf(b) - weekOf(a));
   return reached[0] ?? [...fresh].sort((a, b) => weekOf(a) - weekOf(b))[0] ?? null;
 }

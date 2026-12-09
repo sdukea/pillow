@@ -12,7 +12,7 @@ import { reviewQuestion, type ReviewQuestion } from "../review/questions";
 import { dueForReview } from "../review/queue";
 
 export type TodayItem =
-  | { kind: "fix"; q: ReviewQuestion }
+  | { kind: "fix"; q: ReviewQuestion; focus?: boolean }
   | { kind: "review"; q: ReviewQuestion }
   | { kind: "drill"; q: DrillQuestion };
 
@@ -34,16 +34,24 @@ export function weekDrills(all: CurriculumProblem[], log: Evidence[], week: numb
 }
 
 /** How many things are due: what decides whether Today is a session or a pointer to the next lesson. */
-export const dueCount = (states: Map<ConceptId, ConceptState>) => Math.min(MAX_FIXES, weakConcepts(states).length) + dueForReview(states).length;
+export const dueCount = (states: Map<ConceptId, ConceptState>, focus: ConceptId[] = []) => {
+  const weak = new Set([...focus, ...weakConcepts(states).map((s) => s.id)]);
+  return Math.min(MAX_FIXES, weak.size) + dueForReview(states).filter((s) => !weak.has(s.id)).length;
+};
 
 export function buildToday(
   log: Evidence[], states: Map<ConceptId, ConceptState>, week: number,
   problems: Problem[], curriculum: CurriculumProblem[], sourceOf: (p: Problem) => string,
+  focus: ConceptId[] = [],
 ): TodayItem[] {
   const learned = workedProblems(log);
   const ask = (s: ConceptState) => reviewQuestion(s.id, s.memory?.reviews ?? 0, problems.filter((p) => conceptsOf(p).includes(s.id)), problems, sourceOf, learned);
-  const fixes = weakConcepts(states).slice(0, MAX_FIXES).map((s): TodayItem => ({ kind: "fix", q: ask(s) }));
-  const reviews = dueForReview(states, SESSION_ITEMS - fixes.length - 2).map((s): TodayItem => ({ kind: "review", q: ask(s) }));
+  // What the student chose to work on (from a mock interview) comes first, then weak concepts.
+  const chosen = focus.map((id) => states.get(id)).filter((s): s is ConceptState => !!s);
+  const weak = weakConcepts(states).filter((s) => !focus.includes(s.id));
+  const fixes = [...chosen.map((s): TodayItem => ({ kind: "fix", q: ask(s), focus: true })), ...weak.map((s): TodayItem => ({ kind: "fix", q: ask(s) }))].slice(0, MAX_FIXES);
+  const fixed = new Set(fixes.map((f) => (f.kind === "fix" ? f.q.concept : "")));
+  const reviews = dueForReview(states, SESSION_ITEMS - fixes.length - 2).filter((s) => !fixed.has(s.id)).map((s): TodayItem => ({ kind: "review", q: ask(s) }));
   if (!fixes.length && !reviews.length) return [];
   const room = Math.max(2, Math.min(DRILLS, SESSION_ITEMS - fixes.length - reviews.length));
   const drills = weekDrills(curriculum, log, week, room).map((p): TodayItem => ({ kind: "drill", q: drillQuestion(p, curriculum, String(log.length)) }));

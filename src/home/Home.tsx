@@ -3,6 +3,7 @@ import { PROBLEMS, type Problem } from "../content/problems";
 import { useEvidence, workedProblems } from "../knowledge/evidence";
 import { assess } from "../knowledge/model";
 import { dueForReview } from "../review/queue";
+import { useFocus } from "../today/focus";
 import { matchProblems } from "../lib/match";
 import { migrateOld, useFinished } from "../lib/notes";
 import { serverStatus } from "../lib/remote";
@@ -25,8 +26,10 @@ export function Home({ onOpen, onExplain, onGo, onStart }: Props) {
   const log = useEvidence();
   const states = useMemo(() => assess(log), [log]);
   const returning = finished.size > 0;
-  // What's due: up to three weak concepts, and the reviews FSRS has scheduled.
-  const due = Math.min(3, [...states.values()].filter((st) => st.state === "shaky").length) + dueForReview(states).length;
+  // What's due: what they chose to fix and weak concepts (up to three), and the reviews FSRS has scheduled.
+  const focus = useFocus();
+  const weak = new Set([...focus.map((f) => f.concept), ...[...states.values()].filter((st) => st.state === "shaky").map((st) => st.id)]);
+  const due = Math.min(3, weak.size) + dueForReview(states).filter((st) => !weak.has(st.id)).length;
   // A lesson already begun, and not finished, is the one to go back to.
   const started = PROBLEMS.find((p) => workedProblems(log).has(p.slug) && !finished.has(p.slug));
   const next = due > 0 ? { label: "Start today’s session", go: () => onGo("/today") }

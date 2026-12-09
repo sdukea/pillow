@@ -7,7 +7,7 @@ import type { Evidence } from "../knowledge/evidence";
 import { assess } from "../knowledge/model";
 import { dimensionsOf } from "../knowledge/dimensions";
 import { buildCases, checkSolution, measureGrowth, type CaseResult, type Growth } from "../solve/check";
-import { gradeApproach, gradeClarify, gradeComplexity, gradeFollowUp, gradeImplement, hiddenWork, nextInterview, passed, readiness, type Report, type Stage } from "./grade";
+import { gradeApproach, gradeClarify, gradeComplexity, gradeFollowUp, gradeImplement, hiddenWork, nextInterview, passed, readiness, type Report, type Stage, weekOf } from "./grade";
 import { INTERVIEWS, TIMES } from "./problems";
 
 const run = async (r: TraceRequest) => traceCPython(r);
@@ -142,6 +142,32 @@ describe("choosing interviews, and readiness", () => {
     expect(nextInterview(glimpsed, [], 1)?.slug).toBe("contains-duplicate");
     const interviewed: Evidence[] = [{ at: 0, task: "interview", problem: "contains-duplicate", concepts: ["hash-set"], correct: false, detail: "" }];
     expect(nextInterview(interviewed, [], 1)?.slug).not.toBe("contains-duplicate");
+  });
+
+  it("is earned: it opens at three learned patterns, and asks only about patterns a lesson taught (Brief 2, D)", async () => {
+    const { PROBLEMS } = await import("../content/problems");
+    const { CURRICULUM } = await import("../curriculum/curriculum");
+    const { familiarConcepts, patternsLearned, UNLOCK_AT } = await import("./unlock");
+    expect(UNLOCK_AT).toBe(3);
+    expect(patternsLearned(new Set(), CURRICULUM)).toEqual([]);
+    const three = new Set(["two-sum", "valid-parentheses", "binary-search"]);
+    expect(patternsLearned(three, CURRICULUM).sort()).toEqual(["binary-search", "hash-map", "stack"]);
+    // Only problems whose pattern those lessons taught: Valid Anagram, Daily Temperatures, the rotated array...
+    const familiar = familiarConcepts(three, PROBLEMS);
+    const offered: string[] = [];
+    const reports: Report[] = [];
+    for (let q = nextInterview([], reports, 16, familiar); q; q = nextInterview([], reports, 16, familiar)) { offered.push(q.slug); reports.push(report(q.slug, true)); }
+    expect(offered.sort()).toEqual(["contains-duplicate", "daily-temperatures", "find-minimum-in-rotated-sorted-array", "valid-anagram"]);
+    // ...never one from a pattern no finished lesson has taught (graphs, DP, two pointers here).
+    for (const slug of ["course-schedule", "climbing-stairs", "valid-palindrome"]) expect(offered).not.toContain(slug);
+    expect(nextInterview([], [], 16, new Set())).toBeNull();
+  });
+
+  it("covers roadmap weeks 1 to 5, each with a pattern a lesson teaches", async () => {
+    const { PROBLEMS } = await import("../content/problems");
+    const { familiarConcepts } = await import("./unlock");
+    const all = familiarConcepts(new Set(PROBLEMS.filter((x) => x.lesson).map((x) => x.slug)), PROBLEMS);
+    for (let w = 1; w <= 5; w++) expect(INTERVIEWS.some((q) => weekOf(q) === w && all.has(q.pattern)), `week ${w}`).toBe(true);
   });
 
   it("readiness counts passes among the last five", () => {

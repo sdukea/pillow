@@ -37,6 +37,14 @@ describe("Today", () => {
     expect(items.length).toBeLessThanOrEqual(SESSION_ITEMS);
   });
 
+  it("puts what the student chose to fix (from a mock interview) first, and counts it as due", () => {
+    const states = assess([]);
+    expect(dueCount(states, ["binary-search"])).toBe(1);
+    const items = buildToday([], states, 1, PROBLEMS, CURRICULUM, sourceOf, ["binary-search"]);
+    expect(items[0]).toMatchObject({ kind: "fix", focus: true, q: { concept: "binary-search" } });
+    expect(items.filter((i) => i.kind === "drill").length).toBeGreaterThanOrEqual(2);
+  });
+
   it("drills the current week first, never a week the student hasn't reached", () => {
     const picks = weekDrills(CURRICULUM, [], 2);
     expect(picks.length).toBe(3);

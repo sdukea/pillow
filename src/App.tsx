@@ -78,7 +78,7 @@ function Screens() {
     return <Suspense fallback={<main className="lab" aria-busy="true" />}><Lab id={route.search.get("v")} /></Suspense>;
   }
   if (route.path === "/interview") {
-    return <Suspense fallback={<main className="interview" aria-busy="true" />}><Interview onHome={home} onConcept={(id) => go(`/map?c=${id}`)} /></Suspense>;
+    return <Suspense fallback={<main className="interview" aria-busy="true" />}><Interview onHome={home} onConcept={(id) => go(`/map?c=${id}`)} onOpen={(slug) => go(`/p/${slug}`)} /></Suspense>;
   }
   // Review and Which trick? were merged into Today (Brief 2); old links still land.
   if (route.path === "/review" || route.path === "/drill") return <Redirect to="/today" go={go} />;

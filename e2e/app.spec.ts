@@ -210,11 +210,20 @@ test("Today: a due review, then Which trick? items; a miss shows the refresher, 
 test("a mock interview on an unseen problem: five stages, hidden tests, then a report that becomes evidence @phone", async ({ page }) => {
   test.setTimeout(120_000);
   const errors = watchErrors(page);
+  // Three finished lessons, three patterns: the interview is unlocked (Brief 2, D).
+  await page.addInitScript(() => {
+    const n = (slug: string, title: string) => ({ slug, title, trick: "t", recognize: "r", pattern: "p", savedAt: 0, recalls: 0 });
+    localStorage.setItem("pillow.notes", JSON.stringify([n("two-sum", "Two Sum"), n("valid-parentheses", "Valid Parentheses"), n("binary-search", "Binary Search")]));
+  });
   await page.goto("interview");
   await page.getByRole("button", { name: "Start the Interview" }).click();
   await expect(page.getByText("Given a list of integers")).toBeVisible();
+  // The first question is the student's own, typed before the checklist.
+  await page.getByLabel("What’s the first question you’d ask the interviewer?").fill("Can the list be empty?");
+  await page.getByRole("button", { name: "Ask it" }).click();
+  await expect(page.getByText("You asked: “Can the list be empty?”")).toBeVisible();
   // Clarify: the three that matter.
-  for (const q of ["Is the list sorted?", "How long can the list be?", "Can the list be empty?"]) await page.getByText(q).click();
+  for (const q of ["Is the list sorted?", "How long can the list be?", "Can the list be empty?"]) await page.getByText(q, { exact: true }).click();
   await page.getByRole("button", { name: /^Ask/ }).click();
   await expect(page.getByText("Up to 100,000 numbers")).toBeVisible();
   await page.getByRole("button", { name: "Next" }).click();
@@ -232,10 +241,14 @@ test("a mock interview on an unseen problem: five stages, hidden tests, then a r
   await page.getByRole("button", { name: "Next" }).click();
   await page.getByText("Sort the list in place, then compare neighbours").click();
   await page.getByRole("button", { name: "Finish" }).click();
-  // The report.
+  // The report: three lines first, the full breakdown one tap away.
   await expect(page.getByRole("heading", { name: "Passed" })).toBeVisible();
+  await expect(page.locator(".iv-summary")).toContainText("Went well");
+  await expect(page.locator(".iv-summary")).toContainText("Nothing this time");
+  await page.getByText("The full report").click();
+  await expect(page.getByText("Your first question: “Can the list be empty?”")).toBeVisible();
   await expect(page.locator(".iv-row.pass")).toHaveCount(5);
-  await expect(page.getByText(/All \d+ tests pass, and it grows like O\(n\)/)).toBeVisible();
+  await expect(page.locator(".iv-why").getByText(/All \d+ tests pass, and it grows like O\(n\)/)).toBeVisible();
   const stages = await page.evaluate(() => JSON.parse(localStorage.getItem("pillow.evidence")!).filter((e: { task: string }) => e.task === "interview").map((e: { stage: string; correct: boolean }) => `${e.stage}:${e.correct}`));
   expect(stages).toEqual(["clarify:true", "approach:true", "implement:true", "complexity:true", "follow-up:true"]);
   // The next interview is a different, unseen problem.
@@ -248,8 +261,17 @@ test("a mock interview on an unseen problem: five stages, hidden tests, then a r
 
 test("a mock interview with wrong turns says exactly what was missed, and doesn't pass", async ({ page }) => {
   test.setTimeout(120_000);
+  // Three finished lessons, three patterns: the interview is unlocked (Brief 2, D).
+  await page.addInitScript(() => {
+    const n = (slug: string, title: string) => ({ slug, title, trick: "t", recognize: "r", pattern: "p", savedAt: 0, recalls: 0 });
+    localStorage.setItem("pillow.notes", JSON.stringify([n("two-sum", "Two Sum"), n("valid-parentheses", "Valid Parentheses"), n("binary-search", "Binary Search")]));
+  });
   await page.goto("interview");
   await page.getByRole("button", { name: "Start the Interview" }).click();
+  // The first question is the student's own, typed before the checklist.
+  await page.getByLabel("What’s the first question you’d ask the interviewer?").fill("Can the list be empty?");
+  await page.getByRole("button", { name: "Ask it" }).click();
+  await expect(page.getByText("You asked: “Can the list be empty?”")).toBeVisible();
   await page.getByText("Should I print the answer or return it?").click();
   await page.getByRole("button", { name: /^Ask/ }).click();
   await page.getByRole("button", { name: "Next" }).click();
@@ -263,10 +285,32 @@ test("a mock interview with wrong turns says exactly what was missed, and doesn'
   await page.getByText("Keep using a set").click();
   await page.getByRole("button", { name: "Finish" }).click();
   await expect(page.getByRole("heading", { name: "Not yet" })).toBeVisible();
+  // Three lines: what went well, the one thing to fix, and a button that adds it to Today.
+  await expect(page.locator(".iv-summary")).toContainText("To fix Clarify:");
+  await page.getByRole("button", { name: "Add O(1) lookup to Today" }).click();
+  await expect(page.getByRole("button", { name: "Added to Today: O(1) lookup" })).toBeDisabled();
+  await page.getByText("The full report").click();
   // Missed: clarify, the code, the follow-up. Partly: an approach that works but isn't optimal, and a
   // cost that matches it though there was no working code to measure.
   await expect(page.locator(".iv-row.miss")).toHaveCount(3);
   await expect(page.locator(".iv-row.partial")).toHaveCount(2);
   await expect(page.getByText("That matches the approach you chose, but there was no working code to measure.")).toBeVisible();
-  await expect(page.getByText(/None of your questions would change the solution/)).toBeVisible();
+  await expect(page.locator(".iv-why").getByText(/None of your questions would change the solution/)).toBeVisible();
+  // It's waiting in Today, first.
+  await page.goto("./");
+  await page.getByRole("button", { name: "Start today’s session" }).click();
+  await expect(page.locator(".map-sub")).toHaveText(/^1 of \d+ · Fix$/);
+});
+
+test("the mock interview is earned: locked until three patterns, saying how close, with the next lesson @phone", async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("pillow.notes", JSON.stringify([{ slug: "two-sum", title: "Two Sum", trick: "t", recognize: "r", pattern: "p", savedAt: 0, recalls: 0 }]));
+  });
+  await page.goto("interview");
+  await expect(page.getByText("Locked: 1 of 3 patterns")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Learn 2 more patterns first" })).toBeVisible();
+  await expect(page.getByText(/So far: Hash maps/)).toBeVisible();
+  await expect(page.getByRole("button", { name: "Start the Interview" })).toHaveCount(0);
+  await page.getByRole("button", { name: /^Next lesson: / }).click();
+  await expect(page).toHaveURL(/\/p\//);
 });

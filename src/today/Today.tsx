@@ -8,6 +8,7 @@ import { assess } from "../knowledge/model";
 import { sourceOf } from "../lib/data";
 import { History, Question } from "../review/Question";
 import { reviewHistory } from "../review/queue";
+import { focusList, removeFocus } from "./focus";
 import { buildToday, type TodayItem } from "./session";
 
 // Today: the one session to do (Brief 2, B). Weak concepts, due reviews and a few Which trick?
@@ -23,7 +24,7 @@ export function Today({ onOpen, onConcept, onHome }: Props) {
   const [session] = useState(() => {
     const all = allEvidence();
     const states = assess(all);
-    return buildToday(all, states, currentWeek(states, all), PROBLEMS, CURRICULUM, solutionSource);
+    return buildToday(all, states, currentWeek(states, all), PROBLEMS, CURRICULUM, solutionSource, focusList().map((f) => f.concept));
   });
   const [i, setI] = useState(0);
   const [picked, setPicked] = useState<number | null>(null);
@@ -76,6 +77,8 @@ export function Today({ onOpen, onConcept, onHome }: Props) {
           setPicked(n);
           if (correct) setRight((r) => r + 1);
           record({ task: item.q.task, problem: item.q.problem, concepts: [item.q.concept], correct, detail: item.q.detail, review: true, ms: Date.now() - shown.current });
+          // Something chosen from an interview leaves Today once it's answered right.
+          if (correct && item.kind === "fix" && item.focus) removeFocus(item.q.concept);
         }} />
       )}
       {done && <History history={reviewHistory(log)} />}

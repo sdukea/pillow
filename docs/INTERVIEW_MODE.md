@@ -2,6 +2,20 @@
 
 At `/interview`, linked from Home. Code: `src/interview/`.
 
+## Earned, and familiar (Brief 2, D)
+
+- **Locked** until a student has finished lessons on 3 different patterns.
+  The locked card says how close they are and links to the next lesson.
+  Placement answers don't count.
+- **Familiar:** every interview names its `pattern`, and is offered only once
+  a finished lesson has taught it.
+- **Weeks 1 to 5:** Valid Anagram, Valid Palindrome, Best Time to Buy and
+  Sell Stock, Daily Temperatures, and Find Minimum in Rotated Sorted Array.
+- **Clarify starts unprompted:** the student types their first question
+  before the checklist.
+- **The report leads with three lines:** what went well, the one thing to
+  fix, and a button that adds it to Today (`pillow.focus`).
+
 ## What it simulates
 
 A technical interview on a problem the student hasn't met.

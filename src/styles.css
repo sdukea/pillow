@@ -164,6 +164,19 @@ svg .solid { fill: currentColor; stroke: none; }
 .tool:hover:not(:disabled) { background: var(--surface-2); color: var(--text); }
 .tool:disabled { opacity: 0.3; }
 
+/* ------------------------------------------------------------------ the mock interview: earned, and a 3-line report (Brief 2, D) */
+.iv-lock { display: flex; gap: 8px; margin: 6px 0 4px; }
+.iv-lock i { width: 36px; height: 8px; border-radius: 999px; background: var(--surface-2); }
+.iv-lock i.on { background: var(--add); }
+.iv-first { display: grid; gap: 10px; }
+.iv-first-input { width: 100%; min-height: 48px; padding: 0 14px; border: 0; border-radius: 14px; background: var(--surface-2); color: var(--text); font: inherit; font-size: 17px; }
+.iv-first-input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.iv-you-asked { font-size: 15px; line-height: 1.4; }
+.iv-summary { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 10px; justify-items: start; text-align: left; }
+.iv-summary li { font-size: 16px; line-height: 1.45; }
+.iv-sum-label { display: block; font-size: 13px; font-weight: 700; color: var(--muted); }
+.iv-full { margin-top: 4px; }
+
 /* ------------------------------------------------------------------ try it first, say it back, the twin (Brief 2, C) */
 .ss-tryfirst { display: grid; gap: 10px; margin-top: 4px; }
 .ss-tf-ask { font-size: 17px; font-weight: 600; line-height: 1.35; }

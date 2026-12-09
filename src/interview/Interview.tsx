@@ -1,5 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { PROBLEMS } from "../content/problems";
+import { CURRICULUM } from "../curriculum/curriculum";
 import { currentWeek } from "../curriculum/progress";
+import { nextProblem } from "../curriculum/roadmap";
+import { useFinished } from "../lib/notes";
+import { addFocus, useFocus } from "../today/focus";
 import { conceptById, displayName } from "../knowledge/concepts";
 import { allEvidence, record } from "../knowledge/evidence";
 import { assess } from "../knowledge/model";
@@ -9,8 +14,9 @@ import { pythonReady, traceLive } from "../lib/live";
 import { buildCases, type CaseResult, checkSolution, type Growth, measureGrowth, type Runner, starter } from "../solve/check";
 import { Editor } from "../solve/Solve";
 import {
-  type Graded, gradeApproach, gradeClarify, gradeComplexity, gradeFollowUp, gradeImplement, type Level, nextInterview, passed, readiness, type Report, type Stage, STAGES,
+  type Graded, gradeApproach, gradeClarify, gradeComplexity, gradeFollowUp, gradeImplement, type Level, nextInterview, passed, readiness, type Report, type Stage, STAGES, summarize,
 } from "./grade";
+import { familiarConcepts, patternsLearned, UNLOCK_AT } from "./unlock";
 import { type InterviewProblem, type Time, TIMES } from "./problems";
 import { loadReports, saveReport } from "./store";
 
@@ -25,15 +31,21 @@ const LEVEL_LABEL: Record<Level, string> = { pass: "Pass", partial: "Partly", mi
 const O = (t: string) => `O(${t})`;
 const mins = (s: number) => (s < 60 ? `${s}s` : `${Math.floor(s / 60)}m ${s % 60}s`);
 
-interface Props { onHome: () => void; onConcept: (id: string) => void }
+interface Props { onHome: () => void; onConcept: (id: string) => void; onOpen: (slug: string) => void }
 
-export function Interview({ onHome, onConcept }: Props) {
+export function Interview({ onHome, onConcept, onOpen }: Props) {
   const [reports, setReports] = useState<Report[]>(loadReports);
   const [problem, setProblem] = useState<InterviewProblem | null>(null);
   const [report, setReport] = useState<Report | null>(null);
   useEffect(() => { document.title = "Mock Interview · Pillow"; }, []);
   const log = allEvidence();
-  const next = useMemo(() => nextInterview(log, reports, currentWeek(assess(log), log)), [log, reports]);
+  const finished = useFinished();
+  // Earned (Brief 2, D): it opens at three learned patterns, and asks only about patterns a lesson taught.
+  const learned = useMemo(() => patternsLearned(finished, CURRICULUM), [finished]);
+  const familiar = useMemo(() => familiarConcepts(finished, PROBLEMS), [finished]);
+  const locked = learned.length < UNLOCK_AT;
+  const next = useMemo(() => nextInterview(log, reports, currentWeek(assess(log), log), familiar), [log, reports, familiar]);
+  const lesson = useMemo(() => (locked ? nextProblem(assess(log), log, finished) : null), [locked, log, finished]);
   const ready = readiness(reports);
 
   const header = (
@@ -63,7 +75,17 @@ export function Interview({ onHome, onConcept }: Props) {
     <main className="interview">
       {header}
       <section className="pl-result">
-        {next ? (
+        {locked ? (
+          <>
+            <p className="eyebrow">Locked: {learned.length} of {UNLOCK_AT} patterns</p>
+            <h2>Learn {UNLOCK_AT - learned.length} more pattern{UNLOCK_AT - learned.length === 1 ? "" : "s"} first</h2>
+            <p className="pl-sub">A mock interview asks a problem you haven’t seen, on a pattern you know. It opens once you’ve finished lessons on {UNLOCK_AT} different patterns{learned.length ? `. So far: ${learned.map((c) => displayName(c)).join(", ")}` : ""}.</p>
+            <div className="iv-lock" aria-label={`${learned.length} of ${UNLOCK_AT} patterns learned`}>
+              {Array.from({ length: UNLOCK_AT }, (_, i) => <i key={i} className={i < learned.length ? "on" : ""} />)}
+            </div>
+            {lesson && <div className="pl-actions"><button type="button" className="btn-filled" onClick={() => onOpen(lesson.slug)}>Next lesson: {lesson.title}</button></div>}
+          </>
+        ) : next ? (
           <>
             <p className="eyebrow">Your next interview</p>
             <h2>A problem you haven’t seen</h2>
@@ -73,9 +95,9 @@ export function Interview({ onHome, onConcept }: Props) {
           </>
         ) : (
           <>
-            <p className="eyebrow">All done</p>
-            <h2>You’ve met every interview problem</h2>
-            <p className="pl-sub">More arrive as lessons are added. Meanwhile, practise from your roadmap.</p>
+            <p className="eyebrow">All done for now</p>
+            <h2>You’ve met every interview on the patterns you know</h2>
+            <p className="pl-sub">Learn another pattern, and its interviews open up.</p>
           </>
         )}
       </section>
@@ -102,6 +124,8 @@ function Session({ problem, onFinish }: { problem: InterviewProblem; onFinish: (
   const [stage, setStage] = useState(0);
   const [picked, setPicked] = useState<number[]>([]);
   const [asked, setAsked] = useState(false);
+  const [first, setFirst] = useState("");
+  const [firstAsked, setFirstAsked] = useState(false);
   const [approach, setApproach] = useState<number | null>(null);
   const [claim, setClaim] = useState<Time | null>(null);
   const [code, setCode] = useState(() => starter(problem));
@@ -143,7 +167,7 @@ function Session({ problem, onFinish }: { problem: InterviewProblem; onFinish: (
       record({ task: "interview", stage: s, problem: problem.slug, concepts: problem.concepts, correct: graded[s].level === "pass", detail: `Mock interview, ${STAGE_LABEL[s].toLowerCase()}: ${graded[s].why}`, at: t });
     }
     const stages = Object.fromEntries(STAGES.map((s, i) => [s, { ...graded[s], seconds: seconds.current[i] ?? 0 }])) as Report["stages"];
-    onFinish({ slug: problem.slug, at: t, stages, passed: passed(graded) });
+    onFinish({ slug: problem.slug, at: t, stages, passed: passed(graded), firstQuestion: first.trim() || undefined });
   };
 
   const tryExample = async () => {
@@ -182,9 +206,18 @@ function Session({ problem, onFinish }: { problem: InterviewProblem; onFinish: (
       </section>
 
       <section className="ask-card pl-card iv-stage" aria-label={STAGE_LABEL[at]}>
-        {at === "clarify" && (
+        {at === "clarify" && !firstAsked && (
+          // Interviewers want you to ask without being prompted, so the first question is yours.
+          <form className="iv-first" onSubmit={(e) => { e.preventDefault(); setFirstAsked(true); }}>
+            <label className="ask-prompt" htmlFor="iv-first">What’s the first question you’d ask the interviewer?</label>
+            <input id="iv-first" className="iv-first-input" value={first} onChange={(e) => setFirst(e.target.value)} autoComplete="off" placeholder="Type it as you'd say it" />
+            <div className="pl-actions"><button type="submit" className="btn-filled" disabled={!first.trim()}>Ask it</button></div>
+          </form>
+        )}
+        {at === "clarify" && firstAsked && (
           <>
-            <p className="ask-prompt">What would you ask before starting? Pick the questions worth asking.</p>
+            <p className="iv-you-asked"><span className="muted">You asked:</span> “{first.trim()}”</p>
+            <p className="ask-prompt">Now pick every question worth asking.</p>
             <div className="iv-options">
               {clarifyOrder.map((i) => (
                 <label key={i} className={`iv-option ${picked.includes(i) ? "on" : ""}`}>
@@ -246,7 +279,7 @@ function Session({ problem, onFinish }: { problem: InterviewProblem; onFinish: (
             </div>
           </>
         )}
-        {at !== "implement" && (
+        {at !== "implement" && (at !== "clarify" || firstAsked) && (
           <div className="pl-actions">
             <button type="button" className="btn-filled" disabled={!canGo[at]} onClick={advance}>{stage === STAGES.length - 1 ? "Finish" : "Next"}</button>
           </div>
@@ -267,13 +300,30 @@ function TimeChoices({ value, onChange }: { value: Time | null; onChange: (t: Ti
 function ReportView({ report, problem, onConcept, onDone }: { report: Report; problem: InterviewProblem; onConcept: (id: string) => void; onDone: () => void }) {
   const best = problem.approaches.filter((a) => a.best);
   const missed = problem.clarify.filter((c) => c.matters);
+  const { well, fix } = summarize(report, problem);
+  const focus = useFocus();
+  const added = !!fix && focus.some((f) => f.concept === fix.concept);
   return (
     <>
       <section className={`pl-result iv-verdict ${report.passed ? "passed" : ""}`} aria-live="polite">
         <p className="eyebrow">{problem.title}</p>
         <h2>{report.passed ? "Passed" : "Not yet"}</h2>
-        <p className="pl-sub">{report.passed ? "An optimal approach, working code, and the right cost, with nothing missed." : "To pass: an optimal approach, code that passes every test as fast as it should, and the right cost, with nothing missed elsewhere."}</p>
+        {/* The report in three lines (Brief 2, D): what went well, the one thing to fix, and a way to fix it. */}
+        <ul className="iv-summary">
+          <li><span className="iv-sum-label">Went well</span> {well ?? "You saw it through to the end. That's the first step."}</li>
+          <li><span className="iv-sum-label">To fix</span> {fix ? `${STAGE_LABEL[fix.stage]}: ${fix.why}` : "Nothing this time. The next one will be harder."}</li>
+          {fix && (
+            <li>
+              <button type="button" className="btn-filled" disabled={added} onClick={() => addFocus(fix.concept, `${problem.title} interview, ${STAGE_LABEL[fix.stage].toLowerCase()}`)}>
+                {added ? `Added to Today: ${displayName(fix.concept)}` : `Add ${displayName(fix.concept)} to Today`}
+              </button>
+            </li>
+          )}
+        </ul>
       </section>
+      <details className="followup iv-full">
+        <summary>The full report</summary>
+      {report.firstQuestion && <p className="iv-you-asked"><span className="muted">Your first question:</span> “{report.firstQuestion}”</p>}
       <ol className="iv-report">
         {STAGES.map((s) => (
           <li key={s} className={`iv-row ${report.stages[s].level}`}>
@@ -283,6 +333,7 @@ function ReportView({ report, problem, onConcept, onDone }: { report: Report; pr
           </li>
         ))}
       </ol>
+      </details>
       <section className="followups">
         <h2>What an interviewer hoped to hear</h2>
         <details className="followup"><summary>The questions that matter</summary><ul className="bullets">{missed.map((c) => <li key={c.ask}><strong>{c.ask}</strong> {c.answer}</li>)}</ul></details>

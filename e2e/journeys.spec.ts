@@ -58,11 +58,10 @@ test("an intermediate student who knows weeks 1–3 starts at week 4, on Valid P
 
 });
 
-test("an advanced student who passes every week lands on review and mock interviews, and can start one", async ({ page }) => {
+test("an advanced student who passes every week starts at week 16; interviews still wait for three finished lessons", async ({ page }) => {
   await placement(page, 16);
   await expect(page.getByRole("heading", { name: "Week 16: Review and mock interviews" })).toBeVisible();
+  // Earned (Brief 2, D): the placement check places them, but interviews open on learned patterns.
   await page.goto("interview");
-  await page.getByRole("button", { name: "Start the Interview" }).click();
-  await expect(page.locator(".iv-statement")).toBeVisible();
-  await expect(page.getByText("What would you ask before starting?")).toBeVisible();
+  await expect(page.getByText("Locked: 0 of 3 patterns")).toBeVisible();
 });

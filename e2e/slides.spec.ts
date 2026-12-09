@@ -126,6 +126,8 @@ test("the twin: a problem never seen, its technique and its key line, as transfe
   await page.getByRole("button", { name: "Hash sets", exact: true }).click();
   await expect(page.locator(".ss-reply")).toContainText("Yes.");
   await page.getByRole("button", { name: "if x in seen: return True" }).click();
+  await expect(page.getByRole("button", { name: "if x in seen: return True" })).toHaveClass(/\bright\b/);
+  await expect(page.getByRole("button", { name: "if target - x in seen:" })).toHaveClass(/\bdim\b/);
   await expect(page.locator(".ss-twin-after")).toContainText("Two Sum is on your shelf");
   expect(await noScroll(page)).toBe(true);
   const log = await evidence(page);

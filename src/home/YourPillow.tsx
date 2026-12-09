@@ -9,6 +9,7 @@ import { assess, type ConceptState } from "../knowledge/model";
 import { misconceptionById } from "../knowledge/misconceptions";
 import { type Note, useFinished, useNotes } from "../lib/notes";
 import { useWords, type Words } from "../shelf/words";
+import { useFocus } from "../today/focus";
 import { dueCount, weakConcepts } from "../today/session";
 
 // Your Pillow (Brief 2, B; shown once a first lesson is finished, ADR 0024): below the search, the three things a student comes back for. Today is
@@ -41,15 +42,17 @@ export default function YourPillow({ onOpen, onToday, onRecap, onGo }: Props) {
 function TodayCard({ states, log, finished, onToday, onOpen }: {
   states: Map<ConceptId, ConceptState>; log: Evidence[]; finished: ReadonlySet<string>; onToday: () => void; onOpen: (slug: string) => void;
 }) {
-  const due = dueCount(states);
-  const weak = weakConcepts(states).length;
+  const focus = useFocus();
+  const due = dueCount(states, focus.map((f) => f.concept));
+  // To fix: what they chose from an interview, and weak concepts, at most three in a session.
+  const fix = Math.min(3, new Set([...focus.map((f) => f.concept), ...weakConcepts(states).map((s) => s.id)]).size);
   const next = nextProblem(states, log, finished);
   if (due > 0) {
     const minutes = Math.max(3, Math.round((due + 3) * 0.8));
     return (
       <section className="yp-today" aria-labelledby="yp-today-title">
         <p className="eyebrow">Today</p>
-        <h2 id="yp-today-title">{weak ? `${weak} to fix, ` : ""}{due - Math.min(weak, 3)} to review, and a few Which trick?</h2>
+        <h2 id="yp-today-title">{fix ? `${fix} to fix, ` : ""}{due - fix} to review, and a few Which trick?</h2>
         <p className="yp-sub">About {minutes} minutes. What you miss comes back sooner.</p>
         <button type="button" className="btn-filled" onClick={onToday}>Start today’s session</button>
       </section>

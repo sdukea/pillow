@@ -31,6 +31,15 @@ prominent.
 7. **The tactile idea is common; the look is Pillow's.** No Duolingo colours,
    characters, artwork or font.
 
+8. **Home's workflow (same day):**
+   - **One way in for people who aren't beginners.** "I already know some"
+     opens two choices in place: a quick check, or their LeetCode.
+   - **Reviews never hide new lessons.** When a session is due, the next
+     lesson sits beside Your Pillow.
+   - **The level shows,** as "Week 4: stacks", from the check or progress.
+   - **The warm-up isn't repeated.** After the pillows, Two Sum opens with
+     its own tap already done, and asks how they did it.
+
 ## Consequences
 
 - Keys need at least 10px between rows, so an edge never touches the next.

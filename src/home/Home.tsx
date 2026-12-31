@@ -8,6 +8,9 @@ import { matchProblems } from "../lib/match";
 import { migrateOld, useFinished } from "../lib/notes";
 import { serverStatus } from "../lib/remote";
 import { useLeetCode } from "../leetcode/store";
+import { currentWeek } from "../curriculum/progress";
+import { WEEKS } from "../curriculum/weeks";
+import { placementTaken } from "../diagnostic/store";
 import { Puzzle } from "./Cushions";
 
 // Home is a calm welcome for everyone (ADR 0024): one sentence, one button for the one next step,
@@ -36,15 +39,23 @@ export function Home({ onOpen, onExplain, onGo, onStart }: Props) {
   const due = Math.min(3, weak.size) + dueForReview(states).filter((st) => !weak.has(st.id)).length;
   // A lesson already begun, and not finished, is the one to go back to.
   const started = PROBLEMS.find((p) => workedProblems(log).has(p.slug) && !finished.has(p.slug));
+  // The level: from the placement check or what they've learned. A LeetCode plan sets its own pace.
+  const placed = placementTaken();
+  const week = WEEKS[currentWeek(states, log) - 1];
+  const level = (placed || returning) && !leetcode?.goal ? `Week ${week.week}: ${week.title.toLowerCase()}` : null;
   // Brand new: nothing answered, finished or brought in. They get the puzzle.
-  const fresh = !returning && !leetcode && log.length === 0;
+  const fresh = !returning && !placed && !leetcode && log.length === 0;
   const [solved, setSolved] = useState(false);
-  const next = due > 0 ? { label: "Start today’s session", why: `${due} quick question${due === 1 ? "" : "s"} to keep what you’ve learned.`, go: () => onGo("/today") }
-    : started ? { label: `Continue ${started.title}`, why: `You were partway through ${started.title}.`, go: () => onOpen(started.slug) }
-    : leetcode?.goal === "refresh" ? { label: "Continue my refresh", why: "Your next pattern to bring back is ready.", go: onStart }
-    : returning || leetcode?.goal ? { label: "Next problem", why: "Your next problem is ready when you are.", go: onStart }
-    : fresh && solved ? { label: "Learn the trick", why: "", go: () => onOpen("two-sum") } // the lesson of what they just did
-    : { label: "Try your first problem", why: "", go: onStart };
+  const [knows, setKnows] = useState(false); // tapped "I already know some"
+  // Something new to learn, which is home's main button unless reviews are due; then it's beside it.
+  const learn = started ? { label: `Continue ${started.title}`, small: `Halfway: ${started.title}`, tile: "Continue lesson", why: `You were partway through ${started.title}.`, go: () => onOpen(started.slug) }
+    : leetcode?.goal === "refresh" ? { label: "Continue my refresh", small: "From LeetCode", tile: "Continue my refresh", why: "Your next pattern to bring back is ready.", go: onStart }
+    : returning || leetcode?.goal ? { label: "Next problem", small: "Learn something new", tile: "Next problem", why: "Your next problem is ready when you are.", go: onStart }
+    : placed ? { label: "Start my first lesson", small: "Learn something new", tile: "First lesson", why: "We found your level. Your first lesson is ready.", go: onStart }
+    // The lesson of what they just did by hand, without asking them to do it again.
+    : fresh && solved ? { label: "Learn the trick", small: "", tile: "", why: "", go: () => onGo("/p/two-sum?warm=1") }
+    : { label: "Try your first problem", small: "Learn something new", tile: "First problem", why: "", go: onStart };
+  const next = due > 0 ? { label: "Start today’s session", why: `${due} quick question${due === 1 ? "" : "s"} to keep what you’ve learned.`, go: () => onGo("/today") } : learn;
   const [query, setQuery] = useState("");
   const [finding, setFinding] = useState(false);
   const [active, setActive] = useState(0);
@@ -151,19 +162,26 @@ export function Home({ onOpen, onExplain, onGo, onStart }: Props) {
       <h1 className="wordmark">Pillow</h1>
       {next.why ? (
         <section className="welcome-back">
-          <h2>Welcome back</h2>
+          {level && <p className="welcome-level">{level}</p>}
+          <h2>{returning || started || due > 0 || leetcode ? "Welcome back" : "You’re ready to start"}</h2>
           <p>{next.why}</p>
         </section>
       ) : <p className="welcome-line">Understand interview problems, one idea at a time.</p>}
       {fresh && <Puzzle onSolved={() => setSolved(true)} />}
       <button type="button" className="btn-filled welcome-start" onClick={next.go}>{next.label}</button>
-      <div className="ways">
-        {returning
-          ? <button type="button" className="way" onClick={() => onGo("/pillow")}><small>{finished.size} lesson{finished.size === 1 ? "" : "s"} learned</small> <span>Your Pillow</span></button>
-          : <button type="button" className="way" onClick={() => onGo("/placement")}><small>Already know some?</small> <span>Find your level</span></button>}
-        <button type="button" className="way" onClick={() => onGo("/leetcode")}>
-          {leetcode ? <><small>From LeetCode</small> <span>Your plan</span></> : <><small>On LeetCode?</small> <span>Bring it here</span></>}
-        </button>
+      <div className={`ways ${knows ? "opened" : ""}`}>
+        {returning || leetcode ? (
+          <>
+            {due > 0 && <button type="button" className="way" onClick={learn.go}><small>{learn.small}</small> <span>{learn.tile}</span></button>}
+            {due === 0 && leetcode && <button type="button" className="way" onClick={() => onGo("/leetcode")}><small>From LeetCode</small> <span>Your plan</span></button>}
+            <button type="button" className="way" onClick={() => onGo("/pillow")}><small>{finished.size} lesson{finished.size === 1 ? "" : "s"} learned</small> <span>Your Pillow</span></button>
+          </>
+        ) : knows ? (
+          <>
+            <button type="button" className="way" autoFocus onClick={() => onGo("/placement")}><small>Take a quick check</small> <span>Find my level</span></button>
+            <button type="button" className="way" onClick={() => onGo("/leetcode")}><small>Bring what I’ve solved</small> <span>Use LeetCode</span></button>
+          </>
+        ) : <button type="button" className="way one" onClick={() => setKnows(true)}>I already know some</button>}
       </div>
     </main>
   );

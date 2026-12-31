@@ -29,7 +29,8 @@ async function placement(page: Page, stopAt: number) {
 
 test("a beginner starts at week 1 with Two Sum, and their first answers come back for review @phone", async ({ page }) => {
   await page.goto("./");
-  await page.getByRole("button", { name: "Already know some? Find your level" }).click();
+  await page.getByRole("button", { name: "I already know some" }).click();
+  await page.getByRole("button", { name: "Take a quick check Find my level" }).click();
   await page.getByRole("button", { name: "I haven’t learned this yet" }).click();
   await expect(page.getByRole("heading", { name: "Week 1: Arrays and hashing" })).toBeVisible();
   await page.getByRole("button", { name: "Start your first problem" }).click();

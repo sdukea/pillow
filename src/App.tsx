@@ -60,7 +60,7 @@ function Screens() {
       if (p?.lesson) return <WithData key={p.slug} problem={p}><Recap problem={p} onLesson={() => go(`/p/${p.slug}`)} onHome={() => go("/pillow")} /></WithData>;
     }
     if (m[2]) return <Redirect to={`/p/${m[1]}`} go={go} />;
-    const show = (problem: Problem) => <Slideshow key={problem.slug} problem={problem} onHome={home} onOpen={(slug) => go(`/p/${slug}`)} />;
+    const show = (problem: Problem) => <Slideshow key={problem.slug} problem={problem} warm={route.search.has("warm")} onHome={home} onOpen={(slug) => go(`/p/${slug}`)} />;
     const builtIn = PROBLEMS.find((p) => p.slug === m[1]);
     if (builtIn) return <WithData key={builtIn.slug} problem={builtIn}>{show(builtIn)}</WithData>;
     // A roadmap problem without a lesson gets its own page; anything else may be explained by the server.

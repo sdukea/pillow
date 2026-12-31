@@ -27,9 +27,9 @@ import { displayName } from "../knowledge/concepts";
 // A problem as a slideshow (ADR 0020): one screen that never scrolls, one aha per slide, and on
 // every slide a few questions the student can tap to ask.
 
-interface Props { problem: Problem; onHome: () => void; onOpen?: (slug: string) => void }
+interface Props { problem: Problem; /** They just did it by hand on home (the pillows), so slide 1 doesn't ask again. */ warm?: boolean; onHome: () => void; onOpen?: (slug: string) => void }
 
-export function Slideshow({ problem, onHome, onOpen }: Props) {
+export function Slideshow({ problem, warm = false, onHome, onOpen }: Props) {
   const slides = useMemo(() => buildSlides(problem), [problem]);
   const [at, setAt] = useState(0);
   const [asked, setAsked] = useState<Ask | null>(null);
@@ -76,7 +76,7 @@ export function Slideshow({ problem, onHome, onOpen }: Props) {
       <main className="ss-slide" key={slide.kind} aria-label={slide.eyebrow}>
         <p className="ss-eyebrow">{slide.eyebrow}</p>
         <h1 className="ss-title">{slide.title}</h1>
-        <div className="ss-body"><SlideBody slide={slide} problem={problem} onOpen={onOpen} onAnswered={markAnswered} /></div>
+        <div className="ss-body"><SlideBody slide={slide} problem={problem} warm={warm} onOpen={onOpen} onAnswered={markAnswered} /></div>
       </main>
 
       <section className="ss-asks" aria-label="Ask about this slide">
@@ -114,7 +114,7 @@ function hasQuestion(problem: Problem, kind: Slide["kind"]): boolean {
   return kind === "aha" || kind === "try";
 }
 
-function SlideBody({ slide, problem, onOpen, onAnswered }: { slide: Slide; problem: Problem; onOpen?: (slug: string) => void; onAnswered: () => void }) {
+function SlideBody({ slide, problem, warm, onOpen, onAnswered }: { slide: Slide; problem: Problem; warm: boolean; onOpen?: (slug: string) => void; onAnswered: () => void }) {
   const lesson = problem.lesson!;
   const slowA = problem.approaches[0], fastA = problem.approaches.at(-1)!;
   const exposure = (approachId: string) => () => {
@@ -130,7 +130,7 @@ function SlideBody({ slide, problem, onOpen, onAnswered }: { slide: Slide; probl
           {/* Tapping shows the input as chips to tap; otherwise the drawn example stays. */}
           {!tf?.tap && <FitBox className="ss-visual"><Canvas views={picture} /></FitBox>}
           {first.length > 0 && <p className="ss-builds">Builds on: {first.map(displayName).join(", ")}</p>}
-          {tf && <TryFirst problem={problem} tf={tf} />}
+          {tf && <TryFirst problem={problem} tf={tf} warm={warm} />}
         </>
       );
     }

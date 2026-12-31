@@ -15,8 +15,9 @@ const fits = (page: Page) => page.evaluate(() => document.documentElement.scroll
 
 test("bring LeetCode in, choose to refresh, and work through one problem per pattern @phone", async ({ page }) => {
   await page.goto("./");
-  await expect(page.getByRole("button", { name: "Already know some? Find your level" })).toBeVisible(); // kept
-  await page.getByRole("button", { name: "On LeetCode? Bring it here" }).click();
+  await page.getByRole("button", { name: "I already know some" }).click();
+  await expect(page.getByRole("button", { name: "Take a quick check Find my level" })).toBeVisible();
+  await page.getByRole("button", { name: "Bring what I’ve solved Use LeetCode" }).click();
   await expect(page.getByRole("link", { name: /Open my list/ })).toHaveAttribute("href", "https://leetcode.com/api/problems/all/");
   await expect(page.getByText("No password needed.", { exact: false })).toBeVisible();
   await paste(page, LIST); // read on paste, without a button

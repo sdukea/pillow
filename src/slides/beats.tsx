@@ -27,11 +27,11 @@ function chipsOf(problem: Problem): string[] {
  * Try it first: one action on the example before any method, then "how did you do it?". Never
  * graded and never blocks: it's there so the obvious way answers a question the student already has.
  */
-export function TryFirst({ problem, tf }: { problem: Problem; tf: TryFirstSpec }) {
+export function TryFirst({ problem, tf, warm = false }: { problem: Problem; tf: TryFirstSpec; warm?: boolean }) {
   const chips = useMemo(() => chipsOf(problem), [problem]);
   const linked = problem.example[0]?.kind === "linked_list";
   const rest = problem.inputs.length > 1 ? labelOf(problem.inputs.slice(1), problem.example.slice(1)) : "";
-  const [taps, setTaps] = useState<number[]>([]);
+  const [taps, setTaps] = useState<number[]>(() => (warm && tf.tap) || []); // warm: already done by hand
   const [choice, setChoice] = useState<number | null>(null);
   const [strategy, setStrategy] = useState<number | null>(null);
   const [skipped, setSkipped] = useState(false);
@@ -44,7 +44,7 @@ export function TryFirst({ problem, tf }: { problem: Problem; tf: TryFirstSpec }
   };
   return (
     <div className="ss-tryfirst">
-      <p className="ss-tf-ask">{tf.ask}</p>
+      <p className="ss-tf-ask">{warm ? "The pillows again, with new numbers:" : tf.ask}</p>
       {tf.tap ? (
         <div className={`ss-tf-chips ${linked ? "linked" : ""}`} role="group" aria-label="The example: tap to answer">
           {chips.map((c, i) => (
@@ -66,7 +66,7 @@ export function TryFirst({ problem, tf }: { problem: Problem; tf: TryFirstSpec }
       )}
       {attempted ? (
         <div className="ss-tf-after" role="status">
-          <p className="ss-tf-reveal"><strong>{right ? "That’s it." : "Not quite."}</strong> {tf.reveal}</p>
+          <p className="ss-tf-reveal"><strong>{warm ? "Same idea." : right ? "That’s it." : "Not quite."}</strong> {tf.reveal}</p>
           {strategy === null ? (
             <>
               <p className="ss-tf-ask">How did you do it?</p>

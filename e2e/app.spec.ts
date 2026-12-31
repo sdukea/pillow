@@ -53,6 +53,27 @@ test("a first visit is a calm welcome: one sentence, one button to try a problem
   await expect(page.getByRole("button", { name: "Continue Two Sum" })).toBeVisible();
 });
 
+test("home shows the level found, and offers something new beside today's reviews", async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("pillow.placement", JSON.stringify({ at: 1, placed: 4 }));
+    localStorage.setItem("pillow.evidence", JSON.stringify([1, 2, 3].map((week) => ({ at: Date.now(), task: "diagnostic", problem: "diagnostic", week, facet: "recognition", concepts: ["arrays"], correct: true, detail: "x" }))));
+  });
+  await page.goto("./");
+  await expect(page.getByText("Week 4: stacks")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "You’re ready to start" })).toBeVisible();
+  await page.getByRole("button", { name: "Start my first lesson" }).click();
+  await expect(page).toHaveURL(/\/p\/valid-parentheses$/);
+  // A lesson finished, and a review due: both are one tap away.
+  await page.addInitScript((n) => {
+    localStorage.setItem("pillow.notes", n);
+    localStorage.setItem("pillow.evidence", JSON.stringify([{ at: Date.now() - 20 * 86_400_000, task: "recall", problem: "review", concepts: ["graphs"], correct: true, detail: "x" }]));
+  }, JSON.stringify([{ slug: "two-sum", title: "Two Sum", trick: "t", recognize: "r", pattern: "p", savedAt: 0, recalls: 0 }]));
+  await page.goto("./");
+  await expect(page.getByRole("button", { name: "Start today’s session" })).toBeVisible();
+  await page.getByRole("button", { name: "Learn something new Next problem" }).click();
+  await expect(page).toHaveURL(/\/p\//);
+});
+
 test("a new student is greeted with a puzzle: two pillows that make 10, then the lesson of what they did; nothing is graded @phone", async ({ page }) => {
   await page.goto("./");
   const say = page.locator(".puzzle-say");
@@ -69,7 +90,11 @@ test("a new student is greeted with a puzzle: two pillows that make 10, then the
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   expect(await page.evaluate(() => localStorage.getItem("pillow.evidence"))).toBeNull();
   await page.getByRole("button", { name: "Learn the trick" }).click();
-  await expect(page).toHaveURL(/\/p\/two-sum$/);
+  await expect(page).toHaveURL(/\/p\/two-sum\?warm=1$/);
+  // They did it by hand already, so the lesson doesn't ask again: it goes straight to how.
+  await expect(page.locator(".ss-tf-reveal")).toHaveText("Same idea. 2 + 7 = 9.");
+  await page.getByRole("button", { name: "I tried pairs one by one" }).click();
+  await expect(page.locator(".ss-tf-next")).toBeVisible();
 });
 
 test("a returning student gets the same calm home, with their next step, and Your Pillow one link away @phone", async ({ page }) => {
@@ -81,6 +106,7 @@ test("a returning student gets the same calm home, with their next step, and You
   await expect(page.getByRole("heading", { name: "Welcome back" })).toBeVisible();
   // One column: the main button and the two under it share their outer edges.
   const [main, first, last] = await Promise.all([page.locator(".welcome-start"), page.locator(".way").first(), page.locator(".way").last()].map((l) => l.boundingBox()));
+  await expect(page.getByText("Week 1: arrays and hashing")).toBeVisible(); // their level
   expect(first!.x).toBeCloseTo(main!.x, 0);
   expect(last!.x + last!.width).toBeCloseTo(main!.x + main!.width, 0);
   await expect(page.locator(".puzzle")).toHaveCount(0);
@@ -165,7 +191,8 @@ test("a concept's card shows what you've shown, one dimension at a time @phone",
 test("the placement check finds a starting week from right answers only, and the roadmap starts there @phone", async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto("./");
-  await page.getByRole("button", { name: "Already know some? Find your level" }).click();
+  await page.getByRole("button", { name: "I already know some" }).click();
+  await page.getByRole("button", { name: "Take a quick check Find my level" }).click();
   await expect(page.getByRole("heading", { name: "Find your starting week" })).toBeVisible();
   const answer = async (text: string, verdict: string) => {
     await page.getByRole("button", { name: text }).click();

@@ -80,7 +80,7 @@ export function Interview({ onHome, onConcept, onOpen }: Props) {
             <p className="eyebrow">Locked: {learned.length} of {UNLOCK_AT} patterns</p>
             <h2>Learn {UNLOCK_AT - learned.length} more pattern{UNLOCK_AT - learned.length === 1 ? "" : "s"} first</h2>
             <p className="pl-sub">A mock interview asks a problem you haven’t seen, on a pattern you know. It opens once you’ve finished lessons on {UNLOCK_AT} different patterns{learned.length ? `. So far: ${learned.map((c) => displayName(c)).join(", ")}` : ""}.</p>
-            <div className="iv-lock" aria-label={`${learned.length} of ${UNLOCK_AT} patterns learned`}>
+            <div className="iv-lock" role="img" aria-label={`${learned.length} of ${UNLOCK_AT} patterns learned`}>
               {Array.from({ length: UNLOCK_AT }, (_, i) => <i key={i} className={i < learned.length ? "on" : ""} />)}
             </div>
             {lesson && <div className="pl-actions"><button type="button" className="btn-filled" onClick={() => onOpen(lesson.slug)}>Next lesson: {lesson.title}</button></div>}

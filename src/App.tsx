@@ -164,7 +164,7 @@ function NotFound({ onHome, message }: { onHome: () => void; message: string }) 
   return (
     <main className="home">
       <h1 className="wordmark">Not Found</h1>
-      <p className="home-sub">{message} <a href={href("/")} onClick={(e) => { e.preventDefault(); onHome(); }}>Search for a problem</a>.</p>
+      <p className="home-sub">{message} <a href={href("/")} onClick={(e) => { e.preventDefault(); onHome(); }}>Back to Pillow</a>.</p>
     </main>
   );
 }

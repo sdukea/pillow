@@ -36,11 +36,11 @@ test("stepping through a run shows each step's explanation, one at a time", asyn
   await expect(count).toHaveText(before);
 });
 
-test("a first visit is a calm welcome: one sentence, one button to try a problem, and a quiet search @phone", async ({ page }) => {
+test("a first visit is a calm welcome: one sentence, one button to try a problem, and search out of the way @phone", async ({ page }) => {
   await page.goto("./");
   await expect(page.getByRole("heading", { name: "Pillow", level: 1 })).toBeVisible();
   await expect(page.getByText("Understand interview problems, one idea at a time.")).toBeVisible();
-  await expect(page.getByRole("combobox")).toBeVisible();
+  await expect(page.getByRole("combobox")).toHaveCount(0); // search waits in the corner
   // None of the dashboard yet: no Today, shelf or 16-week path to take in before doing anything.
   await expect(page.getByRole("heading", { name: "Your shelf" })).toHaveCount(0);
   await expect(page.locator(".yp-weeks")).toHaveCount(0);
@@ -63,7 +63,8 @@ test("a new student is greeted with a puzzle: two pillows that make 10, then the
   await expect(say).toHaveText("8 and 5 make 13. Try another two.");
   await page.getByRole("button", { name: "6", exact: true }).click();
   await page.getByRole("button", { name: "4", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "You just did an interview problem" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "You did it" })).toBeVisible();
+  await expect(say).toContainText("That was a real interview problem.");
   expect((await button.boundingBox())!.y).toBeCloseTo(before!.y, 0); // answers never move the button
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   expect(await page.evaluate(() => localStorage.getItem("pillow.evidence"))).toBeNull();
@@ -80,7 +81,7 @@ test("a returning student gets the same calm home, with their next step, and You
   await expect(page.locator(".welcome-line")).toContainText("Welcome back.");
   await expect(page.locator(".puzzle")).toHaveCount(0);
   await expect(page.getByRole("list", { name: "Lessons you’ve finished" }).getByRole("button", { name: "Two Sum" })).toBeVisible();
-  await page.getByRole("button", { name: "Your Pillow: your shelf and your path" }).click();
+  await page.getByRole("button", { name: "Shelf and path Your Pillow" }).click();
   await expect(page).toHaveURL(/\/pillow$/);
   await expect(page.getByRole("heading", { name: "Your Pillow", level: 1 })).toBeVisible();
   await expect(page.locator(".yp-today")).toContainText("Next:");
@@ -96,6 +97,11 @@ test("a returning student gets the same calm home, with their next step, and You
 
 test("search makes no false promise: an unknown problem says so, and Explain needs the server", async ({ page }) => {
   await page.goto("./");
+  await page.getByRole("button", { name: "Search problems" }).click();
+  await expect(page.getByRole("combobox")).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("combobox")).toHaveCount(0);
+  await page.getByRole("button", { name: "Search problems" }).click();
   await page.getByRole("combobox").fill("Quantum Teleport Frobnicator");
   await expect(page.getByText("No lesson for that yet.")).toBeVisible();
   await page.getByRole("combobox").press("Enter");
@@ -103,14 +109,14 @@ test("search makes no false promise: an unknown problem says so, and Explain nee
   await page.goto("explain?q=Merge%20Intervals");
   await expect(page.getByText("Explaining new problems needs Pillow’s server", { exact: false })).toBeVisible();
   await page.getByRole("button", { name: "Choose a Ready Problem" }).click();
-  await expect(page.getByRole("combobox")).toBeVisible();
+  await expect(page.locator(".welcome")).toBeVisible();
 });
 
 test("an unknown address says so and links home", async ({ page }) => {
   await page.goto("somewhere/else");
   await expect(page.getByRole("heading", { name: "Not Found" })).toBeVisible();
-  await page.getByRole("link", { name: "Search for a problem" }).click();
-  await expect(page.getByRole("combobox")).toBeVisible();
+  await page.getByRole("link", { name: "Back to Pillow" }).click();
+  await expect(page.locator(".welcome")).toBeVisible();
 });
 
 test("the roadmap starts at week 1, opens built lessons, and links planned problems to LeetCode @phone", async ({ page }) => {

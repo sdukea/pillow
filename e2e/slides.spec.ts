@@ -134,7 +134,7 @@ test("the twin: a problem never seen, its technique and its key line, as transfe
   expect(log).toContainEqual(expect.objectContaining({ task: "drill", problem: "contains-duplicate", correct: true }));
   expect(log).toContainEqual(expect.objectContaining({ task: "recall", problem: "contains-duplicate", correct: true }));
   await page.getByRole("button", { name: "Done" }).click();
-  await expect(page.getByRole("combobox")).toBeVisible();
+  await expect(page.locator(".welcome")).toBeVisible();
 });
 
 test("arrow keys move between slides", async ({ page }) => {
@@ -345,6 +345,7 @@ test("a failing solution names the likely bug", async ({ page }) => {
 
 test("a problem without a lesson is never a dead end: search finds it, it asks which trick, then shows the closest lesson @phone", async ({ page }) => {
   await page.goto("./");
+  await page.getByRole("button", { name: "Search problems" }).click();
   await page.getByRole("combobox").fill("group anagrams");
   await page.getByRole("option", { name: /Group Anagrams/ }).click();
   await expect(page).toHaveURL(/\/p\/group-anagrams$/);

@@ -1,0 +1,117 @@
+/* The feel (ADR 0028): everything you press in Pillow is soft and solid. It has a face and an edge
+   beneath it, sinks under a finger, and springs back. Loaded after styles.css, which holds layout and
+   colour; this holds only touch and motion, so one place decides how pressing feels.
+   A control sets --face, --ink, --rim and --under; the shared rules do the rest. */
+:root {
+  --key: #ffffff; --key-under: #b4bfec; --rim: #d3daf6; --card-under: #c5cef2;
+  --go-under: #004a99; --right: #d9f2e2; --right-under: #6fb98d; --wrong: #fbe1de; --wrong-under: #db9790;
+  --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@media (prefers-color-scheme: dark) {
+  :root { --key: #39428a; --key-under: #252c66; --rim: #4b56a6; --card-under: #1d2350; --go-under: #004896; --right: #235a45; --right-under: #174032; --wrong: #683457; --wrong-under: #47223c; }
+}
+
+h1, h2, .ss-title, .next-title, .yp-card-title, .rm-title { font-family: var(--round); font-weight: 800; letter-spacing: -0.012em; }
+
+/* ---------------------------------------------------------------- keys */
+.btn-filled, .btn-gray, .glass-circle, .choice, .ss-chip, .ss-tf-chip, .step-btn, .tool, .text-btn, .way, .yp-card, .yp-problem,
+.link, .next-row, .cl-row, .rm-row, .rm-chip, .iv-time, .iv-option, .parsons-line {
+  --face: var(--key); --ink: var(--text); --under: var(--key-under); --edge: var(--rim); --lift: 4px;
+  position: relative; border: 0; background: var(--face); color: var(--ink);
+  box-shadow: inset 0 0 0 2px var(--edge), 0 var(--lift) 0 var(--under);
+  transition: transform 0.28s var(--spring), box-shadow 0.28s var(--spring), background-color 0.15s, color 0.15s;
+  touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+}
+.btn-filled, .btn-gray, .choice, .ss-chip, .text-btn, .way, .link, .rm-chip { font-family: var(--round); font-weight: 800; }
+.choice { font-weight: 700; }
+.choice.rv-line, .iv-time, .ss-tf-chip { font-family: var(--mono); font-weight: 600; }
+
+:is(.btn-filled, .btn-gray, .glass-circle, .choice, .ss-chip, .ss-tf-chip, .step-btn, .tool, .text-btn, .way, .yp-card, .yp-problem,
+.link, .next-row, .cl-row, .rm-row, .rm-chip, .iv-time, .iv-option, .parsons-line):active:not(:disabled) {
+  opacity: 1; transform: translateY(var(--lift));
+  box-shadow: inset 0 0 0 2px var(--edge), 0 0 0 var(--under);
+  transition-duration: 0.05s; transition-timing-function: linear;
+}
+@media (hover: hover) {
+  :is(.btn-filled, .btn-gray, .glass-circle, .choice, .ss-chip, .ss-tf-chip, .step-btn, .tool, .text-btn, .way, .yp-card, .yp-problem,
+  .link, .next-row, .cl-row, .rm-row, .rm-chip, .iv-time, .iv-option, .parsons-line):hover:not(:disabled) {
+    text-decoration: none; background: color-mix(in srgb, var(--face) 93%, var(--accent)); box-shadow: inset 0 0 0 2px var(--edge), 0 var(--lift) 0 var(--under);
+  }
+}
+
+.btn-filled, .step-btn.play, .iv-time.on { --face: var(--accent-fill); --ink: #fff; --edge: transparent; --under: var(--go-under); }
+.btn-filled { --lift: 5px; min-height: 48px; border-radius: 18px; padding: 10px 26px; }
+.btn-gray { --ink: var(--accent-ink); --lift: 5px; min-height: 48px; border-radius: 18px; }
+.way { --lift: 5px; }
+.welcome-start { min-height: 58px; border-radius: 22px; font-size: 20px; }
+.btn-filled:disabled, .btn-gray:disabled { --face: var(--surface-2); --ink: var(--muted); --under: transparent; --edge: transparent; opacity: 0.75; cursor: default; }
+.glass-circle { border-radius: 16px; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.tool { border-radius: 12px; }
+.step-btn { --lift: 5px; border-radius: 20px; }
+.step-btn:disabled, .tool:disabled { opacity: 0.45; }
+.ss-chip, .link, .rm-chip, .text-btn { --ink: var(--accent-ink); --lift: 3px; border-radius: 14px; }
+.ss-chip { padding-bottom: 8px; padding-top: 8px; }
+.rm-chip { --ink: var(--text); }
+/* What used to be a text link is a small key, except a concept's name inside a sentence. */
+.link { min-height: 38px; padding: 6px 14px; font-size: 15px; border-radius: 13px; }
+:is(.concept-requires, .interview .rv-actions) .link { min-height: 0; padding: 0; border-radius: 4px; background: none; box-shadow: none; transform: none; font: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.text-btn { padding: 8px 16px; }
+.yp-links { gap: 12px 10px; margin-top: 20px; }
+.yp-links .link { min-height: 44px; }
+.yp-links > span[aria-hidden] { display: none; }
+.yp-links .btn-filled { font-size: 17px; }
+
+/* ---------------------------------------------------------------- answers */
+.choice.right, .ss-tf-chip.right { --face: var(--right); --edge: var(--add); --under: var(--right-under); }
+.choice.wrong { --face: var(--wrong); --edge: var(--del); --under: var(--wrong-under); }
+.ss-tf-chip.on:not(.right), .iv-option.on { --face: color-mix(in srgb, var(--accent) 18%, var(--key)); --edge: var(--accent); }
+/* styles.css paints these states directly; here they stay solid, edge and all. */
+.choice.right, .choice.wrong, .ss-tf-chip.right, .ss-tf-chip.on, .iv-option.on, .iv-time.on { background: var(--face); box-shadow: inset 0 0 0 2px var(--edge), 0 var(--lift) 0 var(--under); }
+.choice.right, .ss-tf-chip.right { animation: plump 0.5s var(--ease); }
+.choice.wrong { animation: shake 0.4s ease; }
+.choice.dim { --under: transparent; opacity: 0.5; }
+.ss-options, .iv-options, .ask-choices, .run-ask-choices { gap: 12px; }
+.ss-options.ss-tf-choices { gap: 12px; }
+.ss-reply, .ss-verdict, .ask-verdict, .ss-tf-reveal, .ss-twin-after, .planned-reveal, .ss-answer { animation: pop-in 0.3s var(--spring) both; }
+
+.ss-landed { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+
+/* ---------------------------------------------------------------- lists of keys, and cards that sit still */
+.yp-cards, .yp-problems, .rm-weeks { gap: 14px; }
+.yp-problems { gap: 12px; }
+.yp-card, .next-row { border-radius: 22px; }
+.yp-problem { border-radius: 16px; }
+.cl-group ul { background: none; overflow: visible; border-radius: 0; display: grid; gap: 12px; }
+.cl-group li + li, .rm-problems li + li { border-top: 0; }
+.cl-row, .rm-row { border-radius: 16px; }
+.cl-row.on { --face: color-mix(in srgb, var(--accent) 18%, var(--key)); --edge: var(--accent); }
+.rm-week details { overflow: visible; }
+.rm-problems { border-top: 0; display: grid; gap: 12px; padding: 4px 14px 20px; }
+.ss-trick, .ss-keyline:not(.done), .run-canvas { box-shadow: 0 4px 0 var(--card-under); }
+.ss-trick { box-shadow: inset 0 0 0 2px var(--add-soft), 0 4px 0 var(--card-under); }
+.yp-today, .pl-card, .pl-result, .recap-card, .concept, .iv-problem, .iv-report, .followup, .rm-week details { border-radius: 24px; box-shadow: 0 5px 0 var(--card-under); }
+.rm-week.now details { box-shadow: inset 0 0 0 2px var(--accent), 0 5px 0 var(--card-under); }
+.iv-problem, .iv-report, .followup { border-radius: 20px; }
+.yp-week-head { border-radius: 14px; transition: transform 0.28s var(--spring); }
+.yp-week-head:active { transform: scale(0.98); transition-duration: 0.05s; }
+
+/* ---------------------------------------------------------------- moving through a lesson */
+.ss-dots { gap: 7px; }
+.ss-dots button { position: relative; height: 12px; background: var(--key); overflow: hidden; }
+.ss-dots button::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--accent-fill); transform: scaleX(0); transform-origin: left; transition: transform 0.45s var(--ease); }
+.ss-dots button.on, .ss-dots button.seen { background: var(--key); }
+.ss-dots button.on::after, .ss-dots button.seen::after { transform: none; }
+.ss-dots button.seen::after { opacity: 0.55; }
+.ss-slide { animation: settle 0.32s var(--ease) both; }
+.ss-nav .btn-filled:not(:disabled) { animation: ready 0.45s var(--spring); }
+
+/* ---------------------------------------------------------------- the lesson's pillow, landing on the shelf */
+.landed { display: inline-grid; place-items: center; cursor: default; animation: land 0.7s var(--spring) both; }
+
+@keyframes pop-in { from { opacity: 0; transform: scale(0.94); } to { opacity: 1; transform: none; } }
+@keyframes settle { from { opacity: 0; transform: scale(0.985); } to { opacity: 1; transform: none; } }
+@keyframes ready { 0% { transform: scale(0.92); } 60% { transform: scale(1.05); } 100% { transform: none; } }
+@keyframes shake { 20% { transform: translateX(-7px); } 40% { transform: translateX(6px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(2px); } }
+@keyframes land { from { opacity: 0; transform: translateY(-36px) scale(0.96, 1.06); } 60% { opacity: 1; transform: translateY(3px) scale(1.06, 0.92); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }
+.next-kind { background: var(--bg); font-weight: 700; }

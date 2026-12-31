@@ -7,6 +7,7 @@ import { displayName } from "../knowledge/concepts";
 import { record } from "../knowledge/evidence";
 import { shuffledIndices } from "../lib/shuffle";
 import { saveWords, useWords } from "../shelf/words";
+import { Shape } from "../home/Cushions";
 import { taughtBy } from "./slides";
 
 // The three beats Brief 2 (Phase C) adds to every lesson: try it first, say it back, and a twin.
@@ -195,7 +196,8 @@ export function TwinSlide({ problem, onOpen, onAnswered }: { problem: Problem; o
       {line !== null && (
         <div role="status" className="ss-twin-after">
           {q.trick && <p className="ss-spot"><span>The trick</span> {q.trick}</p>}
-          <p className="ss-saved">
+          <p className="ss-saved ss-landed">
+            <span className="cushion wide landed" aria-hidden="true"><Shape /><span>{problem.title}</span></span>
             {problem.title} is on your shelf. {onOpen && <button type="button" className="link" onClick={() => onOpen(q.slug)}>See {q.title}</button>}
           </p>
         </div>

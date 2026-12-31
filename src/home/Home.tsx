@@ -11,7 +11,7 @@ import { useLeetCode } from "../leetcode/store";
 import { Learned, Puzzle } from "./Cushions";
 
 // Home is a calm welcome for everyone (ADR 0024): one sentence, one button for the one next step,
-// and a quiet search. A new student is greeted with something to do, not something to read: two
+// and two other ways in. Search is a small button in the corner. A new student is greeted with something to do, not something to read: two
 // pillows to tap. A returning one sees a pillow for each lesson they've finished. The button is whatever comes next: today's session when something's due, the
 // lesson under way, the next problem, or a first problem. Your Pillow (Today, the shelf and the
 // path, ADR 0023) is its own page, one quiet link away.
@@ -47,6 +47,7 @@ export function Home({ onOpen, onExplain, onGo, onStart }: Props) {
     : fresh && solved ? { label: "Learn the trick", why: "", go: () => onOpen("two-sum") } // the lesson of what they just did
     : { label: "Try your first problem", why: "", go: onStart };
   const [query, setQuery] = useState("");
+  const [finding, setFinding] = useState(false);
   const [active, setActive] = useState(0);
   const [canExplain, setCanExplain] = useState(false);
   // The 205 roadmap problems, loaded on the first keystroke so the first page stays small.
@@ -56,6 +57,8 @@ export function Home({ onOpen, onExplain, onGo, onStart }: Props) {
     import("../curriculum/curriculum").then((m) => setRoadmap(m.CURRICULUM.filter((p) => p.lesson === "planned").map((p) => ({ slug: p.slug, title: p.title, difficulty: p.difficulty }))));
   }, [query, roadmap]);
   const input = useRef<HTMLInputElement>(null);
+  useEffect(() => { if (finding) input.current?.focus(); }, [finding]);
+  const stopFinding = () => { setFinding(false); setQuery(""); setActive(0); };
   const listId = useId();
 
   useEffect(() => {
@@ -101,9 +104,11 @@ export function Home({ onOpen, onExplain, onGo, onStart }: Props) {
           value={query}
           autoComplete="off"
           spellCheck={false}
+          onBlur={() => { if (!query.trim()) stopFinding(); }}
           onChange={(e) => { setQuery(e.target.value); setActive(0); }}
           onKeyDown={(e) => {
             if (e.key === "ArrowDown") { e.preventDefault(); setActive((a) => Math.min(options.length - 1, a + 1)); }
+            else if (e.key === "Escape") { e.preventDefault(); stopFinding(); }
             else if (e.key === "ArrowUp") { e.preventDefault(); setActive((a) => Math.max(0, a - 1)); }
           }}
         />
@@ -136,18 +141,27 @@ export function Home({ onOpen, onExplain, onGo, onStart }: Props) {
 
   return (
     <main className="home welcome">
+      {/* For someone who came for one problem: there when wanted, not asking for attention. */}
+      <div className="find">
+        {finding ? search : (
+          <button type="button" className="glass-circle" aria-label="Search problems" onClick={() => setFinding(true)}>
+            <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" /><path d="m13 13 4 4" /></svg>
+          </button>
+        )}
+      </div>
       <h1 className="wordmark">Pillow</h1>
       <p className="welcome-line">{next.why ? <><strong>Welcome back.</strong> {next.why}</> : "Understand interview problems, one idea at a time."}</p>
       {fresh && <Puzzle onSolved={() => setSolved(true)} />}
       {returning && <Learned notes={notes} onRecap={(slug) => onGo(`/p/${slug}/recap`)} />}
       <button type="button" className="btn-filled welcome-start" onClick={next.go}>{next.label}</button>
-      <nav className="welcome-ways" aria-label="Other ways in">
+      <div className="ways">
         {returning
-          ? <button type="button" className="link" onClick={() => onGo("/pillow")}>Your Pillow: your shelf and your path</button>
-          : <button type="button" className="link" onClick={() => onGo("/placement")}>Already know some? Find your level</button>}
-        <button type="button" className="link" onClick={() => onGo("/leetcode")}>{leetcode ? "Your LeetCode plan" : "On LeetCode? Bring what you’ve solved"}</button>
-      </nav>
-      {search}
+          ? <button type="button" className="way" onClick={() => onGo("/pillow")}><small>Shelf and path</small> <span>Your Pillow</span></button>
+          : <button type="button" className="way" onClick={() => onGo("/placement")}><small>Already know some?</small> <span>Find your level</span></button>}
+        <button type="button" className="way" onClick={() => onGo("/leetcode")}>
+          {leetcode ? <><small>From LeetCode</small> <span>Your plan</span></> : <><small>On LeetCode?</small> <span>Bring what you’ve solved</span></>}
+        </button>
+      </div>
     </main>
   );
 }

@@ -4,7 +4,7 @@ import type { Note } from "../lib/notes";
 // Home's one memorable thing: pillows. A new student meets six with numbers on them and a tiny task,
 // which is Two Sum done by hand; a returning one sees a pillow for each lesson they've finished.
 
-function Shape() {
+export function Shape() {
   return (
     <svg className="cushion-shape" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
       <path className="under" d={OUTLINE} transform="translate(0 7)" />
@@ -41,7 +41,7 @@ export function Puzzle({ onSolved }: { onSolved: () => void }) {
   };
   return (
     <section className="puzzle" aria-labelledby="puzzle-ask">
-      <h2 id="puzzle-ask" className="puzzle-ask">{solved ? "You just did an interview problem" : `Tap two that make ${TARGET}`}</h2>
+      <h2 id="puzzle-ask" className="puzzle-ask">{solved ? "You did it" : `Tap two that make ${TARGET}`}</h2>
       <div className="cushions">
         {NUMBERS.map((n, i) => (
           <button key={n} type="button" aria-pressed={picked.includes(i)} aria-disabled={solved || undefined}
@@ -51,7 +51,7 @@ export function Puzzle({ onSolved }: { onSolved: () => void }) {
         ))}
       </div>
       <p className="puzzle-say" role="status">
-        {solved ? "By hand, that’s easy. With a million numbers, you need the trick." : missed ?? ""}
+        {solved ? "That was a real interview problem. For a million numbers, you need the trick." : missed ?? ""}
       </p>
     </section>
   );

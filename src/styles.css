@@ -1,45 +1,45 @@
-/* Pillow. Calm, precise, one accent. Colour means state, never decoration:
+/* Pillow. Calm, soft, one accent: periwinkle by day, indigo by night. Colour means state, never decoration:
    blue = attention (pointers, the line that ran, focus), green = added, amber = changed, red = removed. */
 :root {
   --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, "Helvetica Neue", Arial, sans-serif;
   --mono: "SF Mono", ui-monospace, "JetBrains Mono", Menlo, Consolas, monospace;
 
-  --bg: #f5f5f7;
+  --bg: #e3e8fb;
   --surface: #ffffff;
-  --surface-2: #ebebf0;
-  --text: #1d1d1f;
-  --muted: #636366;
-  --faint: #a1a1a6;
+  --surface-2: #edf0fd;
+  --text: #1c2350;
+  --muted: #4a5280;
+  --faint: #8790bd;
   --glass: rgba(255, 255, 255, 0.62);
   --glass-rim: rgba(255, 255, 255, 0.6);
-  --hair: rgba(0, 0, 0, 0.08);
+  --hair: rgba(28, 35, 80, 0.12);
   --accent: #0071e3;
   /* Behind white text: #0071e3 gives 4.7:1 in both themes (dark's brighter accent gives only 3.6:1). */
   --accent-fill: #0071e3;
   --accent-soft: rgba(0, 113, 227, 0.1);
-  --accent-ink: #0060c0;
-  --add: #1a7f45;
+  --accent-ink: #0055ad;
+  --add: #156c3a;
   --add-soft: rgba(26, 127, 69, 0.12);
-  --chg: #b05e00;
+  --chg: #8f4d00;
   --chg-soft: rgba(230, 140, 0, 0.16);
-  --del: #c4372d;
+  --del: #b52e25;
   --tk-keyword: #9b2393;
   --tk-builtin: #3e6d9c;
   --tk-string: #c41a16;
   --tk-number: #1c00cf;
   --tk-def: #0f68a0;
-  --tk-comment: #707f8c;
+  --tk-comment: #5f6b8a;
   --shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 4px 16px rgba(0, 0, 0, 0.04);
   --ease: cubic-bezier(0.28, 0.11, 0.32, 1);
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #000000; --surface: #1c1c1e; --surface-2: #2c2c2e; --text: #f5f5f7; --muted: #a1a1a6; --faint: #6e6e73;
-    --hair: rgba(255, 255, 255, 0.1); --accent: #0a84ff; --accent-soft: rgba(10, 132, 255, 0.18); --accent-ink: #64b5ff;
-    --add: #30d158; --add-soft: rgba(48, 209, 88, 0.16); --chg: #ff9f0a; --chg-soft: rgba(255, 159, 10, 0.18); --del: #ff453a;
-    --tk-keyword: #ff7ab2; --tk-builtin: #78c2b3; --tk-string: #ff8170; --tk-number: #d9c97c; --tk-def: #6bdfff; --tk-comment: #7f8c98;
-    --glass: rgba(30, 30, 32, 0.6); --glass-rim: rgba(255, 255, 255, 0.12);
+    --bg: #171c40; --surface: #252c5c; --surface-2: #343d7a; --text: #f1f3ff; --muted: #b8c0ea; --faint: #7d87c4;
+    --hair: rgba(255, 255, 255, 0.13); --accent: #4aa3ff; --accent-soft: rgba(74, 163, 255, 0.22); --accent-ink: #9ccdff;
+    --add: #5ce08a; --add-soft: rgba(48, 209, 88, 0.16); --chg: #ffbe55; --chg-soft: rgba(255, 159, 10, 0.18); --del: #ff9c94;
+    --tk-keyword: #ff7ab2; --tk-builtin: #78c2b3; --tk-string: #ff8170; --tk-number: #d9c97c; --tk-def: #6bdfff; --tk-comment: #aab5d6;
+    --glass: rgba(37, 44, 92, 0.7); --glass-rim: rgba(255, 255, 255, 0.12);
     --shadow: none;
     color-scheme: dark;
   }
@@ -89,21 +89,20 @@ svg .solid { fill: currentColor; stroke: none; }
 /* Nunito (SIL Open Font License, src/fonts/NUNITO-LICENSE.txt), served from here, for home's name,
    task and pillows. Only fetched where it's used. */
 @font-face { font-family: "Nunito"; font-style: normal; font-weight: 200 1000; font-display: swap; src: url("./fonts/nunito-latin.woff2") format("woff2"); }
-/* Home is bedtime: indigo by night, periwinkle by day. Everything else in Pillow stays neutral. */
-:root { --night: #e3e8fb; --cushion: #ffffff; --cushion-under: #b4bfec; --cushion-sheen: #edf0fd; --night-ink: #1c2350; --night-muted: #4a5280; --round: "Nunito", ui-rounded, var(--font); }
-@media (prefers-color-scheme: dark) { :root { --night: #171c40; --cushion: #343d7a; --cushion-under: #0d1130; --cushion-sheen: #46509a; --night-ink: #f1f3ff; --night-muted: #b8c0ea; } }
-body:has(> #root > .welcome) { background: var(--night); }
-.welcome { --surface: color-mix(in srgb, var(--cushion) 82%, var(--night)); --surface-2: var(--night); --faint: var(--night-muted); --muted: var(--night-muted); --text: var(--night-ink); color: var(--text);
-  max-width: 600px; justify-content: safe center; align-items: center; text-align: center; min-height: 100dvh; padding: 40px 20px 48px; gap: 0; }
+/* The pillows on home, and the round face used for headings and buttons everywhere. */
+:root { --cushion: #ffffff; --cushion-under: #b4bfec; --cushion-sheen: #edf0fd; --round: "Nunito", ui-rounded, var(--font); }
+@media (prefers-color-scheme: dark) { :root { --cushion: #343d7a; --cushion-under: #0d1130; --cushion-sheen: #46509a; } }
+.welcome { position: relative; max-width: 600px; justify-content: safe center; align-items: center; text-align: center; min-height: 100dvh; padding: 40px 20px 48px; gap: 0; }
 .welcome .wordmark { font-family: var(--round); font-size: clamp(54px, 11vw, 80px); font-weight: 900; letter-spacing: -0.035em; }
 .welcome-line { font-size: 19px; line-height: 1.4; color: var(--muted); max-width: 52ch; margin-top: 10px; text-wrap: balance; }
 .welcome-line strong { color: var(--text); }
 .welcome-start { font-size: 18px; min-height: 54px; padding: 0 34px; margin-top: 32px; }
-.welcome-ways { display: grid; justify-items: center; margin-top: 12px; }
-.welcome-ways .link { font-size: 16px; min-height: 44px; }
-.welcome .ask { width: 100%; margin-top: 24px; min-height: 54px; box-shadow: none; text-align: left; }
-.welcome .ask:focus-within { box-shadow: 0 0 0 3px var(--accent); }
-.welcome .suggestions { --surface: var(--cushion); }
+.ways { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 30px; }
+.way { min-height: 78px; padding: 12px 14px; border: 0; border-radius: 20px; display: grid; align-content: center; gap: 1px; text-align: center; }
+.way small { font-size: 14px; color: var(--muted); font-family: var(--font); font-weight: 500; }
+.way span { font-size: 17px; line-height: 1.2; text-wrap: balance; }
+.find { position: absolute; top: max(16px, env(safe-area-inset-top)); right: 20px; left: 20px; display: flex; justify-content: flex-end; z-index: 6; }
+.find .ask { width: 100%; min-height: 54px; margin: 0; background: var(--key); box-shadow: inset 0 0 0 2px var(--accent), 0 4px 0 var(--key-under); text-align: left; animation: pop-in 0.22s var(--spring); transform-origin: right center; }
 
 .puzzle { width: 100%; margin-top: 40px; }
 .puzzle-ask { font-family: var(--round); font-size: 25px; font-weight: 800; line-height: 1.2; text-wrap: balance; }
@@ -111,7 +110,7 @@ body:has(> #root > .welcome) { background: var(--night); }
 .puzzle-say { min-height: 48px; margin-top: 12px; font-size: 17px; line-height: 24px; color: var(--muted); text-wrap: balance; }
 .puzzle + .welcome-start { margin-top: 12px; }
 .cushions { display: flex; justify-content: center; gap: clamp(4px, 1.4vw, 12px); margin: 20px 0 0; padding: 0; list-style: none; }
-.cushion { position: relative; flex: 0 1 84px; min-width: 44px; aspect-ratio: 1; padding: 0; border: 0; background: none; color: var(--night-ink); font-family: var(--round); font-size: clamp(24px, 6vw, 34px); font-weight: 800; transition: transform 0.18s var(--ease); }
+.cushion { position: relative; flex: 0 1 84px; min-width: 44px; aspect-ratio: 1; padding: 0; border: 0; background: none; color: var(--text); font-family: var(--round); font-size: clamp(24px, 6vw, 34px); font-weight: 800; transition: transform 0.18s var(--ease); }
 .cushion > span { position: relative; }
 .cushion-shape { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .cushion-shape path { stroke: none; transition: fill 0.18s var(--ease); }

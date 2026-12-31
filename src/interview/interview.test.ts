@@ -163,6 +163,11 @@ describe("choosing interviews, and readiness", () => {
     expect(nextInterview([], [], 16, new Set())).toBeNull();
   });
 
+  it("prefers a problem not solved on LeetCode, but offers one that was over none", () => {
+    expect(nextInterview([], [], 1, undefined, new Set(["contains-duplicate"]))?.slug).not.toBe("contains-duplicate");
+    expect(nextInterview([], [], 1, undefined, new Set(INTERVIEWS.map((q) => q.slug)))).not.toBeNull();
+  });
+
   it("covers roadmap weeks 1 to 5, each with a pattern a lesson teaches", async () => {
     const { PROBLEMS } = await import("../content/problems");
     const { familiarConcepts } = await import("./unlock");

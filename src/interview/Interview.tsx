@@ -4,6 +4,7 @@ import { CURRICULUM } from "../curriculum/curriculum";
 import { currentWeek } from "../curriculum/progress";
 import { nextProblem } from "../curriculum/roadmap";
 import { useFinished } from "../lib/notes";
+import { useLeetCode } from "../leetcode/store";
 import { addFocus, useFocus } from "../today/focus";
 import { conceptById, displayName } from "../knowledge/concepts";
 import { allEvidence, record } from "../knowledge/evidence";
@@ -44,7 +45,9 @@ export function Interview({ onHome, onConcept, onOpen }: Props) {
   const learned = useMemo(() => patternsLearned(finished, CURRICULUM), [finished]);
   const familiar = useMemo(() => familiarConcepts(finished, PROBLEMS), [finished]);
   const locked = learned.length < UNLOCK_AT;
-  const next = useMemo(() => nextInterview(log, reports, currentWeek(assess(log), log), familiar), [log, reports, familiar]);
+  const leetcode = useLeetCode();
+  const elsewhere = useMemo(() => new Set(leetcode?.solved), [leetcode]);
+  const next = useMemo(() => nextInterview(log, reports, currentWeek(assess(log), log), familiar, elsewhere), [log, reports, familiar, elsewhere]);
   const lesson = useMemo(() => (locked ? nextProblem(assess(log), log, finished) : null), [locked, log, finished]);
   const ready = readiness(reports);
 
@@ -88,7 +91,7 @@ export function Interview({ onHome, onConcept, onOpen }: Props) {
         ) : next ? (
           <>
             <p className="eyebrow">Your next interview</p>
-            <h2>A problem you haven’t seen</h2>
+            <h2>{elsewhere.has(next.slug) ? "One you solved on LeetCode, against the clock" : "A problem you haven’t seen"}</h2>
             <p className="pl-sub">Five stages, about 35 minutes: clarify the problem, choose an approach and its cost, write the code, say how your code grows, then answer a follow-up. No hints, and no feedback until the end.</p>
             <ol className="iv-plan">{STAGES.map((s) => <li key={s}><strong>{STAGE_LABEL[s]}</strong> <span className="muted">· about {SUGGESTED_MIN[s]} min</span></li>)}</ol>
             <div className="pl-actions"><button type="button" className="btn-filled" onClick={() => setProblem(next)}>Start the Interview</button></div>

@@ -164,6 +164,19 @@ svg .solid { fill: currentColor; stroke: none; }
 .tool:hover:not(:disabled) { background: var(--surface-2); color: var(--text); }
 .tool:disabled { opacity: 0.3; }
 
+/* ------------------------------------------------------------------ bring your LeetCode (ADR 0027) */
+.lc-bring { display: grid; gap: 16px; }
+.lc-steps { margin: 0; padding-left: 22px; display: grid; gap: 20px; font-size: 17px; font-weight: 600; line-height: 1.4; }
+.lc-steps .btn-gray { display: inline-flex; align-items: center; margin-top: 8px; text-decoration: none; }
+.lc-steps textarea { margin: 8px 0; font-size: 16px; font-weight: 400; }
+.lc-error { font-size: 16px; line-height: 1.4; color: var(--del); }
+.lc-choose { display: grid; gap: 10px; }
+.next-row.lc-choice { width: 100%; grid-template-columns: 1fr; }
+.lc-choice:disabled { opacity: 0.5; }
+.lc-next h3 { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -0.012em; line-height: 1.25; }
+.lc-rows { margin-top: 12px; }
+.lc-pattern { font-size: 13px; color: var(--muted); font-weight: 400; margin-left: 6px; }
+
 /* ------------------------------------------------------------------ the mock interview: earned, and a 3-line report (Brief 2, D) */
 .iv-lock { display: flex; gap: 8px; margin: 6px 0 4px; }
 .iv-lock i { width: 36px; height: 8px; border-radius: 999px; background: var(--surface-2); }

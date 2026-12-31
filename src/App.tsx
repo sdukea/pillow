@@ -16,6 +16,7 @@ const Interview = lazy(() => import("./interview/Interview").then((m) => ({ defa
 const Planned = lazy(() => import("./planned/Planned").then((m) => ({ default: m.Planned })));
 const Stats = lazy(() => import("./stats/Stats").then((m) => ({ default: m.Stats })));
 const PillowPage = lazy(() => import("./home/PillowPage").then((m) => ({ default: m.PillowPage })));
+const LeetCode = lazy(() => import("./leetcode/LeetCode").then((m) => ({ default: m.LeetCode })));
 const Recap = lazy(() => import("./shelf/Recap").then((m) => ({ default: m.Recap })));
 const Today = lazy(() => import("./today/Today").then((m) => ({ default: m.Today })));
 // Development only: compiled out of production builds.
@@ -32,6 +33,7 @@ const Placement = lazy(() => import("./diagnostic/Placement").then((m) => ({ def
 //   /map                   your knowledge map, from the evidence of what you've answered
 //   /roadmap               the 16-week plan, and where you are in it
 //   /placement             a few questions to find your starting week
+//   /leetcode              bring your LeetCode: what you've solved, one question, then a plan
 //   /stats                 hidden: understanding rate, drop-off and guess rate, from this browser
 //   /today                 today's session: weak concepts, FSRS reviews, Which trick? (/review, /drill redirect)
 //   /interview             a mock interview on an unseen problem, and past reports
@@ -62,7 +64,7 @@ function Screens() {
     const builtIn = PROBLEMS.find((p) => p.slug === m[1]);
     if (builtIn) return <WithData key={builtIn.slug} problem={builtIn}>{show(builtIn)}</WithData>;
     // A roadmap problem without a lesson gets its own page; anything else may be explained by the server.
-    return <Planned key={m[1]} slug={m[1]} onOpen={(slug) => go(`/p/${slug}`)} onHome={home} notFound={() => <Remote key={m[1]} slug={m[1]} onHome={home} render={show} />} />;
+    return <Planned key={m[1]} slug={m[1]} onNext={() => startNext(go)} onOpen={(slug) => go(`/p/${slug}`)} onHome={home} notFound={() => <Remote key={m[1]} slug={m[1]} onHome={home} render={show} />} />;
   }
   if (route.path === "/map") {
     return <KnowledgeMap key={route.search.get("c") ?? ""} initial={route.search.get("c")} onOpen={(slug) => go(`/p/${slug}`)} onHome={() => (history.length > 1 ? history.back() : home())} />;
@@ -85,6 +87,9 @@ function Screens() {
   if (route.path === "/stats") {
     return <Stats onHome={home} />;
   }
+  if (route.path === "/leetcode") {
+    return <LeetCode onOpen={(slug) => go(`/p/${slug}`)} onHome={home} />;
+  }
   if (route.path === "/pillow") {
     return <PillowPage onOpen={(slug) => go(`/p/${slug}`)} onGo={(path) => go(path)} onHome={home} />;
   }
@@ -98,7 +103,7 @@ function Screens() {
   if (route.path === "/placement") {
     return (
       <Suspense fallback={<main className="placement" aria-busy="true" />}>
-        <Placement onRoadmap={() => startNext(go, true)} onHome={home} />
+        <Placement onRoadmap={() => startNext(go, { replace: true, lessonOnly: true })} onHome={home} />
       </Suspense>
     );
   }
@@ -106,11 +111,22 @@ function Screens() {
   return <Home onOpen={(slug) => go(`/p/${slug}`)} onExplain={(q) => go(`/explain?q=${encodeURIComponent(q)}`)} onGo={(path) => go(path)} onStart={() => startNext(go)} />;
 }
 
-/** Open the next problem on the student's path: the first lesson from their week that isn't finished. */
-async function startNext(go: (path: string, o?: { replace?: boolean }) => void, replace = false) {
-  const [{ nextProblem }, { assess }, { allEvidence }, { finishedNow }] = await Promise.all([
+/**
+ * Open the next problem on the student's path. With a LeetCode plan (ADR 0027) that's the plan's next
+ * problem, or the plan itself once it's finished. Otherwise, or right after placement, it's the first
+ * lesson from their week that isn't finished.
+ */
+async function startNext(go: (path: string, o?: { replace?: boolean }) => void, { replace = false, lessonOnly = false } = {}) {
+  const [{ nextProblem }, { assess }, { allEvidence }, { finishedNow }, { leetcodeNow }, { buildPlan, nextInPlan }, { CURRICULUM }] = await Promise.all([
     import("./curriculum/roadmap"), import("./knowledge/model"), import("./knowledge/evidence"), import("./lib/notes"),
+    import("./leetcode/store"), import("./leetcode/plan"), import("./curriculum/curriculum"),
   ]);
+  const mine = leetcodeNow();
+  if (mine?.goal && !lessonOnly) {
+    const next = nextInPlan(buildPlan(mine.goal, new Set(mine.solved), new Set([...finishedNow(), ...mine.done]), CURRICULUM));
+    go(next ? `/p/${next.slug}` : "/leetcode", { replace });
+    return;
+  }
   const log = allEvidence();
   go(`/p/${nextProblem(assess(log), log, finishedNow())?.slug ?? "two-sum"}`, { replace });
 }

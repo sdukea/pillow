@@ -5,14 +5,15 @@ import { STATEMENTS } from "../drill/statements";
 import { TRICKS } from "../drill/tricks";
 import { conceptById, displayName } from "../knowledge/concepts";
 import { record } from "../knowledge/evidence";
+import { markSolved, useLeetCode } from "../leetcode/store";
 
 // A roadmap problem without a lesson yet (PILLOW_BRIEF 5.1): never a dead end. If there's a
 // statement, it asks "Which trick?" first, then shows the pattern, how to spot it, and the closest
 // lesson to learn it from, with a link to practise on LeetCode.
 
-interface Props { slug: string; onOpen: (slug: string) => void; onHome: () => void; notFound: () => React.ReactNode }
+interface Props { slug: string; /** On to the next problem in a LeetCode plan. */ onNext: () => void; onOpen: (slug: string) => void; onHome: () => void; notFound: () => React.ReactNode }
 
-export function Planned({ slug, onOpen, onHome, notFound }: Props) {
+export function Planned({ slug, onNext, onOpen, onHome, notFound }: Props) {
   const p = CURRICULUM.find((x) => x.slug === slug);
   const statement = STATEMENTS[slug];
   // Asking "which trick?" on a page titled "Binary Search" tests nothing, so those just show it.
@@ -24,6 +25,8 @@ export function Planned({ slug, onOpen, onHome, notFound }: Props) {
   const closest = relatedProblems(slug, 8).find((r) => r.lesson === "built");
   const concept = conceptById.get(p.primary)!;
   const revealed = !q || picked !== null;
+  const plan = useLeetCode();
+  const inPlan = !!plan?.goal && !plan.done.includes(slug);
   const pick = (k: number) => {
     if (picked !== null || !q) return;
     setPicked(k);
@@ -80,6 +83,8 @@ export function Planned({ slug, onOpen, onHome, notFound }: Props) {
         </button>
       )}
       <p className="drill-links"><a href={p.url} target="_blank" rel="noreferrer">Practise {p.title} on LeetCode ↗</a></p>
+      {/* Their word moves the plan on; it is never evidence (ADR 0027). */}
+      {inPlan && <div className="pl-actions"><button type="button" className="btn-filled" onClick={() => { markSolved(slug); onNext(); }}>I solved it: next</button></div>}
     </main>
   );
 }

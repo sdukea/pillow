@@ -113,10 +113,13 @@ export const weekOf = (p: InterviewProblem) => Math.max(...p.concepts.map((c) =>
  * `familiar` is given, only one whose pattern a finished lesson has taught. Prefer the latest one
  * their roadmap week has reached; otherwise the earliest one left.
  */
-export function nextInterview(log: Evidence[], reports: Report[], week: number, familiar?: ReadonlySet<ConceptId>): InterviewProblem | null {
+export function nextInterview(log: Evidence[], reports: Report[], week: number, familiar?: ReadonlySet<ConceptId>, solvedElsewhere: ReadonlySet<string> = new Set()): InterviewProblem | null {
   // Only a lesson or an interview uses a problem up. A drill shows just its statement, so it stays unseen.
   const met = new Set([...workedProblems(log), ...log.filter((e) => e.task === "interview").map((e) => e.problem), ...reports.map((r) => r.slug)]);
-  const fresh = INTERVIEWS.filter((p) => !met.has(p.slug) && (!familiar || familiar.has(p.pattern)));
+  const open = INTERVIEWS.filter((p) => !met.has(p.slug) && (!familiar || familiar.has(p.pattern)));
+  // Unseen anywhere is best; one solved on LeetCode is still better practice than none.
+  const unseen = open.filter((p) => !solvedElsewhere.has(p.slug));
+  const fresh = unseen.length ? unseen : open;
   const reached = fresh.filter((p) => weekOf(p) <= week).sort((a, b) => weekOf(b) - weekOf(a));
   return reached[0] ?? [...fresh].sort((a, b) => weekOf(a) - weekOf(b))[0] ?? null;
 }

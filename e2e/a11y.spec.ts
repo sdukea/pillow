@@ -11,6 +11,9 @@ const SCREENS = [
   ["map", "map"],
   ["concept card", "map?c=hash-map"],
   ["placement", "placement"],
+  ["bring LeetCode", "leetcode"],
+  ["LeetCode question", "leetcode?choose"],
+  ["LeetCode plan", "leetcode?plan"],
   ["today", "today"],
   ["recap", "p/two-sum/recap"],
   ["interview", "interview"],
@@ -24,6 +27,7 @@ for (const scheme of ["light", "dark"] as const) {
       test(`${name} has no WCAG A/AA violations`, async ({ page }) => {
         // Your Pillow with a finished lesson on its shelf.
         if (path === "pillow") await page.addInitScript((n) => localStorage.setItem("pillow.notes", n), JSON.stringify([{ slug: "two-sum", title: "Two Sum", trick: "Remember each number you pass. Then ask: is my partner already here?", recognize: "A pair that adds up to a target? Look up the partner.", pattern: "Complement lookup", savedAt: 0, recalls: 0 }]));
+        if (path.startsWith("leetcode?")) await page.addInitScript((goal) => localStorage.setItem("pillow.leetcode", JSON.stringify({ solved: ["two-sum", "3sum"], total: 2, at: 1, goal, done: ["two-sum"] })), path.endsWith("plan") ? "refresh" : undefined);
         await page.goto(path);
         // Wait until the screen has rendered and nothing is still loading.
         await page.waitForFunction(() => !!document.querySelector("#root")?.children.length && !document.querySelector("[aria-busy='true']"));

@@ -7,6 +7,7 @@ import { useFocus } from "../today/focus";
 import { matchProblems } from "../lib/match";
 import { migrateOld, useFinished } from "../lib/notes";
 import { serverStatus } from "../lib/remote";
+import { useLeetCode } from "../leetcode/store";
 
 // Home is a calm welcome for everyone (ADR 0024): one sentence, one button for the one next step,
 // and a quiet search. The button is whatever comes next: today's session when something's due, the
@@ -26,6 +27,7 @@ export function Home({ onOpen, onExplain, onGo, onStart }: Props) {
   const log = useEvidence();
   const states = useMemo(() => assess(log), [log]);
   const returning = finished.size > 0;
+  const leetcode = useLeetCode();
   // What's due: what they chose to fix and weak concepts (up to three), and the reviews FSRS has scheduled.
   const focus = useFocus();
   const weak = new Set([...focus.map((f) => f.concept), ...[...states.values()].filter((st) => st.state === "shaky").map((st) => st.id)]);
@@ -34,7 +36,8 @@ export function Home({ onOpen, onExplain, onGo, onStart }: Props) {
   const started = PROBLEMS.find((p) => workedProblems(log).has(p.slug) && !finished.has(p.slug));
   const next = due > 0 ? { label: "Start today’s session", go: () => onGo("/today") }
     : started ? { label: `Continue ${started.title}`, go: () => onOpen(started.slug) }
-    : returning ? { label: "Next problem", go: onStart }
+    : leetcode?.goal === "refresh" ? { label: "Continue my refresh", go: onStart }
+    : returning || leetcode?.goal ? { label: "Next problem", go: onStart }
     : { label: "Try your first problem", go: onStart };
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
@@ -132,6 +135,7 @@ export function Home({ onOpen, onExplain, onGo, onStart }: Props) {
       {returning
         ? <button type="button" className="link welcome-alt" onClick={() => onGo("/pillow")}>Your Pillow: your shelf and your path</button>
         : <button type="button" className="link welcome-alt" onClick={() => onGo("/placement")}>Already know some? Find your level</button>}
+      <button type="button" className="link welcome-alt" onClick={() => onGo("/leetcode")}>{leetcode ? "Your LeetCode plan" : "On LeetCode? Bring what you’ve solved"}</button>
       {search}
     </main>
   );

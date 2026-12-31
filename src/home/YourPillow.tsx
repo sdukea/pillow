@@ -8,6 +8,8 @@ import { type Evidence, useEvidence } from "../knowledge/evidence";
 import { assess, type ConceptState } from "../knowledge/model";
 import { misconceptionById } from "../knowledge/misconceptions";
 import { type Note, useFinished, useNotes } from "../lib/notes";
+import { buildPlan, nextInPlan } from "../leetcode/plan";
+import { useLeetCode } from "../leetcode/store";
 import { useWords, type Words } from "../shelf/words";
 import { useFocus } from "../today/focus";
 import { dueCount, weakConcepts } from "../today/session";
@@ -46,7 +48,9 @@ function TodayCard({ states, log, finished, onToday, onOpen }: {
   const due = dueCount(states, focus.map((f) => f.concept));
   // To fix: what they chose from an interview, and weak concepts, at most three in a session.
   const fix = Math.min(3, new Set([...focus.map((f) => f.concept), ...weakConcepts(states).map((s) => s.id)]).size);
-  const next = nextProblem(states, log, finished);
+  // A LeetCode plan decides what's next while it lasts; otherwise it's the roadmap's next lesson.
+  const mine = useLeetCode();
+  const next = (mine?.goal && nextInPlan(buildPlan(mine.goal, new Set(mine.solved), new Set([...finished, ...mine.done]), CURRICULUM))) || nextProblem(states, log, finished);
   if (due > 0) {
     const minutes = Math.max(3, Math.round((due + 3) * 0.8));
     return (
@@ -73,7 +77,7 @@ function TodayCard({ states, log, finished, onToday, onOpen }: {
       <p className="eyebrow">Today</p>
       <h2 id="yp-today-title">Next: {next.title}</h2>
       <p className="yp-sub">Week {next.week}: {week.title.toLowerCase()}. Nothing to review right now.</p>
-      <button type="button" className="btn-filled" onClick={() => onOpen(next.slug)}>Start the lesson</button>
+      <button type="button" className="btn-filled" onClick={() => onOpen(next.slug)}>{next.lesson === "built" ? "Start the lesson" : "Open the problem"}</button>
     </section>
   );
 }
@@ -160,6 +164,8 @@ function Path({ ready, log, finished, onOpen, onGo }: {
         <span aria-hidden="true"> · </span>
         <button type="button" className="link" onClick={() => onGo("/placement")}>Find your starting week</button>
         <span aria-hidden="true"> · </span>
+        <button type="button" className="link" onClick={() => onGo("/leetcode")}>Your LeetCode</button>
+        <span aria-hidden="true"> · </span>
         <button type="button" className="link" onClick={() => onGo("/interview")}>Mock interview</button>
       </p>
     </section>
@@ -167,6 +173,7 @@ function Path({ ready, log, finished, onOpen, onGo }: {
 }
 
 function WeekDetail({ week, patterns, log, finished, onOpen }: { week: number; patterns: Pattern[]; log: Evidence[]; finished: ReadonlySet<string>; onOpen: (slug: string) => void }) {
+  const solved = new Set(useLeetCode()?.solved);
   const problems: CurriculumProblem[] = CURRICULUM.filter((p) => p.week === week && p.tier === "core");
   return (
     <div className="yp-detail">
@@ -189,7 +196,7 @@ function WeekDetail({ week, patterns, log, finished, onOpen }: { week: number; p
               <li key={p.slug}>
                 <button type="button" className="yp-problem" onClick={() => onOpen(p.slug)}>
                   <span className="yp-p-title">{p.title}</span>
-                  <span className={`yp-state ${progress}`}>{PROGRESS[progress]}</span>
+                  <span className={`yp-state ${progress}`}>{progress === "new" && solved.has(p.slug) ? "Solved on LeetCode" : PROGRESS[progress]}</span>
                 </button>
               </li>
             );

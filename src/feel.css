@@ -106,7 +106,9 @@ h1, h2, .ss-title, .next-title, .yp-card-title, .rm-title { font-family: var(--r
 .ss-nav .btn-filled:not(:disabled) { animation: ready 0.45s var(--spring); }
 
 /* ---------------------------------------------------------------- the lesson's pillow, landing on the shelf */
-.landed { display: inline-grid; place-items: center; cursor: default; animation: land 0.7s var(--spring) both; }
+.landed .over { fill: var(--accent-fill); }
+.landed .sheen { stroke: rgba(255, 255, 255, 0.28); }
+.landed { flex: none; width: 52px; font-size: 22px; display: inline-grid; place-items: center; color: #fff; cursor: default; animation: land 0.7s var(--spring) both; }
 
 @keyframes pop-in { from { opacity: 0; transform: scale(0.94); } to { opacity: 1; transform: none; } }
 @keyframes settle { from { opacity: 0; transform: scale(0.985); } to { opacity: 1; transform: none; } }

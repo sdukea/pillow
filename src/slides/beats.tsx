@@ -197,7 +197,7 @@ export function TwinSlide({ problem, onOpen, onAnswered }: { problem: Problem; o
         <div role="status" className="ss-twin-after">
           {q.trick && <p className="ss-spot"><span>The trick</span> {q.trick}</p>}
           <p className="ss-saved ss-landed">
-            <span className="cushion wide landed" aria-hidden="true"><Shape /><span>{problem.title}</span></span>
+            <span className="cushion landed" aria-hidden="true"><Shape /><span>✓</span></span>
             {problem.title} is on your shelf. {onOpen && <button type="button" className="link" onClick={() => onOpen(q.slug)}>See {q.title}</button>}
           </p>
         </div>

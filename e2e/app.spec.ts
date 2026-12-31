@@ -78,10 +78,13 @@ test("a returning student gets the same calm home, with their next step, and You
   await expect(page.getByRole("heading", { name: "Pillow", level: 1 })).toBeVisible();
   await expect(page.getByRole("button", { name: "Next problem" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Your shelf" })).toHaveCount(0);
-  await expect(page.locator(".welcome-line")).toContainText("Welcome back.");
+  await expect(page.getByRole("heading", { name: "Welcome back" })).toBeVisible();
+  // One column: the main button and the two under it share their outer edges.
+  const [main, first, last] = await Promise.all([page.locator(".welcome-start"), page.locator(".way").first(), page.locator(".way").last()].map((l) => l.boundingBox()));
+  expect(first!.x).toBeCloseTo(main!.x, 0);
+  expect(last!.x + last!.width).toBeCloseTo(main!.x + main!.width, 0);
   await expect(page.locator(".puzzle")).toHaveCount(0);
-  await expect(page.getByRole("list", { name: "Lessons you’ve finished" }).getByRole("button", { name: "Two Sum" })).toBeVisible();
-  await page.getByRole("button", { name: "Shelf and path Your Pillow" }).click();
+  await page.getByRole("button", { name: "1 lesson learned Your Pillow" }).click();
   await expect(page).toHaveURL(/\/pillow$/);
   await expect(page.getByRole("heading", { name: "Your Pillow", level: 1 })).toBeVisible();
   await expect(page.locator(".yp-today")).toContainText("Next:");

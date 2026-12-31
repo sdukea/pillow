@@ -23,8 +23,11 @@ prominent.
 4. **Indigo by night, periwinkle by day, on every screen.** Green, amber and
    red still only mean right, changed and wrong.
 5. **Nunito for headings and buttons.** Reading text and code are unchanged.
-6. **Home:** the two other ways in are full buttons. Search is a small button
-   in the corner.
+6. **Home is one column.** The main button and the two other ways in share
+   their outer edges. A returning student sees "Welcome back" and what's
+   next; finished lessons are counted on the Your Pillow button, because
+   loose pillows between the text and the button looked stranded. Search is
+   a small button in the window's corner.
 7. **The tactile idea is common; the look is Pillow's.** No Duolingo colours,
    characters, artwork or font.
 

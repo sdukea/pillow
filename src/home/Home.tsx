@@ -5,14 +5,14 @@ import { assess } from "../knowledge/model";
 import { dueForReview } from "../review/queue";
 import { useFocus } from "../today/focus";
 import { matchProblems } from "../lib/match";
-import { migrateOld, useFinished, useNotes } from "../lib/notes";
+import { migrateOld, useFinished } from "../lib/notes";
 import { serverStatus } from "../lib/remote";
 import { useLeetCode } from "../leetcode/store";
-import { Learned, Puzzle } from "./Cushions";
+import { Puzzle } from "./Cushions";
 
 // Home is a calm welcome for everyone (ADR 0024): one sentence, one button for the one next step,
 // and two other ways in. Search is a small button in the corner. A new student is greeted with something to do, not something to read: two
-// pillows to tap. A returning one sees a pillow for each lesson they've finished. The button is whatever comes next: today's session when something's due, the
+// pillows to tap. A returning one gets a welcome and their next step. Everything shares one column. The button is whatever comes next: today's session when something's due, the
 // lesson under way, the next problem, or a first problem. Your Pillow (Today, the shelf and the
 // path, ADR 0023) is its own page, one quiet link away.
 
@@ -38,7 +38,6 @@ export function Home({ onOpen, onExplain, onGo, onStart }: Props) {
   const started = PROBLEMS.find((p) => workedProblems(log).has(p.slug) && !finished.has(p.slug));
   // Brand new: nothing answered, finished or brought in. They get the puzzle.
   const fresh = !returning && !leetcode && log.length === 0;
-  const notes = useNotes();
   const [solved, setSolved] = useState(false);
   const next = due > 0 ? { label: "Start today’s session", why: `${due} quick question${due === 1 ? "" : "s"} to keep what you’ve learned.`, go: () => onGo("/today") }
     : started ? { label: `Continue ${started.title}`, why: `You were partway through ${started.title}.`, go: () => onOpen(started.slug) }
@@ -150,16 +149,20 @@ export function Home({ onOpen, onExplain, onGo, onStart }: Props) {
         )}
       </div>
       <h1 className="wordmark">Pillow</h1>
-      <p className="welcome-line">{next.why ? <><strong>Welcome back.</strong> {next.why}</> : "Understand interview problems, one idea at a time."}</p>
+      {next.why ? (
+        <section className="welcome-back">
+          <h2>Welcome back</h2>
+          <p>{next.why}</p>
+        </section>
+      ) : <p className="welcome-line">Understand interview problems, one idea at a time.</p>}
       {fresh && <Puzzle onSolved={() => setSolved(true)} />}
-      {returning && <Learned notes={notes} onRecap={(slug) => onGo(`/p/${slug}/recap`)} />}
       <button type="button" className="btn-filled welcome-start" onClick={next.go}>{next.label}</button>
       <div className="ways">
         {returning
-          ? <button type="button" className="way" onClick={() => onGo("/pillow")}><small>Shelf and path</small> <span>Your Pillow</span></button>
+          ? <button type="button" className="way" onClick={() => onGo("/pillow")}><small>{finished.size} lesson{finished.size === 1 ? "" : "s"} learned</small> <span>Your Pillow</span></button>
           : <button type="button" className="way" onClick={() => onGo("/placement")}><small>Already know some?</small> <span>Find your level</span></button>}
         <button type="button" className="way" onClick={() => onGo("/leetcode")}>
-          {leetcode ? <><small>From LeetCode</small> <span>Your plan</span></> : <><small>On LeetCode?</small> <span>Bring what you’ve solved</span></>}
+          {leetcode ? <><small>From LeetCode</small> <span>Your plan</span></> : <><small>On LeetCode?</small> <span>Bring it here</span></>}
         </button>
       </div>
     </main>

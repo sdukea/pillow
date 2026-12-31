@@ -47,8 +47,8 @@ The calm home still felt cold: a slogan and a column of links on black.
   "Tap two that make 10". It's Two Sum by hand, never recorded, and the
   button then reads "Learn the trick" and opens that lesson. The numbers
   differ from the lesson's own first slide.
-- **A returning student gets "Welcome back",** one sentence on what's next,
-  and a pillow for each finished lesson, which opens its recap.
+- **A returning student gets "Welcome back"** and one sentence on what's
+  next.
 - **Home has its own colours:** indigo by night, periwinkle by day. Every
   other screen stays neutral, where colour means state.
 - One button, the quiet links and search are unchanged.

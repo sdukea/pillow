@@ -1,8 +1,7 @@
 import { useState } from "react";
-import type { Note } from "../lib/notes";
 
 // Home's one memorable thing: pillows. A new student meets six with numbers on them and a tiny task,
-// which is Two Sum done by hand; a returning one sees a pillow for each lesson they've finished.
+// which is Two Sum done by hand. A lesson's pillow lands when it's finished.
 
 export function Shape() {
   return (
@@ -54,18 +53,5 @@ export function Puzzle({ onSolved }: { onSolved: () => void }) {
         {solved ? "That was a real interview problem. For a million numbers, you need the trick." : missed ?? ""}
       </p>
     </section>
-  );
-}
-
-const SHOWN = 6;
-
-/** A pillow for each finished lesson, newest first. Each opens its one-minute recap. */
-export function Learned({ notes, onRecap }: { notes: Note[]; onRecap: (slug: string) => void }) {
-  return (
-    <ul className="cushions learned" aria-label="Lessons you’ve finished">
-      {notes.slice(0, SHOWN).map((n) => (
-        <li key={n.slug}><button type="button" className="cushion wide" onClick={() => onRecap(n.slug)}><Shape /><span>{n.title}</span></button></li>
-      ))}
-    </ul>
   );
 }

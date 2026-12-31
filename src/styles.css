@@ -86,12 +86,51 @@ svg .solid { fill: currentColor; stroke: none; }
 .home { max-width: 680px; margin: 0 auto; min-height: 100vh; padding: max(14vh, 72px) 20px 80px; display: flex; flex-direction: column; gap: 36px; }
 .home-sub { font-size: 21px; line-height: 1.4; color: var(--muted); margin-top: 10px; letter-spacing: 0.006em; }
 .wordmark { font-size: clamp(48px, 9vw, 80px); font-weight: 700; letter-spacing: -0.03em; line-height: 1.02; }
-.welcome { justify-content: center; align-items: center; text-align: center; min-height: 100dvh; padding-top: 0; padding-bottom: 14vh; gap: 18px; }
-.welcome-line { font-size: clamp(19px, 2.6vw, 23px); line-height: 1.4; color: var(--muted); max-width: 30ch; margin-bottom: 10px; text-wrap: balance; }
-.welcome-start { font-size: 18px; padding: 15px 30px; }
-.welcome-alt { font-size: 15px; }
-.welcome .ask { width: 100%; margin-top: 36px; box-shadow: none; background: var(--surface); text-align: left; }
-.welcome .ask:focus-within { box-shadow: 0 0 0 4px var(--accent-soft); }
+/* Nunito (SIL Open Font License, src/fonts/NUNITO-LICENSE.txt), served from here, for home's name,
+   task and pillows. Only fetched where it's used. */
+@font-face { font-family: "Nunito"; font-style: normal; font-weight: 200 1000; font-display: swap; src: url("./fonts/nunito-latin.woff2") format("woff2"); }
+/* Home is bedtime: indigo by night, periwinkle by day. Everything else in Pillow stays neutral. */
+:root { --night: #e3e8fb; --cushion: #ffffff; --cushion-under: #b4bfec; --cushion-sheen: #edf0fd; --night-ink: #1c2350; --night-muted: #4a5280; --round: "Nunito", ui-rounded, var(--font); }
+@media (prefers-color-scheme: dark) { :root { --night: #171c40; --cushion: #343d7a; --cushion-under: #0d1130; --cushion-sheen: #46509a; --night-ink: #f1f3ff; --night-muted: #b8c0ea; } }
+body:has(> #root > .welcome) { background: var(--night); }
+.welcome { --surface: color-mix(in srgb, var(--cushion) 82%, var(--night)); --surface-2: var(--night); --faint: var(--night-muted); --muted: var(--night-muted); --text: var(--night-ink); color: var(--text);
+  max-width: 600px; justify-content: safe center; align-items: center; text-align: center; min-height: 100dvh; padding: 40px 20px 48px; gap: 0; }
+.welcome .wordmark { font-family: var(--round); font-size: clamp(54px, 11vw, 80px); font-weight: 900; letter-spacing: -0.035em; }
+.welcome-line { font-size: 19px; line-height: 1.4; color: var(--muted); max-width: 52ch; margin-top: 10px; text-wrap: balance; }
+.welcome-line strong { color: var(--text); }
+.welcome-start { font-size: 18px; min-height: 54px; padding: 0 34px; margin-top: 32px; }
+.welcome-ways { display: grid; justify-items: center; margin-top: 12px; }
+.welcome-ways .link { font-size: 16px; min-height: 44px; }
+.welcome .ask { width: 100%; margin-top: 24px; min-height: 54px; box-shadow: none; text-align: left; }
+.welcome .ask:focus-within { box-shadow: 0 0 0 3px var(--accent); }
+.welcome .suggestions { --surface: var(--cushion); }
+
+.puzzle { width: 100%; margin-top: 40px; }
+.puzzle-ask { font-family: var(--round); font-size: 25px; font-weight: 800; line-height: 1.2; text-wrap: balance; }
+/* Holds its height, so an answer never moves the button from under a finger. */
+.puzzle-say { min-height: 48px; margin-top: 12px; font-size: 17px; line-height: 24px; color: var(--muted); text-wrap: balance; }
+.puzzle + .welcome-start { margin-top: 12px; }
+.cushions { display: flex; justify-content: center; gap: clamp(4px, 1.4vw, 12px); margin: 20px 0 0; padding: 0; list-style: none; }
+.cushion { position: relative; flex: 0 1 84px; min-width: 44px; aspect-ratio: 1; padding: 0; border: 0; background: none; color: var(--night-ink); font-family: var(--round); font-size: clamp(24px, 6vw, 34px); font-weight: 800; transition: transform 0.18s var(--ease); }
+.cushion > span { position: relative; }
+.cushion-shape { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.cushion-shape path { stroke: none; transition: fill 0.18s var(--ease); }
+.cushion-shape .under { fill: var(--cushion-under); }
+.cushion-shape .over { fill: var(--cushion); }
+.cushion-shape .sheen { stroke: var(--cushion-sheen); stroke-width: 5; vector-effect: none; }
+.cushion.wide .sheen { display: none; }
+/* A pillow gives when it's pressed. */
+.cushion:active, .cushion.on { transform: translateY(3px) scale(1.05, 0.93); }
+.cushion.on { color: #fff; }
+.cushion.on .over { fill: var(--accent-fill); }
+.cushion.right { color: #fff; animation: plump 0.5s var(--ease); }
+.cushion.right .over { fill: #1a7f45; }
+.cushion.on .sheen, .cushion.right .sheen { stroke: rgba(255, 255, 255, 0.28); }
+.cushion[aria-disabled] { cursor: default; }
+.cushions.learned { flex-wrap: wrap; align-items: center; margin-top: 32px; gap: 10px; }
+.cushion.wide { aspect-ratio: auto; min-height: 64px; max-width: 220px; padding: 12px 26px 16px; font-size: 16px; line-height: 1.2; }
+@keyframes plump { 0% { transform: translateY(3px) scale(1.05, 0.93); } 45% { transform: translateY(-8px) scale(0.98, 1.05); } 100% { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .cushion, .cushion.right { transition: none; animation: none; } }
 .your-pillow { padding-top: max(28px, env(safe-area-inset-top)); gap: 28px; }
 .yp-title { font-size: clamp(34px, 6vw, 48px); font-weight: 700; letter-spacing: -0.025em; line-height: 1.05; }
 .yp-loading { min-height: 40vh; }

@@ -27,6 +27,9 @@ test("the Content Security Policy is in place and blocks nothing Pillow needs, i
   page.on("console", (m) => { if (/Content Security Policy|Refused to/i.test(m.text())) violations.push(m.text()); });
   page.on("pageerror", (e) => violations.push(e.message));
   await page.addInitScript(() => { try { localStorage.setItem("pillow.speed", "40"); } catch { /* storage may be unavailable */ } });
+  // Home's font is served from here, so the policy lets it load.
+  await page.goto("./");
+  expect(await page.evaluate(async () => { await document.fonts.ready; return [...document.fonts].some((f) => /Nunito/.test(f.family) && f.status === "loaded"); })).toBe(true);
   await page.goto("p/two-sum");
   expect(await page.locator('meta[http-equiv="Content-Security-Policy"]').getAttribute("content")).toContain("script-src 'self' 'wasm-unsafe-eval'");
   await toSlide(page, 5); // your turn: the student's code runs in Python in the browser

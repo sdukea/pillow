@@ -39,3 +39,16 @@ everyone.
 - **Students never land on a dashboard.** The shelf, path and readiness are
   there when they want them.
 - **Due reviews aren't hidden:** they become home's one button.
+
+## Update, 2026-12-31: something to do, not something to read
+
+The calm home still felt cold: a slogan and a column of links on black.
+- **A new student is greeted with a puzzle.** Six pillows with numbers, and
+  "Tap two that make 10". It's Two Sum by hand, never recorded, and the
+  button then reads "Learn the trick" and opens that lesson. The numbers
+  differ from the lesson's own first slide.
+- **A returning student gets "Welcome back",** one sentence on what's next,
+  and a pillow for each finished lesson, which opens its recap.
+- **Home has its own colours:** indigo by night, periwinkle by day. Every
+  other screen stays neutral, where colour means state.
+- One button, the quiet links and search are unchanged.

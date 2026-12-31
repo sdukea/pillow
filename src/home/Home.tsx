@@ -5,12 +5,14 @@ import { assess } from "../knowledge/model";
 import { dueForReview } from "../review/queue";
 import { useFocus } from "../today/focus";
 import { matchProblems } from "../lib/match";
-import { migrateOld, useFinished } from "../lib/notes";
+import { migrateOld, useFinished, useNotes } from "../lib/notes";
 import { serverStatus } from "../lib/remote";
 import { useLeetCode } from "../leetcode/store";
+import { Learned, Puzzle } from "./Cushions";
 
 // Home is a calm welcome for everyone (ADR 0024): one sentence, one button for the one next step,
-// and a quiet search. The button is whatever comes next: today's session when something's due, the
+// and a quiet search. A new student is greeted with something to do, not something to read: two
+// pillows to tap. A returning one sees a pillow for each lesson they've finished. The button is whatever comes next: today's session when something's due, the
 // lesson under way, the next problem, or a first problem. Your Pillow (Today, the shelf and the
 // path, ADR 0023) is its own page, one quiet link away.
 
@@ -34,11 +36,16 @@ export function Home({ onOpen, onExplain, onGo, onStart }: Props) {
   const due = Math.min(3, weak.size) + dueForReview(states).filter((st) => !weak.has(st.id)).length;
   // A lesson already begun, and not finished, is the one to go back to.
   const started = PROBLEMS.find((p) => workedProblems(log).has(p.slug) && !finished.has(p.slug));
-  const next = due > 0 ? { label: "Start today’s session", go: () => onGo("/today") }
-    : started ? { label: `Continue ${started.title}`, go: () => onOpen(started.slug) }
-    : leetcode?.goal === "refresh" ? { label: "Continue my refresh", go: onStart }
-    : returning || leetcode?.goal ? { label: "Next problem", go: onStart }
-    : { label: "Try your first problem", go: onStart };
+  // Brand new: nothing answered, finished or brought in. They get the puzzle.
+  const fresh = !returning && !leetcode && log.length === 0;
+  const notes = useNotes();
+  const [solved, setSolved] = useState(false);
+  const next = due > 0 ? { label: "Start today’s session", why: `${due} quick question${due === 1 ? "" : "s"} to keep what you’ve learned.`, go: () => onGo("/today") }
+    : started ? { label: `Continue ${started.title}`, why: `You were partway through ${started.title}.`, go: () => onOpen(started.slug) }
+    : leetcode?.goal === "refresh" ? { label: "Continue my refresh", why: "Your next pattern to bring back is ready.", go: onStart }
+    : returning || leetcode?.goal ? { label: "Next problem", why: "Your next problem is ready when you are.", go: onStart }
+    : fresh && solved ? { label: "Learn the trick", why: "", go: () => onOpen("two-sum") } // the lesson of what they just did
+    : { label: "Try your first problem", why: "", go: onStart };
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
   const [canExplain, setCanExplain] = useState(false);
@@ -130,12 +137,16 @@ export function Home({ onOpen, onExplain, onGo, onStart }: Props) {
   return (
     <main className="home welcome">
       <h1 className="wordmark">Pillow</h1>
-      <p className="welcome-line">Understand interview problems, one idea at a time.</p>
+      <p className="welcome-line">{next.why ? <><strong>Welcome back.</strong> {next.why}</> : "Understand interview problems, one idea at a time."}</p>
+      {fresh && <Puzzle onSolved={() => setSolved(true)} />}
+      {returning && <Learned notes={notes} onRecap={(slug) => onGo(`/p/${slug}/recap`)} />}
       <button type="button" className="btn-filled welcome-start" onClick={next.go}>{next.label}</button>
-      {returning
-        ? <button type="button" className="link welcome-alt" onClick={() => onGo("/pillow")}>Your Pillow: your shelf and your path</button>
-        : <button type="button" className="link welcome-alt" onClick={() => onGo("/placement")}>Already know some? Find your level</button>}
-      <button type="button" className="link welcome-alt" onClick={() => onGo("/leetcode")}>{leetcode ? "Your LeetCode plan" : "On LeetCode? Bring what you’ve solved"}</button>
+      <nav className="welcome-ways" aria-label="Other ways in">
+        {returning
+          ? <button type="button" className="link" onClick={() => onGo("/pillow")}>Your Pillow: your shelf and your path</button>
+          : <button type="button" className="link" onClick={() => onGo("/placement")}>Already know some? Find your level</button>}
+        <button type="button" className="link" onClick={() => onGo("/leetcode")}>{leetcode ? "Your LeetCode plan" : "On LeetCode? Bring what you’ve solved"}</button>
+      </nav>
       {search}
     </main>
   );

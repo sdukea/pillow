@@ -53,12 +53,33 @@ test("a first visit is a calm welcome: one sentence, one button to try a problem
   await expect(page.getByRole("button", { name: "Continue Two Sum" })).toBeVisible();
 });
 
+test("a new student is greeted with a puzzle: two pillows that make 10, then the lesson of what they did; nothing is graded @phone", async ({ page }) => {
+  await page.goto("./");
+  const say = page.locator(".puzzle-say");
+  const button = page.locator(".welcome-start");
+  const before = await button.boundingBox();
+  await page.getByRole("button", { name: "8", exact: true }).click();
+  await page.getByRole("button", { name: "5", exact: true }).click();
+  await expect(say).toHaveText("8 and 5 make 13. Try another two.");
+  await page.getByRole("button", { name: "6", exact: true }).click();
+  await page.getByRole("button", { name: "4", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "You just did an interview problem" })).toBeVisible();
+  expect((await button.boundingBox())!.y).toBeCloseTo(before!.y, 0); // answers never move the button
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  expect(await page.evaluate(() => localStorage.getItem("pillow.evidence"))).toBeNull();
+  await page.getByRole("button", { name: "Learn the trick" }).click();
+  await expect(page).toHaveURL(/\/p\/two-sum$/);
+});
+
 test("a returning student gets the same calm home, with their next step, and Your Pillow one link away @phone", async ({ page }) => {
   await page.addInitScript((n) => localStorage.setItem("pillow.notes", n), JSON.stringify([{ slug: "two-sum", title: "Two Sum", trick: "Remember each number you pass. Then ask: is my partner already here?", recognize: "A pair that adds up to a target? Look up the partner.", pattern: "Complement lookup", savedAt: 0, recalls: 0 }]));
   await page.goto("./");
   await expect(page.getByRole("heading", { name: "Pillow", level: 1 })).toBeVisible();
   await expect(page.getByRole("button", { name: "Next problem" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Your shelf" })).toHaveCount(0);
+  await expect(page.locator(".welcome-line")).toContainText("Welcome back.");
+  await expect(page.locator(".puzzle")).toHaveCount(0);
+  await expect(page.getByRole("list", { name: "Lessons you’ve finished" }).getByRole("button", { name: "Two Sum" })).toBeVisible();
   await page.getByRole("button", { name: "Your Pillow: your shelf and your path" }).click();
   await expect(page).toHaveURL(/\/pillow$/);
   await expect(page.getByRole("heading", { name: "Your Pillow", level: 1 })).toBeVisible();
